@@ -6,6 +6,11 @@
 //   medida, banho, pedra, alergia: textos curtos. O que faltar aparece como "a informar".
 //   fe:     true coloca a peça também em "Proteção e fé".
 // Fotos dos perfis @divajoiass e @priscilapolito.divajoiass.
+
+// PREÇOS DE DEMONSTRAÇÃO: enquanto for true, toda peça sem preço mostra um valor inventado, só para ver o site funcionando.
+// Para tirar todos de uma vez, troque por false. O preço de verdade de cada peça vai no campo preco e vale sempre.
+const PRECOS_DEMO = true;
+
 const PECAS = [
   { id: 10, nome: 'Brinco de libélula', tipo: 'brinco', diva: 'romantica', foto: 'brinco-libelula', alergia: 'antialérgico' },
   { id: 5, nome: 'Brinco de pétalas brancas', tipo: 'brinco', diva: 'romantica', foto: 'brinco-petalas-brancas', pedra: 'zircônia', alergia: 'antialérgico' },
