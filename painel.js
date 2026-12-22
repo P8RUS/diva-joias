@@ -37,7 +37,7 @@ const listar=()=>{
   const simples=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),q=simples($('busca').value);
   const sem=n=>dados.pecas.filter(p=>!p[n]).length;
   $('resumo').textContent=`${dados.pecas.length} peças. ${sem('preco')} sem preço e ${sem('foto')} sem foto.`;
-  $('linhas').innerHTML=dados.pecas.filter(p=>simples(p.nome+' '+TIPOS[p.tipo]).includes(q)).map(p=>`<button class="linha" data-peca="${p.id}">${p.foto?imagem(p.foto,'','','bola'):`<span class="bola vazia">${LUA}</span>`}<span><span class="nome">${esc(p.nome)}</span><span class="nota${p.preco?'':' falta'}">${p.preco?reais(p.preco):'Falta o preço'}${p.escondida?', escondida':''}</span></span><u>Editar</u></button>`).join('')||'<p class="nada">Nenhuma peça com esse nome.</p>';
+  $('linhas').innerHTML=dados.pecas.filter(p=>simples(p.nome+' '+TIPOS[p.tipo]).includes(q)).map(p=>`<button class="linha" data-peca="${p.id}">${p.foto?imagem(p.foto,'','','bola'):'<span class="bola vazia">Foto em breve</span>'}<span><span class="nome">${esc(p.nome)}</span><span class="nota${p.preco?'':' falta'}">${p.preco?reais(p.preco):'Falta o preço'}${p.escondida?', escondida':''}</span></span><u>Editar</u></button>`).join('')||'<p class="nada">Nenhuma peça com esse nome.</p>';
   carregarFotos($('linhas'));
 };
 $('busca').oninput=listar;

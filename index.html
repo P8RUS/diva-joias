@@ -49,14 +49,17 @@ if(!location.hash&&!vista){
 <main id="inicio">
 <section class="abertura" aria-labelledby="t1">
   <div class="frase"><h1 id="t1">A Diva é você.</h1><p>De banho, a gente entende.</p><a class="botao" href="#/todas">Ver as peças</a></div>
-  <button class="coracao" data-ver="35"><img src="img/entrada-coracao.webp" alt="Mão com unhas azuis e anel dourado com pedra azul em forma de coração" width="1700" height="2024"></button>
-  <button class="gota" data-ver="36"><img src="img/entrada-gota.webp" alt="Anel dourado de aro duplo com pedra azul em gota" width="557" height="760"></button>
+  <button class="embutido" data-ver="35"><img src="img/entrada-embutido.webp" alt="Mão com unhas azuis e anel dourado com pedra azul em forma de coração, embutida na moldura" width="1700" height="2024"></button>
+  <button class="saltado" data-ver="36"><img src="img/entrada-saltado.webp" alt="Anel dourado de aro duplo com pedra azul saltada em forma de coração" width="1449" height="1977"></button>
 </section>
 <ul class="selos"><li>1 ano de garantia no banho</li><li>Atendimento pelo WhatsApp</li><li>Feito em família</li></ul>
 
 <section class="tipos" aria-labelledby="t5"><div class="cabeca"><h2 id="t5">O que você procura?</h2></div><div class="trilho" id="trilho"></div></section>
 
 <section class="pecas" id="pecas"><div class="cabeca"><h2>Nossas peças</h2><a href="#/todas" id="todas"></a></div><div class="vitrine" id="algumas"></div></section>
+
+<!-- Vitrine com carrosséis: as peças ficam em DESTAQUE, no pecas.js -->
+<section class="destaque" id="destaque" aria-labelledby="t6" hidden></section>
 
 <section class="qual" id="qual"><h2>Qual Diva é você hoje?</h2><p id="hoje"></p><div class="divas" id="divas"></div></section>
 
@@ -97,6 +100,6 @@ if(!location.hash&&!vista){
     <a class="botao" id="enviar" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
     <a class="botao claro" id="pagar" href="#/entrega">Ver pagamento (simulação)</a>
     <p class="miudo">Os preços são de demonstração. O valor certo é passado no WhatsApp.</p></div></dialog>
-<script src="pecas.js"></script><script src="dados.js"></script><script src="pagamento.js"></script><script src="abertura.js"></script>
+<script src="pecas.js"></script><script src="dados.js"></script><script src="pagamento.js"></script><script src="carrossel.js"></script><script src="abertura.js"></script>
 <script src="site.js"></script>
 </body></html>
