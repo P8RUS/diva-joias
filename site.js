@@ -30,7 +30,7 @@ const desenhar=()=>{
   if(compra);else if(l)desenharLista(l);else{
     $('trilho').innerHTML=tipos.map(t=>{const d=doTipo(t),f=d.some(p=>p.foto===FOTOS[t])?FOTOS[t]:d.find(p=>p.foto)?.foto;return `<a href="#/${t}">${imagem(f,'')}<span class="nome">${nomeTipo(t)}</span></a>`}).join('');
     $('algumas').innerHTML=pecas.slice(0,INICIO).map(cartao).join('');$('todas').textContent=`Ver todas as ${pecas.length}`;
-    desenharExposicao();
+    desenharFileiras();desenharExposicao();
     $('divas').innerHTML=Object.entries(DIVAS).map(([t,d])=>`<a class="${t}" href="#/${t}">${imagem(d.foto,'')}<span class="texto"><span class="nome">${d.nome}</span><span>${d.frase}</span></span></a>`).join('');
   }
   const escolhidas=pecas.filter(p=>selecao.has(p.id));
@@ -46,6 +46,22 @@ const desenhar=()=>{
   if(compra)Compra.desenhar(l.t,escolhidas.map(p=>({nome:p.nome,foto:p.foto,valor:valor(p),q:selecao.get(p.id)})),$('enviar').href);
   carregarFotos();
 };
+// Cada fileira leva metade das peças, duas vezes seguidas: quando a primeira volta acaba, a segunda está no mesmo lugar.
+// Quem usa teclado ou leitor de tela encontra as mesmas peças nas listas, por isso aqui elas ficam de fora.
+const desenharFileiras=()=>{
+  const l=pecas.filter(p=>p.foto),s=$('fileiras'),chave=l.map(p=>p.id+p.foto).join();
+  if(s.dataset.pecas===chave)return;
+  s.dataset.pecas=chave;s.hidden=l.length<12;
+  const mini=p=>`<button data-ver="${p.id}" tabindex="-1">${p.foto.startsWith('nuvem:')?imagem(p.foto,''):`<img class="foto" src="img/mini/${esc(p.foto)}.webp" alt="" width="280" height="350" decoding="async" draggable="false">`}</button>`;
+  s.querySelectorAll('.fileira').forEach((f,i)=>{
+    const m=l.filter((p,n)=>n%2===i);
+    f.innerHTML=`<div class="fita" aria-hidden="true" style="animation-duration:${m.length*5}s">${[...m,...m].map(mini).join('')}</div>`;
+  });
+};
+$('pausar').onclick=()=>{const parou=$('fileiras').classList.toggle('parada');$('pausar').textContent=parou?'Mover as fotos':'Pausar as fotos'};
+// Fora da tela não precisa gastar bateria
+new IntersectionObserver(([x])=>$('fileiras').classList.toggle('longe',!x.isIntersecting)).observe($('fileiras'));
+
 // As vitrines são montadas uma vez só, para o carrossel não voltar ao começo; nome, preço e botão mudam com a sacola
 const desenharExposicao=()=>{
   const v=EXPOSICAO.map(x=>({...x,pecas:x.pecas.map(id=>pecas.find(p=>p.id===id)).filter(p=>p?.fotos?.length>1)})).filter(x=>x.pecas.length),s=$('exposicao'),chave=v.map(x=>x.pecas.map(p=>p.id)).join('|');

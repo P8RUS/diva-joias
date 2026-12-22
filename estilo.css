@@ -35,11 +35,19 @@ header{background:var(--amarelo);color:var(--vinho);display:flex;align-items:cen
 .menu a{flex:none;display:flex;align-items:center;min-height:48px;text-decoration:none;font-size:16.5px;border-block:2px solid transparent}.menu a:hover,.menu [aria-current]{color:var(--ouro)}.menu [aria-current]{border-bottom-color:var(--ouro)}.menu :focus-visible{outline-color:var(--ouro);outline-offset:-3px}
 
 /* Entrada: as duas fotos lado a lado, com a frase sobre a lã escura */
-.abertura{position:relative;padding:0;height:clamp(500px,82vh,880px);background:#070a1c;display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr)}
-.abertura>button{overflow:hidden}.abertura img{width:100%;height:100%;object-fit:cover}.embutido img{object-position:50% 100%}.saltado img{object-position:50% 45%}
+.abertura{position:relative;padding:0;height:clamp(400px,calc(100vh - 370px),760px);background:#070a1c;display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr)}
+.abertura>button{overflow:hidden}.abertura img{width:100%;height:100%;object-fit:cover}.embutido img{object-position:50% 100%}.saltado img{object-position:50% 58%}
 .frase{position:absolute;left:calc(56% + clamp(28px,3vw,56px));top:clamp(26px,4.6vh,48px);z-index:1;color:#fff}.frase h1{color:#fff;font-size:clamp(36px,4.2vw,72px);line-height:1.08;letter-spacing:-.01em}
 .frase p{font-size:19px;line-height:1.35;margin:8px 0 20px}.frase .botao{background:var(--ouro);color:#3d0703}.frase .botao:hover{background:#efcd45}
-.selos{list-style:none;margin:0;padding:18px var(--lado) 0;color:var(--cinza);font-size:17px;display:flex;justify-content:space-between;gap:4px 30px}
+.fileiras{--l:148px;padding:10px 0 0;overflow:hidden}
+.fileira{margin-bottom:10px}.fita{display:flex;width:max-content;animation:fita 110s linear infinite}.volta .fita{animation-direction:reverse}
+.fita button{flex:none;width:var(--l);margin-right:10px}.fita .foto{display:block}
+@keyframes fita{to{transform:translateX(-50%)}}
+/* Anda mesmo com as animações do aparelho desligadas, a pedido: é devagar e tem o botão de pausa */
+.parada .fita,.longe .fita{animation-play-state:paused}
+@media(hover:hover){.fileira:hover .fita{animation-play-state:paused}}
+#pausar{display:block;margin:0 var(--lado) 0 auto;min-height:40px;font-size:14.5px;color:var(--cinza)}#pausar:hover{color:var(--vinho);text-decoration:underline;text-underline-offset:4px}
+.selos{list-style:none;margin:0;padding:8px var(--lado) 0;color:var(--cinza);font-size:17px;display:flex;justify-content:space-between;gap:4px 30px}
 
 /* Tipos de peça, em fileira */
 .tipos{padding-top:46px}
@@ -141,7 +149,8 @@ dialog{border:0;background:var(--papel);color:var(--tinta)}dialog::backdrop{back
   section{padding-top:44px}
   header{flex-wrap:wrap;justify-content:space-between;padding-block:9px 10px}.logo svg{width:104px;height:64px}.procura{order:3;flex:1 0 100%}.como{display:none}
   .menu{justify-content:flex-start;gap:27px}.menu a{min-height:46px}
-  .abertura{height:auto;grid-template-columns:minmax(0,1fr)}.embutido{height:min(142vw,74vh)}.saltado{height:92vw}.embutido img{object-position:50% 75%}.frase{top:24px;left:var(--lado)}.frase h1{font-size:clamp(36px,11.4vw,58px)}.frase p{font-size:20px}
+  .abertura{height:auto;grid-template-columns:minmax(0,1fr)}.embutido{height:min(118vw,56vh)}.saltado{display:none}.embutido img{object-position:50% 75%}.frase{top:24px;left:var(--lado)}.frase h1{font-size:clamp(36px,11.4vw,58px)}.frase p{font-size:20px}
+  .fileiras{--l:112px}.fita button{margin-right:8px}.fileira{margin-bottom:8px}
   .selos{display:block;font-size:16px;line-height:1.5}
   .trilho{grid-auto-columns:132px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--lado)*-1);padding-inline:var(--lado);gap:10px}
   .vitrine{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 10px}#algumas>:nth-child(-n+8){display:flex}
