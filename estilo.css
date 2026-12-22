@@ -34,11 +34,13 @@ header{background:var(--amarelo);color:var(--vinho);display:flex;align-items:cen
 .menu{position:sticky;top:0;z-index:5;background:var(--vinho);color:var(--luar);display:flex;justify-content:space-between;gap:6px 22px;padding:0 var(--lado);overflow-x:auto;scrollbar-width:none}
 .menu a{flex:none;display:flex;align-items:center;min-height:48px;text-decoration:none;font-size:16.5px;border-block:2px solid transparent}.menu a:hover,.menu [aria-current]{color:var(--ouro)}.menu [aria-current]{border-bottom-color:var(--ouro)}.menu :focus-visible{outline-color:var(--ouro);outline-offset:-3px}
 
-/* Entrada: as duas fotos lado a lado, com a frase sobre a lã escura */
-.abertura{position:relative;padding:0;height:clamp(400px,calc(100vh - 370px),760px);background:#070a1c;display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr)}
-.abertura>button{overflow:hidden}.abertura img{width:100%;height:100%;object-fit:cover}.embutido img{object-position:50% 100%}.saltado img{object-position:50% 58%}
-.frase{position:absolute;left:calc(56% + clamp(28px,3vw,56px));top:clamp(26px,4.6vh,48px);z-index:1;color:#fff}.frase h1{color:#fff;font-size:clamp(36px,4.2vw,72px);line-height:1.08;letter-spacing:-.01em}
-.frase p{font-size:19px;line-height:1.35;margin:8px 0 20px}.frase .botao{background:var(--ouro);color:#3d0703}.frase .botao:hover{background:#efcd45}
+/* Entrada: a frase no vinho e as peças ao lado, em tamanho que a foto aguenta (elas têm 800x1000) */
+.abertura{padding:0;height:clamp(400px,calc(100vh - 370px),660px);display:grid;grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,1fr));gap:10px}
+.abertura>button{overflow:hidden}.abertura>button:last-child{display:none}.abertura img{width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.frase{background:var(--vinho);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:24px clamp(18px,2.6vw,64px)}.frase h1{color:#fff;font-size:clamp(36px,3.9vw,76px);line-height:1.08;letter-spacing:-.01em}
+.frase p{font-size:19px;line-height:1.35;margin:10px 0 24px}.frase .botao{background:var(--ouro);color:#3d0703}.frase .botao:hover{background:#efcd45}
+@media(min-width:2200px){.abertura{grid-template-columns:minmax(0,1.35fr) repeat(4,minmax(0,1fr))}.abertura>button:last-child{display:block}}
+@media(max-width:1000px){.abertura{height:clamp(300px,44vw,440px);grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,1fr))}.abertura>button:nth-of-type(3){display:none}}
 .fileiras{--l:148px;padding:10px 0 0;overflow:hidden}
 .fileira{margin-bottom:10px}.fita{display:flex;width:max-content;animation:fita 110s linear infinite}.volta .fita{animation-direction:reverse}
 .fita button{flex:none;width:var(--l);margin-right:10px}.fita .foto{display:block}
@@ -158,7 +160,7 @@ dialog{border:0;background:var(--papel);color:var(--tinta)}dialog::backdrop{back
   header{flex-wrap:wrap;justify-content:space-between;padding-block:9px 10px}.logo svg{width:104px;height:64px}.procura{order:3;flex:1 0 100%}.como{display:none}
   .menu{justify-content:flex-start;gap:27px}.menu a{min-height:46px}
   /* No celular, sem foto parada: a frase e logo as fileiras */
-  .abertura{height:auto;display:block;background:var(--vinho)}.abertura>button{display:none}.frase{position:static;padding:26px var(--lado) 30px}.frase h1{font-size:clamp(36px,11.4vw,58px)}.frase p{font-size:20px}
+  .abertura{height:auto;display:block;background:var(--vinho)}.abertura>button{display:none}.frase{display:block;padding:26px var(--lado) 30px}.frase h1{font-size:clamp(36px,11.4vw,58px)}.frase p{font-size:20px}
   .fileiras{--l:112px}.fita button{margin-right:8px}.fileira{margin-bottom:8px}
   .selos{display:block;font-size:16px;line-height:1.5}
   .trilho{grid-auto-columns:132px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--lado)*-1);padding-inline:var(--lado);gap:10px}

@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&display=swap">
 <!-- Só as letras da frase da abertura (FRASE em abertura.js). Se mudar a frase, mude aqui também -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Goudy+Bookletter+1911&text=Como%20umajih%C3%A1delpt.%2Csrc&display=swap">
-<link rel="stylesheet" href="estilo.css?v=272401c1"></head><body>
+<link rel="stylesheet" href="estilo.css?v=0bf11549"></head><body>
 <script>
 // Abertura com a lua (abertura.js), uma vez por visita. Se algo falhar, a página aparece sozinha em 4 segundos.
 let vista;try{vista=sessionStorage.abertura;sessionStorage.abertura=1}catch{}
@@ -47,10 +47,13 @@ if(!location.hash&&!vista){
 <main id="compra" hidden></main>
 
 <main id="inicio">
+<!-- Entrada: a frase e até 4 peças. Para trocar uma, mude o número da peça (data-ver) e o nome da foto. A 4ª só aparece em tela muito larga -->
 <section class="abertura" aria-labelledby="t1">
   <div class="frase"><h1 id="t1">A Diva é você.</h1><p>De banho, a gente entende.</p><a class="botao" href="#/todas">Ver as peças</a></div>
-  <button class="embutido" data-ver="35"><img src="img/entrada-embutido.webp" alt="Mão com unhas azuis e anel dourado com pedra azul em forma de coração, embutida na moldura" width="1700" height="2024"></button>
-  <button class="saltado" data-ver="36"><img src="img/entrada-saltado.webp" alt="Anel dourado de aro duplo com pedra azul saltada em forma de coração" width="1449" height="1977"></button>
+  <button data-ver="23"><img src="img/pecas/corrente-cruz.webp" alt="Colo com corrente dourada e pingente de cruz cravejada" width="800" height="1000" loading="lazy"></button>
+  <button data-ver="22"><img src="img/pecas/brinco-gota-verde.webp" alt="Par de brincos em gota com pedras verdes no expositor" width="800" height="1000" loading="lazy"></button>
+  <button data-ver="38"><img src="img/pecas/argolinha-coracao.webp" alt="Orelha com argolinha dourada e coração cravejado" width="800" height="1000" loading="lazy"></button>
+  <button data-ver="16"><img src="img/pecas/corrente-pontos-de-luz.webp" alt="Colo com corrente dourada de duas voltas e pontos de luz" width="800" height="1000" loading="lazy"></button>
 </section>
 <!-- Duas fileiras com todas as peças, uma para cada lado, sem parar: montadas em desenharFileiras, no site.js -->
 <section class="fileiras" id="fileiras" aria-label="Todas as peças passando"><div class="fileira"></div><div class="fileira volta"></div><button id="pausar">Pausar as fotos</button></section>
