@@ -33,7 +33,7 @@ h1{font-size:clamp(84px,min(11.4vw,17.4vh),196px);line-height:.86;letter-spacing
 .luas{grid-area:1/2/3/3;position:relative;height:var(--h)}
 .luas button{position:absolute;border-radius:50%;overflow:hidden;background:var(--luar)}.luas img{width:100%;height:100%;object-fit:cover;transition:scale .5s}.luas button:hover img{scale:1.05}
 .cheia{width:var(--h);height:var(--h);left:0;top:0}
-.menor{width:27%;aspect-ratio:1;box-shadow:0 0 0 10px var(--amarelo)}.l1{right:0;top:2%}.l2{right:4%;bottom:0;width:22%}.l2 img{object-position:50% 62%}.l1 img{object-position:50% 70%}
+.menor{width:41%;aspect-ratio:1;right:0;bottom:-3%;box-shadow:0 0 0 10px var(--amarelo)}
 .convite{max-width:330px}.convite .botao{margin-top:20px}
 
 /* A cartela dos brincos da Diva, no lugar das fotos que faltam */
@@ -90,7 +90,7 @@ dialog{border:0;background:var(--papel);color:var(--tinta)}dialog::backdrop{back
   header{flex-wrap:wrap;justify-content:space-between;padding-top:14px}nav{order:3;width:100%;margin:0;justify-content:space-between;gap:12px;font-size:17px}.logo svg{width:118px;height:84px}
   .abertura{--h:min(calc(100vw - 2*var(--lado) - 14px),620px);grid-template-columns:minmax(0,1fr);grid-template-rows:none}
   h1{font-size:14.6vw;line-height:1;white-space:nowrap;padding-top:8px}h1 span{display:inline}
-  .luas{grid-area:auto;margin-top:16px;width:calc(var(--h) + 14px);justify-self:center}.menor{box-shadow:0 0 0 6px var(--amarelo)}.l1{top:-3%}
+  .luas{grid-area:auto;margin-top:16px;width:calc(var(--h) + 14px);justify-self:center}.menor{box-shadow:0 0 0 6px var(--amarelo)}
   .convite{max-width:none;padding-top:26px;text-align:center}.convite .botao{width:100%;max-width:460px}
   .vitrine{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}.grande .foto{flex:none;height:auto;aspect-ratio:1}.nome{font-size:19px}
   .fe,.sobre,ol,.ajuda{grid-template-columns:minmax(0,1fr)}.fe img{max-height:110vw}.fe div{padding:44px var(--lado) 56px}

@@ -6,15 +6,15 @@
 //   fe:     true coloca a peça também em "Proteção e fé".
 // Fotos dos perfis @divajoiass e @priscilapolito.divajoiass.
 const PECAS = [
-  { id: 35, nome: 'Anel coração com pedra azul', tipo: 'anel', foto: 'anel-coracao-azul', pedra: 'pedra azul' },
+  { id: 10, nome: 'Brinco de libélula', tipo: 'brinco', foto: 'brinco-libelula', alergia: 'antialérgico' },
   { id: 5, nome: 'Brinco de pétalas brancas', tipo: 'brinco', foto: 'brinco-petalas-brancas', pedra: 'zircônia', alergia: 'antialérgico' },
   { id: 11, nome: 'Medalha Salmo 23', tipo: 'pingente', foto: 'medalha-salmo-23', fe: true },
-  { id: 36, nome: 'Anel de aro duplo com gota azul', tipo: 'anel', foto: 'anel-gota-azul', pedra: 'pedra azul' },
   { id: 1, nome: 'Anel aliança com pedras vermelhas', tipo: 'anel', preco: 280, foto: 'anel-alianca-pedras-vermelhas', banho: 'ouro', pedra: 'pedras vermelhas' },
   { id: 12, nome: 'Brinco de pedra laranja', tipo: 'brinco', foto: 'brinco-pedra-laranja', alergia: 'antialérgico' },
   { id: 3, nome: 'Brinco de flor com pétalas trabalhadas', tipo: 'brinco', foto: 'brinco-flor-petalas', instagram: 'https://www.instagram.com/reel/DhQg6nrPEjt/' },
   { id: 13, nome: 'Colar de folhas', tipo: 'corrente', foto: 'colar-folhas' },
-  { id: 10, nome: 'Brinco de libélula', tipo: 'brinco', foto: 'brinco-libelula', alergia: 'antialérgico' },
+  { id: 35, nome: 'Anel coração com pedra azul', tipo: 'anel', foto: 'anel-coracao-azul', pedra: 'pedra azul' },
+  { id: 36, nome: 'Anel de aro duplo com gota azul', tipo: 'anel', foto: 'anel-gota-azul', pedra: 'pedra azul' },
   { id: 8, nome: 'Brinco infantil de morango', tipo: 'kids', foto: 'brinco-morango', alergia: 'antialérgico', instagram: 'https://www.instagram.com/reel/DhN2riQvYAi/' },
   { id: 2, nome: 'Pingente manto de Nossa Senhora', tipo: 'pingente', foto: 'pingente-nossa-senhora-manto', banho: 'ouro', fe: true, instagram: 'https://www.instagram.com/reel/DgyLMrgzxcy/' },
   { id: 4, nome: 'Anel meia aliança com zircônias', tipo: 'anel', foto: 'anel-meia-alianca', pedra: 'zircônias', instagram: 'https://www.instagram.com/reel/Dg52AEczHCq/' },
