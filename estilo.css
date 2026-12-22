@@ -33,8 +33,7 @@ button,.go{font:800 16px Mulish,system-ui,sans-serif;min-height:46px;border-radi
 .hint{color:var(--soft);font-size:15px}
 #list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 18px;margin-top:22px}
 #list article{display:flex;flex-direction:column;gap:3px}
-#list svg{display:block;width:100%;border-radius:50% 50% 6px 6px/38% 38% 6px 6px;margin-bottom:10px}
-#list button{width:100%}#list .foto{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:50% 50% 6px 6px/38% 38% 6px 6px;margin-bottom:10px}#list .ig{margin-top:auto;padding:8px 0 10px;font-weight:600;font-size:15px}#list p{color:var(--soft);font-size:15px}
+#list button{width:100%}#list .vazia{background:var(--rose) url(img/lua.svg) center/22% no-repeat}#list .foto{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:50% 50% 6px 6px/38% 38% 6px 6px;margin-bottom:10px}#list .ig{margin-top:auto;padding:8px 0 10px;font-weight:600;font-size:15px}#list p{color:var(--soft);font-size:15px}
 .about{background:var(--rose)}
 .two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,72px);align-items:center}
 .two>div{display:grid;gap:16px}.two p{font-size:17px;max-width:58ch}

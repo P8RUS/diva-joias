@@ -4,28 +4,9 @@ const ball=(x,y,r,f='go')=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r=
 // pontos com a mesma distância ao longo de uma curva
 const along=(fn,gap)=>{const o=[];let p=fn(0),d=gap;for(let i=0;i<=1500;i++){const q=fn(i/1500);d+=Math.hypot(q[0]-p[0],q[1]-p[1]);p=q;if(d>=gap){o.push(q);d=0}}return o};
 const drape=(cx,y,w,h)=>t=>{const u=2*t-1;return[cx+w*u,y+h*(1-Math.abs(u)**2.3)]};
-const oval=(cx,cy,a,b)=>t=>[cx+a*Math.cos(6.283*t),cy+b*Math.sin(6.283*t)];
 const beads=(fn,gap,r,f)=>along(fn,gap).map(p=>ball(p[0],p[1],r,f)).join('');
-const pal={a:['#1c3f94','#2f5cc4','#9dbcff','#10265e'],v:['#0b7a5c','#19a57e','#7fe3c2','#064a38'],r:['#b3124a','#dd3a70','#ffa9c2','#6e0629'],b:['#dfeaf2','#fff','#fff','#a9bccb']};
-const gem=(x,y,r,k,sy=1)=>{const c=pal[k],P=(R,n=8)=>[...Array(n)].map((_,i)=>[R*Math.cos((i+.5)*Math.PI*2/n),R*Math.sin((i+.5)*Math.PI*2/n)]),a=P(r),b=P(r*.56);
-return `<g transform="translate(${x} ${y}) scale(1 ${sy})"><circle r="${r*1.14}" fill="url(#au)"/>${a.map((p,i)=>{const j=(i+1)%8;return`<path d="M${p}L${a[j]}L${b[j]}L${b[i]}z" fill="${c[[3,0,0,1,2,1,1,0][i]]}"/>`}).join('')}<path d="M${b.join('L')}z" fill="${c[1]}"/><path d="M${b[3]}L${b[4]}L${b[5]}L${b[6]}z" fill="${c[2]}" opacity=".75"/></g>`};
 const band=(cx,cy,rx,ry,w)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#7d4a08" stroke-width="${w+2}"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="url(#au)" stroke-width="${w}"/>`;
-const hook=x=>`<path d="M${x} 84V62c0-16 20-16 20 0v8" fill="none" stroke="url(#au)" stroke-width="4" stroke-linecap="round"/>`;
 const MEDALHA=band(100,62,6,6,3)+'<ellipse cx="100" cy="120" rx="44" ry="54" fill="url(#au)"/><ellipse cx="100" cy="120" rx="36" ry="46" fill="#fff3c4"/><path d="M100 92C88 92 86 104 84 116L72 153Q100 165 128 153L116 116C114 104 112 92 100 92Z" fill="#1c3f94" stroke="#a86a12" stroke-width="2"/><path d="M100 112L92 156Q100 158 108 156Z" fill="url(#go)"/><circle cx="100" cy="104" r="7" fill="#6b3a22"/><path d="M90 92L88 80L95 86L100 77L105 86L112 80L110 92Z" fill="url(#go)" stroke="#94590c"/>';
-// Desenhos usados enquanto a peça não tem foto
-const pedras=k=>band(100,104,56,56,15)+[...Array(9)].map((_,i)=>{const t=Math.PI*(1.14+i*.09);return gem(+(100+56*Math.cos(t)).toFixed(1),+(104+56*Math.sin(t)).toFixed(1),7,k)}).join('');
-const petalas=(x,y,n,r,cor)=>[...Array(n)].map((_,i)=>`<ellipse cx="${x}" cy="${y-r*.62}" rx="${r*.36}" ry="${r*.5}" transform="rotate(${i*360/n} ${x} ${y})" fill="url(#${cor})" stroke="#94590c" stroke-width="1.2"/>`).join('');
-const par=f=>[56,144].map(f).join('');
-const DESENHOS={
-alianca:()=>pedras('r'),
-meia:()=>pedras('b'),
-flor:()=>par(x=>petalas(x,104,8,38,'au')+petalas(x,104,8,25,'go')+ball(x,104,7)),
-branca:()=>par(x=>petalas(x,104,6,38,'pe')+gem(x,104,11,'b')),
-cravejada:()=>par(x=>petalas(x,104,6,38,'au')+ball(x,104,17)+beads(oval(x,104,11,11),9,4,'pe')+ball(x,104,5,'pe')),
-luz:()=>par(x=>`<circle cx="${x}" cy="104" r="37" fill="url(#au)"/>`+[[0,1],[15,6],[28,11]].map(([r,n])=>[...Array(n)].map((_,i)=>gem(+(x+r*Math.cos(6.283*i/n)).toFixed(1),+(104+r*Math.sin(6.283*i/n)).toFixed(1),5.4,'b')).join('')).join('')),
-mini:()=>par(x=>petalas(x,104,5,28,'pe')+gem(x,104,8,'r')),
-senhora:()=>beads(drape(100,14,58,38),6,2.4)+MEDALHA};
-
 // Busto da abertura, com três colares que a pessoa põe e tira
 const COLARES=[
   {id:'perolas',nome:'Pérolas',curva:[300,203,82,42],sombra:12,desenho:()=>beads(drape(300,203,82,42),14.5,8,'pe')},
@@ -43,7 +24,7 @@ $('vestir').onclick=e=>{const b=e.target.closest('button');if(!b)return;const us
 const WHATSAPP='5514997370092';
 const TIPOS={anel:'Anéis',brinco:'Brincos',corrente:'Correntes',pingente:'Pingentes',pulseira:'Pulseiras',tornozeleira:'Tornozeleiras',piercing:'Piercing fake',kids:'Kids',masculino:'Masculino'};
 
-const preco=p=>p.preco?p.preco.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'Consulte o valor';
+const preco=p=>p.preco?p.preco.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'';
 let filtro='',escolhidas=new Set();
 try{escolhidas=new Set(JSON.parse(localStorage.divaPecas||'[]').filter(i=>PECAS.some(p=>p.id===i)))}catch(e){}
 
@@ -52,8 +33,8 @@ const lista=()=>{
   $('filt').innerHTML=['',...tipos].map(t=>`<button data-f="${t}" aria-pressed="${filtro===t}">${t?TIPOS[t]:'Todas'}</button>`).join('');
   $('list').innerHTML=PECAS.filter(p=>!filtro||p.tipo===filtro).map(p=>{
     const sim=escolhidas.has(p.id);
-    const imagem=p.foto?`<img class="foto" src="img/${p.foto}" alt="${p.nome}" loading="lazy">`:`<svg viewBox="0 0 200 200" role="img" aria-label="Desenho: ${p.nome}"><path fill="${p.fundo}" d="M0 0h200v200H0z"/><ellipse cx="100" cy="184" rx="62" ry="6" opacity=".16"/>${DESENHOS[p.desenho]()}</svg>`;
-    return `<article>${imagem}<h3>${p.nome}</h3><p>${preco(p)}</p><span class="ig">${p.instagram?`<a href="${p.instagram}" target="_blank" rel="noopener">Ver no Instagram</a>`:''}</span><button data-id="${p.id}" aria-pressed="${sim}" aria-label="${sim?'Escolhida':'Escolher'}: ${p.nome}">${sim?'Escolhida':'Escolher'}</button></article>`}).join('');
+    const imagem=p.foto?`<img class="foto" src="img/${p.foto}" alt="${p.nome}" loading="lazy">`:'<div class="foto vazia"></div>';
+    return `<article>${imagem}<h3>${p.nome}</h3>${p.preco?`<p>${preco(p)}</p>`:''}<span class="ig">${p.instagram?`<a href="${p.instagram}" target="_blank" rel="noopener">Ver no Instagram</a>`:''}</span><button data-id="${p.id}" aria-pressed="${sim}" aria-label="${sim?'Escolhida':'Escolher'}: ${p.nome}">${sim?'Escolhida':'Escolher'}</button></article>`}).join('');
 };
 const barra=()=>{const n=escolhidas.size;$('bar').hidden=!n;$('cnt').textContent=n===1?'1 peça escolhida':n+' peças escolhidas'};
 
