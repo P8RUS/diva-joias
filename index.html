@@ -43,6 +43,9 @@ if(!location.hash&&!vista){
   <div class="vitrine" id="vitrine"></div>
 </main>
 
+<!-- Entrega, pagamento e pedido concluído: montados em pagamento.js -->
+<main id="compra" hidden></main>
+
 <main id="inicio">
 <section class="abertura" aria-labelledby="t1">
   <div class="frase"><h1 id="t1">A Diva é você.</h1><p>De banho, a gente entende.</p><a class="botao" href="#/todas">Ver as peças</a></div>
@@ -67,7 +70,7 @@ if(!location.hash&&!vista){
 <div class="duvidas">
 <section class="comprar" id="comprar"><h2>Como comprar</h2><ol>
   <li><b>Escolha.</b> Toque em “Adicionar” nas peças que gostar.</li>
-  <li><b>Mande no WhatsApp.</b> A mensagem já vai pronta com o nome delas.</li>
+  <li><b>Abra a sacola e peça pelo WhatsApp.</b> A mensagem já vai pronta com o nome delas.</li>
   <li><b>Combine com a gente.</b> Pagamento e entrega são acertados na conversa. Dá para parcelar no cartão.</li>
 </ol></section>
 
@@ -90,7 +93,10 @@ if(!location.hash&&!vista){
 
 <dialog id="ficha" aria-labelledby="t3"><div id="peca"></div></dialog>
 <dialog id="gaveta" aria-labelledby="t2"><div class="cab"><h2 id="t2">Sacola</h2><button id="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
-  <div id="itens"></div><a class="botao" id="enviar" target="_blank" rel="noopener">Enviar pelo WhatsApp</a></dialog>
-<script src="pecas.js"></script><script src="dados.js"></script><script src="abertura.js"></script>
+  <div id="itens"></div><div id="fechar-pedido"><p class="total"><span>Total das peças</span><b id="subtotal"></b></p>
+    <a class="botao" id="enviar" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
+    <a class="botao claro" id="pagar" href="#/entrega">Ver pagamento (simulação)</a>
+    <p class="miudo">Os preços são de demonstração. O valor certo é passado no WhatsApp.</p></div></dialog>
+<script src="pecas.js"></script><script src="dados.js"></script><script src="pagamento.js"></script><script src="abertura.js"></script>
 <script src="site.js"></script>
 </body></html>
