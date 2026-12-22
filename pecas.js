@@ -15,9 +15,10 @@
 const PRECOS_DEMO = true;
 
 // ÁREA DE EXPOSIÇÃO da página inicial. Cada linha é uma vitrine: título, foto de abertura e os números (id) de duas peças,
-// cada uma com o seu carrossel. Para outra vitrine, copie a linha. Cada peça precisa do campo fotos, com duas ou mais.
+// cada uma com o seu carrossel. Com giro: true as fotos giram em roda, em 3D (melhor com 6 fotos); com false, passam de lado.
+// Para outra vitrine, copie a linha. Cada peça precisa do campo fotos, com duas ou mais.
 const EXPOSICAO = [
-  { titulo: 'Anéis em destaque', foto: 'aneis', alt: 'Mão com os dois anéis de coração azul, o saltado e o embutido', pecas: [36, 35] },
+  { titulo: 'Anéis em destaque', foto: 'aneis', alt: 'Mão com os dois anéis de coração azul, o saltado e o embutido', pecas: [36, 35], giro: true },
 ];
 
 const PECAS = [
@@ -28,8 +29,8 @@ const PECAS = [
   { id: 12, nome: 'Brinco de pedra laranja', tipo: 'brinco', diva: 'marcante', foto: 'brinco-pedra-laranja', alergia: 'antialérgico' },
   { id: 41, nome: 'Pulseira de pedras rosa e roxas', tipo: 'pulseira', diva: 'marcante', foto: 'pulseira-rosa-roxa', pedra: 'rosa e roxa', instagram: 'https://www.instagram.com/p/DgBn7WEt9Zu/' },
   { id: 13, nome: 'Colar de folhas', tipo: 'corrente', diva: 'classica', foto: 'colar-folhas' },
-  { id: 35, nome: 'Anel coração azul embutido', tipo: 'anel', diva: 'romantica', foto: 'anel-coracao-azul', fotos: ['embutido-1', 'embutido-2', 'embutido-3', 'embutido-4', 'embutido-5'], troca: ['embutido-5', 'embutido-1'], pedra: 'pedra azul' },
-  { id: 36, nome: 'Anel coração azul saltado', tipo: 'anel', diva: 'romantica', foto: 'anel-gota-azul', fotos: ['saltado-1', 'saltado-2', 'saltado-3', 'saltado-4'], troca: ['saltado-3', 'saltado-1'], pedra: 'pedra azul' },
+  { id: 35, nome: 'Anel coração azul embutido', tipo: 'anel', diva: 'romantica', foto: 'anel-coracao-azul', fotos: ['embutido-1', 'embutido-5', 'embutido-2', 'embutido-6', 'embutido-4', 'embutido-3'], troca: ['embutido-5', 'embutido-1'], pedra: 'pedra azul' },
+  { id: 36, nome: 'Anel coração azul saltado', tipo: 'anel', diva: 'romantica', foto: 'anel-gota-azul', fotos: ['saltado-1', 'saltado-3', 'saltado-6', 'saltado-4', 'saltado-5', 'saltado-2'], troca: ['saltado-3', 'saltado-1'], pedra: 'pedra azul' },
   { id: 3, nome: 'Brinco de flor com pétalas trabalhadas', tipo: 'brinco', diva: 'marcante', foto: 'brinco-flor-petalas', instagram: 'https://www.instagram.com/reel/DhQg6nrPEjt/' },
   { id: 8, nome: 'Brinco infantil de morango', tipo: 'kids', foto: 'brinco-morango', alergia: 'antialérgico', instagram: 'https://www.instagram.com/reel/DhN2riQvYAi/' },
   { id: 2, nome: 'Pingente manto de Nossa Senhora', tipo: 'pingente', diva: 'romantica', foto: 'pingente-nossa-senhora-manto', banho: 'ouro', fe: true, instagram: 'https://www.instagram.com/reel/DgyLMrgzxcy/' },

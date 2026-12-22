@@ -67,10 +67,11 @@ const desenharExposicao=()=>{
   const v=EXPOSICAO.map(x=>({...x,pecas:x.pecas.map(id=>pecas.find(p=>p.id===id)).filter(p=>p?.fotos?.length>1)})).filter(x=>x.pecas.length),s=$('exposicao'),chave=v.map(x=>x.pecas.map(p=>p.id)).join('|');
   if(s.dataset.pecas!==chave){
     s.dataset.pecas=chave;
-    s.innerHTML=v.map((x,i)=>`<section class="destaque" id="vitrine${i}" aria-labelledby="tv${i}"><div class="capa"><img src="img/destaque/${x.foto}.webp" alt="${esc(x.alt)}" width="900" height="1125" loading="lazy"><h2 id="tv${i}">${esc(x.titulo)}</h2></div>${x.pecas.map(p=>`<div>${Carrossel.html(p)}<div data-info="${p.id}"></div></div>`).join('')}</section>`).join('');
+    s.innerHTML=v.map((x,i)=>`<section class="destaque${x.giro?' emroda':''}" id="vitrine${i}" aria-labelledby="tv${i}"><div class="capa"><img src="img/destaque/${x.foto}.webp" alt="${esc(x.alt)}" width="900" height="1125" loading="lazy"><h2 id="tv${i}">${esc(x.titulo)}</h2></div>${x.pecas.map(p=>`<div>${x.giro?Giro.html(p):Carrossel.html(p)}<div data-info="${p.id}"></div></div>`).join('')}</section>`).join('');
     s.querySelectorAll('.carrossel').forEach((c,i)=>Carrossel.ligar(c,{rodar:true,espera:i%2*2000}));
+    s.querySelectorAll('.giro').forEach((c,i)=>Giro.ligar(c,i%2*.5));
   }
-  v.flatMap(x=>x.pecas).forEach(p=>{const na=selecao.has(p.id);s.querySelector(`[data-info="${p.id}"]`).innerHTML=`<h3 class="nome">${esc(p.nome)}</h3><p class="preco">${preco(p)}</p><button class="poe" data-id="${p.id}" aria-pressed="${na}" aria-label="${na?'Tirar da sacola':'Adicionar'}: ${esc(p.nome)}">${na?'Na sacola':'Adicionar'}</button>`});
+  v.flatMap(x=>x.pecas).forEach(p=>{const na=selecao.has(p.id);s.querySelector(`[data-info="${p.id}"]`).innerHTML=`<h3 class="nome"><button class="abre" data-ver="${p.id}">${esc(p.nome)}</button></h3><p class="preco">${preco(p)}</p><button class="poe" data-id="${p.id}" aria-pressed="${na}" aria-label="${na?'Tirar da sacola':'Adicionar'}: ${esc(p.nome)}">${na?'Na sacola':'Adicionar'}</button>`});
 };
 const desenharLista=({t,q})=>{
   const f=$('filtros'),busca=t==='busca',nome=busca?`Procura por “${q}”`:nomeTipo(t),[de,ate]=f.preco.value.split('-').map(Number),termos=simples(q).split(/\s+/).filter(Boolean);

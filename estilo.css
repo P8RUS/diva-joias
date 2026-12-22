@@ -85,11 +85,18 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:4px;color:va
 /* Vitrine de destaque: a foto de abertura e um carrossel para cada peça */
 .destaque{margin-top:72px;padding-block:52px 44px;background:var(--vinho);color:var(--luar);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.destaque+.destaque{margin-top:0;padding-top:0}.destaque .preco{color:var(--ouro)}.destaque .poe,.destaque .poe:hover,.destaque .poe[aria-pressed=true]{color:var(--luar)}.destaque :focus-visible{outline-color:var(--ouro)}
 .capa{position:relative;align-self:start}.capa img{width:100%;aspect-ratio:4/5;object-fit:cover}.capa h2{position:absolute;left:26px;right:26px;top:24px;color:#fff;font-size:clamp(30px,3vw,42px);line-height:1.15}
-.destaque .nome{font-size:20px;font-weight:400;margin-top:14px;color:var(--luar)}
+.nome>.abre{width:auto;display:inline}.destaque .nome{font-size:20px;font-weight:400;margin-top:14px;color:var(--luar)}
 .carrossel{position:relative}.rolo{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.rolo::-webkit-scrollbar{display:none}
 .rolo>*{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}.rolo img{width:100%;aspect-ratio:4/5;object-fit:cover}
 .controles{position:absolute;right:6px;bottom:6px;display:flex;align-items:center;color:#fff}.controles button{width:44px;height:44px;display:grid;place-items:center}.controles svg{width:22px;height:22px;stroke-width:2}.controles,.conta{filter:drop-shadow(0 0 3px #000a)}
 .conta{position:absolute;left:16px;bottom:15px;color:#fff;font-size:16px;font-weight:400}.controles :focus-visible,.rolo:focus-visible{outline-color:#fff;outline-offset:-4px}
+/* Carrossel 3D: a foto da frente fica do tamanho real, as outras vão para trás */
+.emroda{padding-inline:max(24px,calc((100vw - 1560px)/2));grid-template-columns:minmax(0,50fr) minmax(0,100fr) minmax(0,100fr);gap:20px;align-items:center;overflow:hidden}.emroda .capa{align-self:center}
+.emroda [data-info]{text-align:center}.emroda .nome{margin-top:4px}
+.palco{height:calc(var(--f)*1.5);display:grid;place-items:center;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.palco:active{cursor:grabbing}
+.giro{--f:clamp(150px,20vw,322px)}.roda{position:relative;width:var(--f);height:calc(var(--f)*1.25);transform-style:preserve-3d;-webkit-transform-style:preserve-3d;will-change:transform}
+.roda button{position:absolute;inset:0;background:var(--vinho);-webkit-touch-callout:none}.roda img{width:100%;height:100%;object-fit:cover}
+.comandos{display:flex;justify-content:center;color:var(--luar)}.comandos button{width:48px;height:44px;display:grid;place-items:center}.comandos svg{width:22px;height:22px}
 #peca .carrossel{height:100%;min-height:400px;background:#070a1c}#peca .rolo{height:100%}#peca .rolo img{height:100%;aspect-ratio:auto}
 
 /* Qual Diva é você hoje? */
@@ -142,6 +149,7 @@ dialog{border:0;background:var(--papel);color:var(--tinta)}dialog::backdrop{back
 .dados dl{padding:14px 0;border-block:1px solid var(--linha)}.dados dt,.falta{color:var(--cinza)}.links{display:flex;flex-wrap:wrap;gap:4px 22px}.links a{padding-block:6px}
 
 @media(max-width:1000px){
+  .emroda{grid-template-columns:repeat(2,minmax(0,1fr))}.emroda .capa{grid-column:1/-1}.emroda .capa img{aspect-ratio:2/1;object-position:50% 78%}.giro{--f:25vw}
   .vitrine{grid-template-columns:repeat(3,minmax(0,1fr))}#algumas>:nth-child(n+7){display:none}
   footer{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -149,7 +157,8 @@ dialog{border:0;background:var(--papel);color:var(--tinta)}dialog::backdrop{back
   section{padding-top:44px}
   header{flex-wrap:wrap;justify-content:space-between;padding-block:9px 10px}.logo svg{width:104px;height:64px}.procura{order:3;flex:1 0 100%}.como{display:none}
   .menu{justify-content:flex-start;gap:27px}.menu a{min-height:46px}
-  .abertura{height:auto;grid-template-columns:minmax(0,1fr)}.embutido{height:min(118vw,56vh)}.saltado{display:none}.embutido img{object-position:50% 75%}.frase{top:24px;left:var(--lado)}.frase h1{font-size:clamp(36px,11.4vw,58px)}.frase p{font-size:20px}
+  /* No celular, sem foto parada: a frase e logo as fileiras */
+  .abertura{height:auto;display:block;background:var(--vinho)}.abertura>button{display:none}.frase{position:static;padding:26px var(--lado) 30px}.frase h1{font-size:clamp(36px,11.4vw,58px)}.frase p{font-size:20px}
   .fileiras{--l:112px}.fita button{margin-right:8px}.fileira{margin-bottom:8px}
   .selos{display:block;font-size:16px;line-height:1.5}
   .trilho{grid-auto-columns:132px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--lado)*-1);padding-inline:var(--lado);gap:10px}
@@ -157,6 +166,7 @@ dialog{border:0;background:var(--papel);color:var(--tinta)}dialog::backdrop{back
   #lista .cabeca{display:grid;grid-template-columns:1fr auto;gap:0 14px;margin-bottom:14px}#lista h1{grid-column:1/-1}#quantas{align-self:center;line-height:1.25}
   .filtros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.filtros label{padding:8px 0}
   .destaque{grid-template-columns:minmax(0,1fr);gap:30px;margin-top:52px;padding-block:18px 34px}.capa h2{left:22px;top:20px;font-size:36px}
+  .emroda{grid-template-columns:minmax(0,1fr);padding-inline:0;gap:26px}.emroda .capa img{aspect-ratio:4/5}.emroda .capa{margin-inline:var(--lado)}.giro{--f:min(60vw,300px)}.palco{height:calc(var(--f)*1.4)}
   .divas{gap:26px;grid-template-columns:minmax(0,1fr)}.divas .foto{aspect-ratio:1/.86}
   .fe{grid-template-columns:minmax(0,1fr);margin-top:52px}.fe img{height:92vw}.fe div{padding:26px var(--lado) 34px}
   .sobre{grid-template-columns:minmax(0,1fr);padding-block:44px}.retrato{max-width:200px}
