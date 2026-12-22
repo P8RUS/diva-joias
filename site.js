@@ -134,37 +134,12 @@ $('teste').hidden=!Dados.teste();
 if(location.hash)ir();
 
 // Abertura: a lua cresce no centro da tela, faz um arco até o logo e a página se abre em círculo
-const raiz=document.documentElement;
-const entrar=()=>{
-  const calma=matchMedia('(prefers-reduced-motion:reduce)').matches,lua=$('lua'),r=$('lugar').getBoundingClientRect(),anims=[];
-  const tam=Math.min(innerWidth*.46,innerHeight*.4,300),z=tam/r.width;
-  lua.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
-  const dx=innerWidth/2-r.left-r.width/2,dy=innerHeight/2-r.top-r.height/2;
-  // Com as animações do aparelho desligadas, a lua vai em linha reta e a página só clareia, sem giro nem círculo
-  // Curva: sai do centro, passa por baixo e sobe até o logo
-  const passo=t=>{const u=1-t,cx=dx*(calma?.5:.35),cy=dy*(calma?.5:1.25);return `translate(${u*u*dx+2*u*t*cx}px,${u*u*dy+2*u*t*cy}px) scale(${z+(1-z)*t}) rotate(${calma?0:-28*Math.sin(Math.PI*t)}deg)`};
-  const voo=Array.from({length:31},(_,i)=>({transform:passo(i/30)}));
-  const mais=(el,q,o)=>{const a=el.animate(q,{fill:'both',...o});anims.push(a);return a};
-  mais($('sombra'),[{transform:'translate(0,0)',opacity:1},{transform:'translate(860px,-800px)',opacity:1,offset:.999},{transform:'translate(860px,-800px)',opacity:0}],{duration:1000,easing:'cubic-bezier(.45,0,.3,1)'});
-  const ida=mais(lua,voo,{delay:1050,duration:1050,easing:'cubic-bezier(.6,0,.2,1)'});
-  const raio=Math.hypot(innerWidth,innerHeight)/2+20,c=`at 50% ${innerHeight/2}px`;
-  mais($('pagina'),calma?[{clipPath:'none',opacity:0},{clipPath:'none',opacity:1}]:[{clipPath:`circle(0px ${c})`},{clipPath:`circle(${raio}px ${c})`}],{delay:1150,duration:950,easing:'cubic-bezier(.6,0,.25,1)'});
-  mais($('nome'),[{opacity:0,transform:'translateY(-100px)'},{opacity:1,transform:'none'}],{delay:2050,duration:420,easing:'ease-out'});
-  const sinais=['pointerdown','keydown','wheel','touchmove'];
-  const fim=()=>{raiz.classList.remove('entrando');anims.forEach(a=>a.cancel());sinais.forEach(s=>removeEventListener(s,fim))};
-  sinais.forEach(s=>addEventListener(s,fim,{passive:true}));
-  // A lua que voou some quando chega: a do logo já está no mesmo lugar
-  ida.finished.then(()=>raiz.classList.remove('entrando')).catch(()=>{});
-  anims.at(-1).finished.then(fim).catch(()=>{});
-};
-if(raiz.classList.contains('entrando')){
-  if(scrollY>10)raiz.classList.remove('entrando');else entrar();
-}
 // Tocar no logo volta ao início. Se já estiver no início, mostra a abertura de novo
 document.querySelector('.logo').onclick=e=>{
   e.preventDefault();if(raiz.classList.contains('entrando'))return;
   if(lugar()||scrollY>10){if(location.hash)location.hash='';scrollTo({top:0,behavior:'instant'});return}
   scrollTo({top:0,behavior:'instant'});
-  raiz.classList.add('entrando');entrar();
+  // Espera o toque terminar, para ele não pular a abertura
+  setTimeout(()=>{raiz.classList.add('entrando');entrar()})
 };
 }

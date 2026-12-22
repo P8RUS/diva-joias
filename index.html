@@ -15,13 +15,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Cinzel:wght@500&family=Petit+Formal+Script&text=DivCl%C3%A1ssicaRom%C3%A2nticaMarcanteOSenhor%20%C3%A9omeuPastor%2Cnadamefaltar%C3%A1.&display=swap">
 <link rel="stylesheet" href="estilo.css"></head><body>
 <script>
-// Abertura com a lua, no topo da página. Se algo falhar, a página aparece sozinha em 4 segundos.
-if(!location.hash){
+// Abertura com a lua (abertura.js), uma vez por visita. Se algo falhar, a página aparece sozinha em 4 segundos.
+let vista;try{vista=sessionStorage.abertura;sessionStorage.abertura=1}catch{}
+if(!location.hash&&!vista){
   document.documentElement.classList.add('entrando');
-  setTimeout(()=>document.documentElement.classList.remove('entrando'),4000);
+  window.socorro=setTimeout(()=>document.documentElement.classList.remove('entrando'),4000);
 }
 </script>
-<svg id="lua" viewBox="50 62 822 806" aria-hidden="true"><path d="M330 85C170 145 50 290 50 455C50 690 230 868 455 868C640 868 805 765 870 605L828 625C760 638 680 636 610 622C430 588 308 430 308 290C308 215 312 140 330 85Z" fill="#e1bb2a"/><path d="M330 112L336 86Q355 70 386 62Q376 92 350 118ZM302 170L313 148L346 146L334 164L318 169ZM311 190L333 180L330 201L318 204ZM292 226C270 380 370 555 502 603L513 585C400 530 310 400 326 234ZM608 624C660 637 710 634 765 630C710 652 660 652 608 624ZM872 603L842 608C805 720 735 795 625 837C750 805 850 715 872 603Z" fill="#2b0a06"/><circle id="sombra" cx="460" cy="465" r="530"/></svg>
 <div id="pagina">
 <!-- Aviso de construção: apagar esta linha quando o site estiver pronto -->
 <p class="aviso">Site em construção. Os preços são só de demonstração, ainda não valem.</p>
@@ -95,5 +95,6 @@ if(!location.hash){
 <dialog id="ficha" aria-labelledby="t3"><div id="peca"></div></dialog>
 <dialog id="gaveta" aria-labelledby="t2"><div class="cab"><h2 id="t2">Minha seleção</h2><button id="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
   <div id="itens"></div><a class="botao" id="enviar" target="_blank" rel="noopener">Enviar pelo WhatsApp</a></dialog>
-<script src="pecas.js"></script><script src="dados.js"></script><script src="site.js"></script>
+<script src="pecas.js"></script><script src="dados.js"></script><script src="abertura.js"></script>
+<script src="site.js"></script>
 </body></html>
