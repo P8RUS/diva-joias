@@ -23,7 +23,7 @@ const entrar = async () => {
   cena.innerHTML = `<svg viewBox="${logo.getAttribute('viewBox')}" aria-hidden="true">
     <defs><clipPath id="cl"><path d="${cor}"/></clipPath>
     <linearGradient id="luz"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
-    <g class="cor">${desenho.outerHTML}</g>
+    <g class="cor">${desenho.outerHTML.replace('lua-logo-p', 'lua-logo')}</g>
     <path d="${corte}" class="fio" pathLength="1" fill="none" stroke="#fffdf4" stroke-width="6" stroke-linecap="round" stroke-dasharray=".22 1.3"/>
     <g clip-path="url(#cl)"><g transform="rotate(24 580 490)"><rect class="faixa" x="160" y="130" width="143" height="714" fill="url(#luz)"/></g></g>
     <g transform="translate(446 415) scale(.476)"><path class="estrela" d="M0-150Q12-12 150 0Q12 12 0 150Q-12 12-150 0Q-12-12 0-150Z" fill="#fffdf4"/></g>
