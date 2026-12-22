@@ -4,6 +4,8 @@
 //   preco:  só o número (280). Sem preço, não escreva e o site mostra "Preço a informar".
 //   foto:   arquivo da pasta img/pecas. Sem foto, não escreva e o site mostra "Foto em breve".
 //   fotos:  fotos do carrossel, da pasta img/destaque, na ordem em que passam.
+//   troca:  duas fotos da mesma pasta: a lista mostra a primeira e, ao passar o mouse, a segunda. O ideal é a peça solta
+//           na primeira e em uso na segunda. Sem isso, a lista mostra só a foto.
 //   medida, banho, pedra, alergia: textos curtos. O que faltar aparece como "a informar".
 //   fe:     true coloca a peça também em "Proteção e fé".
 // Fotos dos perfis @divajoiass e @priscilapolito.divajoiass.
@@ -12,9 +14,11 @@
 // Para tirar todos de uma vez, troque por false. O preço de verdade de cada peça vai no campo preco e vale sempre.
 const PRECOS_DEMO = true;
 
-// VITRINE DE DESTAQUE da página inicial: a foto de abertura e os números (id) das peças, cada uma com o seu carrossel.
-// Para trocar as peças, mude os números. Cada peça precisa do campo fotos.
-const DESTAQUE = { titulo: 'Anéis em destaque', foto: 'aneis', alt: 'Mão com os dois anéis de coração azul, o saltado e o embutido', pecas: [36, 35] };
+// ÁREA DE EXPOSIÇÃO da página inicial. Cada linha é uma vitrine: título, foto de abertura e os números (id) de duas peças,
+// cada uma com o seu carrossel. Para outra vitrine, copie a linha. Cada peça precisa do campo fotos, com duas ou mais.
+const EXPOSICAO = [
+  { titulo: 'Anéis em destaque', foto: 'aneis', alt: 'Mão com os dois anéis de coração azul, o saltado e o embutido', pecas: [36, 35] },
+];
 
 const PECAS = [
   { id: 10, nome: 'Brinco de libélula', tipo: 'brinco', diva: 'romantica', foto: 'brinco-libelula', alergia: 'antialérgico' },
@@ -24,8 +28,8 @@ const PECAS = [
   { id: 12, nome: 'Brinco de pedra laranja', tipo: 'brinco', diva: 'marcante', foto: 'brinco-pedra-laranja', alergia: 'antialérgico' },
   { id: 41, nome: 'Pulseira de pedras rosa e roxas', tipo: 'pulseira', diva: 'marcante', foto: 'pulseira-rosa-roxa', pedra: 'rosa e roxa', instagram: 'https://www.instagram.com/p/DgBn7WEt9Zu/' },
   { id: 13, nome: 'Colar de folhas', tipo: 'corrente', diva: 'classica', foto: 'colar-folhas' },
-  { id: 35, nome: 'Anel coração azul embutido', tipo: 'anel', diva: 'romantica', foto: 'anel-coracao-azul', fotos: ['embutido-1', 'embutido-2', 'embutido-3', 'embutido-4', 'embutido-5'], pedra: 'pedra azul' },
-  { id: 36, nome: 'Anel coração azul saltado', tipo: 'anel', diva: 'romantica', foto: 'anel-gota-azul', fotos: ['saltado-1', 'saltado-2', 'saltado-3', 'saltado-4'], pedra: 'pedra azul' },
+  { id: 35, nome: 'Anel coração azul embutido', tipo: 'anel', diva: 'romantica', foto: 'anel-coracao-azul', fotos: ['embutido-1', 'embutido-2', 'embutido-3', 'embutido-4', 'embutido-5'], troca: ['embutido-5', 'embutido-1'], pedra: 'pedra azul' },
+  { id: 36, nome: 'Anel coração azul saltado', tipo: 'anel', diva: 'romantica', foto: 'anel-gota-azul', fotos: ['saltado-1', 'saltado-2', 'saltado-3', 'saltado-4'], troca: ['saltado-3', 'saltado-1'], pedra: 'pedra azul' },
   { id: 3, nome: 'Brinco de flor com pétalas trabalhadas', tipo: 'brinco', diva: 'marcante', foto: 'brinco-flor-petalas', instagram: 'https://www.instagram.com/reel/DhQg6nrPEjt/' },
   { id: 8, nome: 'Brinco infantil de morango', tipo: 'kids', foto: 'brinco-morango', alergia: 'antialérgico', instagram: 'https://www.instagram.com/reel/DhN2riQvYAi/' },
   { id: 2, nome: 'Pingente manto de Nossa Senhora', tipo: 'pingente', diva: 'romantica', foto: 'pingente-nossa-senhora-manto', banho: 'ouro', fe: true, instagram: 'https://www.instagram.com/reel/DgyLMrgzxcy/' },
