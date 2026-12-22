@@ -4,7 +4,7 @@ const WHATSAPP='5514997370092';
 const zap=t=>`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
 const X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
 
-// Peças, caminho e seleção
+// Peças, caminho e sacola
 const INICIO=10;
 const FOTOS={anel:'anel-circulos',brinco:'brinco-gota-verde',corrente:'corrente-pontos-de-luz',pingente:'pingente-coracao-colorido',kids:'brinco-morango',fe:'medalha-salmo-23'};
 let pecas=[],selecao=new Set();
@@ -16,7 +16,7 @@ const simples=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 const singular=w=>w.replace(/oes$/,'ao').replace(/([aeou])is$/,'$1l').replace(/s$/,'');
 const nomeTipo=t=>t==='fe'?'Proteção e fé':DIVAS[t]?'Diva '+DIVAS[t].nome:TIPOS[t]||'Todas as peças';
 const doTipo=t=>pecas.filter(p=>t==='fe'?p.fe:DIVAS[t]?p.diva===t:TIPOS[t]?p.tipo===t:true);
-const cartao=p=>{const s=selecao.has(p.id);return `<article class="cartao"><button class="abre" data-ver="${p.id}">${imagem(p.foto,'')}<span class="nome">${esc(p.nome)}</span></button><p class="preco">${preco(p)}</p><button class="poe" data-id="${p.id}" aria-pressed="${s}" aria-label="${s?'Tirar da seleção':'Adicionar'}: ${esc(p.nome)}">${s?'Na seleção':'Adicionar'}</button></article>`};
+const cartao=p=>{const s=selecao.has(p.id);return `<article class="cartao"><button class="abre" data-ver="${p.id}">${imagem(p.foto,'')}<span class="nome">${esc(p.nome)}</span></button><p class="preco">${preco(p)}</p><button class="poe" data-id="${p.id}" aria-pressed="${s}" aria-label="${s?'Tirar da sacola':'Adicionar'}: ${esc(p.nome)}">${s?'Na sacola':'Adicionar'}</button></article>`};
 
 // O endereço diz onde a pessoa está: #/brinco, #/romantica, #/todas ou #/busca/coração. Assim o botão voltar do aparelho funciona
 const lugar=()=>{const [,t,q='']=location.hash.match(/^#\/([a-z]+)(?:\/(.*))?$/)||[];try{return t&&{t,q:decodeURIComponent(q)}}catch(e){return {t,q}}};
@@ -27,13 +27,13 @@ const desenhar=()=>{
   if(l)desenharLista(l);else{
     $('trilho').innerHTML=tipos.map(t=>{const d=doTipo(t),f=d.some(p=>p.foto===FOTOS[t])?FOTOS[t]:d.find(p=>p.foto)?.foto;return `<a href="#/${t}">${imagem(f,'')}<span class="nome">${nomeTipo(t)}</span></a>`}).join('');
     $('algumas').innerHTML=pecas.slice(0,INICIO).map(cartao).join('');$('todas').textContent=`Ver todas as ${pecas.length}`;
-    $('divas').innerHTML=Object.entries(DIVAS).map(([t,d])=>`<a class="${t}" href="#/${t}">${imagem(d.foto,'')}<span class="texto"><span class="nome">${d.nome}</span><span>${d.frase}</span><u>Ver as peças</u></span></a>`).join('');
+    $('divas').innerHTML=Object.entries(DIVAS).map(([t,d])=>`<a class="${t}" href="#/${t}">${imagem(d.foto,'')}<span class="texto"><span class="nome">${d.nome}</span><span>${d.frase}</span></span></a>`).join('');
   }
   const escolhidas=pecas.filter(p=>selecao.has(p.id));
   $('conta').textContent=escolhidas.length;
   $('abrir').classList.toggle('tem',!!escolhidas.length);
-  $('abrir').setAttribute('aria-label',`Minha seleção, ${escolhidas.length} ${escolhidas.length===1?'peça':'peças'}`);
-  $('itens').innerHTML=escolhidas.map(p=>`<div class="item">${p.foto?imagem(p.foto,p.nome,'','bola'):`<span class="bola vazia">${LUA}</span>`}<div><h3>${esc(p.nome)}</h3><p class="preco">${preco(p)}</p><button data-id="${p.id}">Tirar</button></div></div>`).join('')+(escolhidas.some(demo)?'<p class="miudo">Preços de demonstração. O valor certo é passado no WhatsApp.</p>':'')||'<p class="nada">Você ainda não escolheu nenhuma peça. Toque em “Adicionar” nas que gostar.</p>';
+  $('abrir').setAttribute('aria-label',`Sacola, ${escolhidas.length} ${escolhidas.length===1?'peça':'peças'}`);
+  $('itens').innerHTML=escolhidas.map(p=>`<div class="item">${p.foto?imagem(p.foto,p.nome,'','bola'):'<span class="bola vazia">Foto em breve</span>'}<div><h3>${esc(p.nome)}</h3><p class="preco">${preco(p)}</p><button data-id="${p.id}">Tirar</button></div></div>`).join('')+(escolhidas.some(demo)?'<p class="miudo">Preços de demonstração. O valor certo é passado no WhatsApp.</p>':'')||'<p class="nada">Você ainda não escolheu nenhuma peça. Toque em “Adicionar” nas que gostar.</p>';
   $('enviar').hidden=!escolhidas.length;
   // Enquanto houver preço de demonstração, nenhum valor vai na mensagem
   $('enviar').href=zap('Oi! Vi no site da Diva Joias e gostei de:\n'+escolhidas.map(p=>`• ${p.nome}${p.preco&&!PRECOS_DEMO?` (${reais(p.preco)})`:''}`).join('\n')+'\nPode me dizer o valor e se tem disponível?');
@@ -45,10 +45,15 @@ const desenharLista=({t,q})=>{
   // "corações azuis" também acha "coração azul"
   if(busca)l=l.filter(p=>{const s=simples([p.nome,TIPOS[p.tipo],p.pedra,p.banho,p.fe?'fe':'',DIVAS[p.diva]?.nome].join(' '));return termos.every(w=>s.includes(w)||s.includes(singular(w)))});
   if(f.preco.value)l=l.filter(p=>valor(p)>=de&&valor(p)<=ate);
+  if(f.tipo.value)l=l.filter(p=>p.tipo===f.tipo.value);
   if(f.diva.value)l=l.filter(p=>p.diva===f.diva.value);
   if(f.ordem.value)l=[...l].sort((a,b)=>(valor(a)-valor(b))*(f.ordem.value==='menor'?1:-1));
-  f.diva.parentElement.hidden=!!DIVAS[t];
-  $('onde').textContent=$('t4').textContent=nome;$('t4').className=DIVAS[t]?t:'';
+  f.querySelector('[data-f=diva]').hidden=!!DIVAS[t];f.querySelector('[data-f=tipo]').hidden=!!TIPOS[t];
+  // Só os tipos que têm peça nesta lista
+  const base=doTipo(t);f.querySelectorAll('[name=tipo]').forEach(i=>i.parentElement.hidden=!!i.value&&!base.some(p=>p.tipo===i.value));
+  const usados=['tipo','preco','diva','ordem'].filter(n=>f[n].value).length;
+  $('filtrar').textContent='Filtrar'+(usados?` (${usados})`:'');$('limpar').hidden=!usados;
+  $('onde').textContent=$('t4').textContent=nome;
   $('quantas').textContent=`${l.length} ${l.length===1?'peça':'peças'}${l.some(demo)?', com preços de demonstração':''}`;
   $('vitrine').innerHTML=l.map(cartao).join('')||`<div class="nenhuma"><p>Não achamos nenhuma peça assim.</p><a class="botao" href="#/todas" data-limpa>Ver todas as peças</a><a target="_blank" rel="noopener" href="${zap(`Oi! Vim pelo site da Diva Joias e procuro: ${busca?q:nome}. Vocês têm?`)}">Perguntar no WhatsApp</a></div>`;
 };
@@ -58,11 +63,22 @@ const ver=id=>{
   const insta=/^https:\/\/(www\.)?instagram\.com\//.test(p.instagram||'')&&p.instagram;
   $('peca').innerHTML=`${imagem(p.foto,p.nome)}<div class="dados"><button class="x" data-fechar aria-label="Fechar">${X}</button><h2 id="t3">${esc(p.nome)}</h2><p><span class="preco">${preco(p)}</span>${demo(p)?' <span class="miudo">valor de demonstração</span>':''}</p>
     <dl>${dado('Medida',p.medida)}${dado('Banho',p.banho)}${dado('Pedra',p.pedra)}${dado('Alergia',p.alergia)}</dl>
-    <button class="botao" data-id="${id}" aria-pressed="${s}">${s?'Tirar da seleção':'Adicionar à seleção'}</button>
+    <button class="botao" data-id="${id}" aria-pressed="${s}">${s?'Tirar da sacola':'Adicionar à sacola'}</button>
     <p class="links"><a href="${zap(`Oi! Vi no site da Diva Joias: ${p.nome}. Pode me contar mais?`)}" target="_blank" rel="noopener">Perguntar no WhatsApp</a>${insta?`<a href="${esc(insta)}" target="_blank" rel="noopener">Ver no Instagram</a>`:''}</p></div>`;
   carregarFotos($('peca'));return true;
 };
-const zerar=()=>$('filtros').reset();
+// Filtros recolhidos: abrem no botão "Filtrar" e fecham quando a pessoa muda de lista
+const GRUPOS={
+  tipo:['Tipo',{'':'Todos',...TIPOS}],
+  preco:['Preço',{'':'Todos','0-100':'Até R$ 100','100-200':'De R$ 100 a R$ 200','200-99999':'Acima de R$ 200'}],
+  diva:['Estilo',{'':'Todos',...Object.fromEntries(Object.entries(DIVAS).map(([t,d])=>[t,d.nome]))}],
+  ordem:['Ordem',{'':'Da Diva',menor:'Menor preço',maior:'Maior preço'}],
+};
+$('filtros').innerHTML=Object.entries(GRUPOS).map(([n,[titulo,o]])=>`<fieldset data-f="${n}"><legend>${titulo}</legend>${Object.entries(o).map(([v,x])=>`<label><input type="radio" name="${n}" value="${v}"${v?'':' checked'}><span>${x}</span></label>`).join('')}</fieldset>`).join('')+'<button type="reset" id="limpar" hidden>Limpar filtros</button>';
+const abrirFiltros=sim=>{$('filtros').hidden=!sim;$('filtrar').setAttribute('aria-expanded',sim)};
+$('filtrar').onclick=()=>abrirFiltros($('filtros').hidden);
+$('filtros').onreset=()=>setTimeout(desenhar);
+const zerar=()=>{document.querySelectorAll('#filtros input[value=""]').forEach(i=>i.checked=true);abrirFiltros(false)};
 // Muda de lugar: desenha, sobe a página e avisa o leitor de tela onde está
 const ir=()=>{
   zerar();desenhar();const l=lugar();$('busca').q.value=l?.t==='busca'?l.q:'';
@@ -73,9 +89,7 @@ const ir=()=>{
 };
 addEventListener('hashchange',ir);
 $('filtros').onchange=desenhar;$('filtros').onsubmit=e=>e.preventDefault();
-$('filtros').diva.innerHTML='<option value="">Todos</option>'+Object.entries(DIVAS).map(([t,d])=>`<option value="${t}">${d.nome}</option>`).join('');
 $('busca').onsubmit=e=>{e.preventDefault();const q=$('busca').q.value.trim();location.hash=q?'#/busca/'+encodeURIComponent(q):'#/todas';$('busca').q.blur()};
-document.querySelector('.setas').onclick=e=>{const b=e.target.closest('[data-anda]');if(b)$('trilho').scrollBy({left:b.dataset.anda*$('trilho').clientWidth*.7,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})};
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-limpa]')&&lugar()?.t==='todas'){e.preventDefault();ir();return}
   const v=e.target.closest('[data-ver]');
@@ -112,10 +126,8 @@ const FASES=[
   [360,'nova','Ela está lá, mesmo sem aparecer.'],
 ];
 const mostrarLua=data=>{
-  const a=anguloDaLua(data),[,nome,frase]=FASES.find(f=>a<=f[0]),cresce=a<180,c=Math.cos(a*Math.PI/180);
-  // No Brasil a lua crescente brilha do lado esquerdo, como no logo; a minguante, do direito
-  const luz=`M0-50A50 50 0 0 0 0 50A${Math.abs(c*50).toFixed(1)} 50 0 0 ${c>0?1:0} 0-50Z`;
-  $('hoje').innerHTML=`<svg viewBox="-60 -60 120 120" aria-hidden="true"><circle r="58" fill="#570b06"/><path d="${luz}" fill="#e1bb2a" transform="${cresce?'rotate(-40)':'scale(-1 1) rotate(-40)'}"/></svg><span>Hoje a lua está ${nome}. ${frase}</span>`;
+  const a=anguloDaLua(data),[,nome,frase]=FASES.find(f=>a<=f[0]);
+  $('hoje').textContent=`Hoje a lua está ${nome}. ${frase}`;
 };
 mostrarLua(new Date());
 
@@ -133,7 +145,6 @@ if(Dados.ligado||Dados.teste())Dados.ler().then(d=>{mostrar(d);if(Dados.ligado)t
 $('teste').hidden=!Dados.teste();
 if(location.hash)ir();
 
-// Abertura: a lua cresce no centro da tela, faz um arco até o logo e a página se abre em círculo
 // Tocar no logo volta ao início. Se já estiver no início, mostra a abertura de novo
 document.querySelector('.logo').onclick=e=>{
   e.preventDefault();if(raiz.classList.contains('entrando'))return;

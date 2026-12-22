@@ -10,9 +10,9 @@
 <meta property="og:image" content="https://p8rus.github.io/diva-joias/img/capa.jpg">
 <link rel="icon" href="img/lua.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alike&family=Goudy+Bookletter+1911&display=swap">
-<!-- Só as letras usadas nos três estilos de Diva e no Salmo. Se mudar esses textos, mude aqui também -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Cinzel:wght@500&family=Petit+Formal+Script&text=DivCl%C3%A1ssicaRom%C3%A2nticaMarcanteOSenhor%20%C3%A9omeuPastor%2Cnadamefaltar%C3%A1.&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ysabeau+Office:wght@400..700&display=swap">
+<!-- Só as letras da frase da abertura (FRASE em abertura.js). Se mudar a frase, mude aqui também -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Goudy+Bookletter+1911&text=Como%20umajih%C3%A1delpt.%2Csrc&display=swap">
 <link rel="stylesheet" href="estilo.css"></head><body>
 <script>
 // Abertura com a lua (abertura.js), uma vez por visita. Se algo falhar, a página aparece sozinha em 4 segundos.
@@ -31,35 +31,31 @@ if(!location.hash&&!vista){
   <a class="logo" href="#topo" aria-label="Diva Jóias, início"><svg viewBox="-175 172 2311 1420" aria-hidden="true"><g id="lugar" transform="translate(528 120)"><path d="M330 85C170 145 50 290 50 455C50 690 230 868 455 868C640 868 805 765 870 605L828 625C760 638 680 636 610 622C430 588 308 430 308 290C308 215 312 140 330 85Z" fill="#e1bb2a"/><path d="M330 112L336 86Q355 70 386 62Q376 92 350 118ZM302 170L313 148L346 146L334 164L318 169ZM311 190L333 180L330 201L318 204ZM292 226C270 380 370 555 502 603L513 585C400 530 310 400 326 234ZM608 624C660 637 710 634 765 630C710 652 660 652 608 624ZM872 603L842 608C805 720 735 795 625 837C750 805 850 715 872 603Z" fill="#2b0a06"/></g><g transform="translate(0 1056)"><path id="nome" fill="#570b06" fill-rule="evenodd" d="M-165 58H15C150 58 230 135 230 252C230 380 140 452 8 452H-165V441Q-117 439 -117 420V90Q-117 71 -165 69ZM-75 72V416Q-75 438 -44 438H0C115 438 177 370 177 254C177 140 115 72 5 72ZM250 207H337V424Q337 440 383 441V452H248V441Q299 440 299 424V236Q299 220 250 219ZM276 96A35 34 0 1 0 346 96A35 34 0 1 0 276 96ZM385 205H507V216Q476 218 484 234L565 398L644 236Q650 218 592 216V205H706V216Q680 218 668 242L560 452H541L426 236Q416 218 385 216ZM716 255C716 222 755 200 803 200C862 200 890 232 890 290V405C890 430 900 438 922 440V451C906 454 896 455 886 455C866 455 855 445 851 424C828 445 800 457 772 457C732 457 704 432 704 396C704 360 735 338 790 322C820 313 840 306 851 298V285C851 240 835 213 800 213C778 213 762 224 762 246C762 266 752 278 738 278C724 278 716 269 716 255ZM851 324C838 332 820 337 800 343C765 354 744 368 744 396C744 421 762 437 785 437C810 437 851 420 851 398ZM1102 58H1250V70Q1201 72 1201 92V440C1201 485 1180 517 1130 528L1126 516C1152 500 1161 480 1161 440V92Q1161 72 1102 70ZM1265 329A135 128 0 0 1 1535 329A135 128 0 0 1 1265 329ZM1315 329A86 115 0 0 0 1487 329A86 115 0 0 0 1315 329ZM1424 83H1476L1410 179H1392ZM1554 207H1641V424Q1641 440 1687 441V452H1552V441Q1603 440 1603 424V236Q1603 220 1554 219ZM1580 96A35 34 0 1 0 1650 96A35 34 0 1 0 1580 96ZM1727 255C1727 222 1766 200 1814 200C1873 200 1901 232 1901 290V405C1901 430 1911 438 1933 440V451C1917 454 1907 455 1897 455C1877 455 1866 445 1862 424C1839 445 1811 457 1783 457C1743 457 1715 432 1715 396C1715 360 1746 338 1801 322C1831 313 1851 306 1862 298V285C1862 240 1846 213 1811 213C1789 213 1773 224 1773 246C1773 266 1763 278 1749 278C1735 278 1727 269 1727 255ZM1862 324C1849 332 1831 337 1811 343C1776 354 1755 368 1755 396C1755 421 1773 437 1796 437C1821 437 1862 420 1862 398ZM2108 205V272H2096C2088 232 2068 213 2036 213C2008 213 1992 227 1992 247C1992 270 2010 280 2046 296C2096 318 2126 338 2126 382C2126 430 2088 457 2036 457C2008 457 1986 446 1966 452V376H1978C1984 420 2006 444 2040 444C2070 444 2090 428 2090 403C2090 376 2068 364 2032 348C1988 328 1958 308 1958 266C1958 224 1994 200 2038 200C2064 200 2084 210 2108 205Z"/></g></svg></a>
   <form class="procura" id="busca" role="search"><input type="search" name="q" aria-label="Procurar peça" placeholder="Procurar peça, ex.: coração" autocomplete="off" enterkeyhint="search"><button aria-label="Procurar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></form>
   <a class="como" href="#comprar">Como comprar</a>
-  <button class="sacola" id="abrir"><span>Minha seleção</span><b id="conta">0</b></button>
+  <button class="sacola" id="abrir">Sacola (<span id="conta">0</span>)</button>
 </header>
 <nav class="menu" id="menu" aria-label="Tipos de peça"></nav>
 
 <!-- Lista de peças: aparece quando a pessoa escolhe um tipo, um estilo ou procura -->
 <main id="lista" hidden>
   <p class="caminho"><a href="#topo">Início</a> <span aria-hidden="true">/</span> <span id="onde"></span></p>
-  <div class="cabeca"><h1 id="t4" tabindex="-1"></h1><p id="quantas" role="status"></p></div>
-  <form class="filtros" id="filtros">
-    <label>Preço<select name="preco"><option value="">Todos</option><option value="0-100">Até R$ 100</option><option value="100-200">De R$ 100 a R$ 200</option><option value="200-99999">Acima de R$ 200</option></select></label>
-    <label>Estilo<select name="diva"></select></label>
-    <label>Ordem<select name="ordem"><option value="">Da Diva</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select></label>
-  </form>
+  <div class="cabeca"><h1 id="t4" tabindex="-1"></h1><p id="quantas" role="status"></p><button id="filtrar" aria-expanded="false" aria-controls="filtros">Filtrar</button></div>
+  <form class="filtros" id="filtros" hidden></form>
   <div class="vitrine" id="vitrine"></div>
 </main>
 
 <main id="inicio">
 <section class="abertura" aria-labelledby="t1">
-  <div class="frase"><h1 id="t1">A Diva <span>é você.</span></h1><p>De banho, a gente entende.</p><a class="botao" href="#/todas">Ver as peças</a><p class="ceu" id="hoje"></p></div>
-  <button class="coracao" data-ver="35"><img src="img/entrada-coracao.webp" alt="Mão com unhas azuis e anel dourado com pedra azul em forma de coração" width="1386" height="1100"></button>
-  <button class="gota" data-ver="36"><img src="img/entrada-gota.webp" alt="Anel dourado de aro duplo com pedra azul em gota" width="517" height="660"></button>
+  <div class="frase"><h1 id="t1">A Diva é você.</h1><p>De banho, a gente entende.</p><a class="botao" href="#/todas">Ver as peças</a></div>
+  <button class="coracao" data-ver="35"><img src="img/entrada-coracao.webp" alt="Mão com unhas azuis e anel dourado com pedra azul em forma de coração" width="1700" height="2024"></button>
+  <button class="gota" data-ver="36"><img src="img/entrada-gota.webp" alt="Anel dourado de aro duplo com pedra azul em gota" width="557" height="760"></button>
 </section>
 <ul class="selos"><li>1 ano de garantia no banho</li><li>Atendimento pelo WhatsApp</li><li>Feito em família</li></ul>
 
-<section class="tipos" aria-labelledby="t5"><div class="cabeca"><h2 id="t5">O que você procura?</h2><div class="setas"><button data-anda="-1" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12l8 8"/></svg></button><button data-anda="1" aria-label="Avançar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button></div></div><div class="trilho" id="trilho"></div></section>
+<section class="tipos" aria-labelledby="t5"><div class="cabeca"><h2 id="t5">O que você procura?</h2></div><div class="trilho" id="trilho"></div></section>
 
 <section class="pecas" id="pecas"><div class="cabeca"><h2>Nossas peças</h2><a href="#/todas" id="todas"></a></div><div class="vitrine" id="algumas"></div></section>
 
-<section class="qual" id="qual"><h2>Qual Diva é você hoje?</h2><div class="divas" id="divas"></div></section>
+<section class="qual" id="qual"><h2>Qual Diva é você hoje?</h2><p id="hoje"></p><div class="divas" id="divas"></div></section>
 
 <section class="fe" id="fe"><img src="img/pecas/medalha-salmo-23.webp" alt="Medalha dourada na mão, com o Salmo 23 gravado" width="800" height="1000" loading="lazy">
   <div><h2>O Senhor é o meu Pastor, nada me faltará.</h2><p>É o que está gravado nesta medalha. Aqui tem também Nossa Senhora, cruzes e outras peças de fé.</p><a href="#/fe">Ver peças de fé</a></div></section>
@@ -93,7 +89,7 @@ if(!location.hash&&!vista){
 </div>
 
 <dialog id="ficha" aria-labelledby="t3"><div id="peca"></div></dialog>
-<dialog id="gaveta" aria-labelledby="t2"><div class="cab"><h2 id="t2">Minha seleção</h2><button id="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+<dialog id="gaveta" aria-labelledby="t2"><div class="cab"><h2 id="t2">Sacola</h2><button id="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
   <div id="itens"></div><a class="botao" id="enviar" target="_blank" rel="noopener">Enviar pelo WhatsApp</a></dialog>
 <script src="pecas.js"></script><script src="dados.js"></script><script src="abertura.js"></script>
 <script src="site.js"></script>

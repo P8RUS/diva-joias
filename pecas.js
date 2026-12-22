@@ -2,7 +2,7 @@
 //   tipo:   anel, brinco, corrente, pingente, pulseira, tornozeleira, piercing, kids ou masculino
 //   diva:   classica, romantica ou marcante, o estilo no "Qual Diva é você hoje?". Sem estilo, não escreva.
 //   preco:  só o número (280). Sem preço, não escreva e o site mostra "Preço a informar".
-//   foto:   arquivo da pasta img/pecas. Sem foto, não escreva e o site mostra a cartela da Diva.
+//   foto:   arquivo da pasta img/pecas. Sem foto, não escreva e o site mostra "Foto em breve".
 //   medida, banho, pedra, alergia: textos curtos. O que faltar aparece como "a informar".
 //   fe:     true coloca a peça também em "Proteção e fé".
 // Fotos dos perfis @divajoiass e @priscilapolito.divajoiass.
