@@ -4,7 +4,13 @@
 const FIREBASE = { projeto: '', chave: '' };
 
 const TIPOS={anel:'Anéis',brinco:'Brincos',corrente:'Correntes',pingente:'Pingentes',pulseira:'Pulseiras',tornozeleira:'Tornozeleiras',piercing:'Piercing fake',kids:'Kids',masculino:'Masculino'};
-const LUA='<svg viewBox="60 25 910 900" aria-hidden="true"><path d="M430 45C200 85 80 270 80 465C80 720 275 905 515 905C730 905 895 790 950 620C870 660 720 670 590 625C440 570 330 420 335 240C340 160 370 100 430 45Z" fill="#e1bb2a"/></svg>';
+// Estilos do "Qual Diva é você hoje?": nome, frase e foto. O estilo de cada peça fica no campo diva.
+const DIVAS={
+  classica:{nome:'Clássica',frase:'Discreta, combina com tudo.',foto:'brinco-duas-perolas'},
+  romantica:{nome:'Romântica',frase:'Corações, flores e delicadeza.',foto:'pingente-coracao-colorido'},
+  marcante:{nome:'Marcante',frase:'Chega e todo mundo repara.',foto:'brinco-espiral'},
+};
+const LUA='<svg viewBox="21 25 880 880" aria-hidden="true"><path d="M330 85C170 145 50 290 50 455C50 690 230 868 455 868C640 868 805 765 870 605L828 625C760 638 680 636 610 622C430 588 308 430 308 290C308 215 312 140 330 85Z" fill="#e1bb2a"/><path d="M330 112L336 86Q355 70 386 62Q376 92 350 118ZM302 170L313 148L346 146L334 164L318 169ZM311 190L333 180L330 201L318 204ZM292 226C270 380 370 555 502 603L513 585C400 530 310 400 326 234ZM608 624C660 637 710 634 765 630C710 652 660 652 608 624ZM872 603L842 608C805 720 735 795 625 837C750 805 850 715 872 603Z" fill="#2b0a06"/></svg>';
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const reais=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 

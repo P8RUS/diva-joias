@@ -44,7 +44,8 @@ $('busca').oninput=listar;
 $('linhas').onclick=e=>{const b=e.target.closest('[data-peca]');if(b)editar(dados.pecas.find(p=>p.id===+b.dataset.peca))};
 $('nova').onclick=()=>editar({});
 $('formpeca').tipo.innerHTML=Object.entries(TIPOS).map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
-const TEXTOS=['nome','medida','banho','pedra','alergia'];
+$('formpeca').diva.innerHTML='<option value="">Sem estilo</option>'+Object.entries(DIVAS).map(([v,d])=>`<option value="${v}">${d.nome}</option>`).join('');
+const TEXTOS=['diva','nome','medida','banho','pedra','alergia'];
 const editar=p=>{
   const f=$('formpeca');editando=p;f.reset();recado(f,'');
   $('te').textContent=p.id?'Editar peça':'Peça nova';
