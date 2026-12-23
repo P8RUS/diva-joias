@@ -15,10 +15,13 @@ input,select,textarea{font:inherit;font-weight:400;color:var(--tinta);width:100%
 button:disabled{opacity:.55;cursor:wait}
 .faixa{background:var(--areia);color:var(--marrom);padding:10px 18px;margin-bottom:28px;border-radius:8px}.faixa .link{font-weight:500}
 .guias{display:flex;gap:32px;margin-bottom:30px}.guias button{font:400 clamp(27px,4vw,40px)/1.2 var(--titulo);color:var(--cinza);min-height:52px}.guias [aria-pressed=true]{color:var(--marrom);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:10px}
-.topo{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:end;justify-content:space-between}.busca{flex:0 1 320px}#resumo{margin:22px 0 8px;color:var(--cinza)}
+.topo{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:end;justify-content:space-between}.busca{flex:0 1 280px}.topo .botao{margin-right:auto}#resumo{margin:22px 0 8px;color:var(--cinza)}
+#lista{padding:0;max-width:none}
 #linhas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));column-gap:36px}
-.linha{display:grid;grid-template-columns:84px 1fr auto;gap:16px;align-items:center;padding:13px 0;border-bottom:1px solid var(--linha);width:100%}
-.linha .bola{width:84px;height:84px}.linha .nome{font-size:20px;margin:0;display:block}.linha .nota{display:block}.linha .falta{color:#9c1c10}.linha u{text-underline-offset:4px}
+.linha{display:grid;grid-template-columns:112px 1fr;gap:18px;padding:18px 0;border-bottom:1px solid var(--linha)}
+.linha .bola{width:112px;height:140px}.linha .nome{font-size:20px;line-height:1.25;margin:0;text-align:left}.linha .nota{display:block}.linha .falta{color:#9c1c10}
+.valor{display:flex;align-items:center;gap:8px;margin-top:8px}.valor input{width:150px;min-height:46px;padding:6px 12px;font-size:19px}.linha .recado{display:block;font-size:16px;margin-top:4px}
+.faz{display:flex;flex-wrap:wrap;gap:0 22px;margin:4px 0 0}
 #empresa,.duas{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px 44px;align-items:start}.campos{display:grid;gap:18px}#empresa .campos{max-width:560px}#empresa .botao{justify-self:start}
 .escolher{position:relative;display:block;width:100%;overflow:hidden;border-radius:10px}.escolher .foto{display:grid}.escolher img.foto{display:block}.escolher .vazia{background:var(--areia)}
 .escolher .trocar{position:absolute;left:50%;bottom:16px;translate:-50%;white-space:nowrap;background:var(--papel);color:var(--marrom);font-weight:500;padding:9px 20px;border-radius:99px}

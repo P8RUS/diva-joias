@@ -6,7 +6,7 @@
 <link rel="icon" href="img/icone.png" type="image/png"><link rel="apple-touch-icon" href="img/icone-celular.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&display=swap">
-<link rel="stylesheet" href="estilo.css?v=807c70f9"><link rel="stylesheet" href="painel.css?v=655be2f1"></head><body>
+<link rel="stylesheet" href="estilo.css?v=807c70f9"><link rel="stylesheet" href="painel.css?v=cd43010b"></head><body>
 <header><a class="logo" href="index.html" aria-label="Ver o site"><img src="img/logo-p.svg" alt="Diva Joias" width="164" height="132"></a>
   <div class="acoes" id="acoes" hidden><a href="index.html">Ver o site</a><button id="sair">Sair</button></div></header>
 
@@ -25,7 +25,7 @@
   <p class="faixa" id="faixa" hidden>Você está experimentando. As mudanças aparecem só neste aparelho. <button class="link" id="limpar">Apagar o teste</button></p>
   <div class="guias" role="group" aria-label="O que editar"><button data-guia="lista" aria-pressed="true">Peças</button><button data-guia="empresa" aria-pressed="false">Dados da empresa</button></div>
 
-  <div id="lista"><div class="topo"><button class="botao" id="nova">Colocar peça nova</button><label class="busca">Procurar<input id="busca" type="search"></label></div><p id="resumo"></p><div id="linhas"></div></div>
+  <div id="lista"><div class="topo"><button class="botao" id="nova">Colocar peça nova</button><label class="busca">Procurar<input id="busca" type="search"></label><label class="busca">Mostrar<select id="quais"><option value="">Todas as peças</option><option value="preco">Sem preço</option><option value="foto">Sem foto</option><option value="fora">Fora do site</option></select></label></div><p id="resumo"></p><div id="linhas"></div></div>
 
   <form id="empresa" hidden>
     <div class="campofoto"><span>Foto da Regina</span><button type="button" class="escolher" data-foto="retrato"></button></div>
@@ -50,14 +50,14 @@
     <label>Medida<input name="medida" maxlength="80" placeholder="aro 16, corrente de 45 cm"></label>
     <label>Banho<input name="banho" maxlength="80" placeholder="ouro 18k, ródio"></label>
     <label>Pedra<input name="pedra" maxlength="80" placeholder="zircônia, pérola, sem pedra"></label>
-    <label>Alergia<input name="alergia" maxlength="80" placeholder="antialérgico, sem níquel"></label>
+    <label>Alergia<input name="alergia" maxlength="80" placeholder="antialérgico"></label>
     <label class="marcar"><input name="fe" type="checkbox"> Mostrar em “Proteção e fé”</label>
-    <label class="marcar"><input name="escondida" type="checkbox"> Esconder do site por enquanto</label>
+    <label class="marcar"><input name="escondida" type="checkbox"> Deixar fora do site por enquanto</label>
   </div></div>
   <p class="recado" role="alert"></p>
-  <div class="pe"><button class="botao">Salvar</button><button type="button" class="link" id="apagar">Apagar peça</button></div>
+  <div class="pe"><button class="botao">Salvar</button><button type="button" class="link" id="apagar">Apagar de vez</button></div>
 </form></dialog>
 <input type="file" id="arquivo" accept="image/*" hidden>
 <p id="aviso" role="status" hidden></p>
-<script src="pecas.js?v=c5bd3a8c"></script><script src="dados.js?v=ebc93b92"></script><script src="painel.js?v=7e0cb817"></script>
+<script src="pecas.js?v=c5bd3a8c"></script><script src="dados.js?v=ebc93b92"></script><script src="painel.js?v=15bfd771"></script>
 </body></html>
