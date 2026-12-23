@@ -15,7 +15,7 @@ const simples = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerC
 const conta = (n, um, muitos) => `${n} ${n === 1 ? um : muitos}`;
 const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
-// Uma venda: {id, dia, hora, itens:[{id, nome, tipo, q, v, c, op, tirou}], cliente, fone, forma, parcelas:[{vence, v}], pago, recebeu:[{dia, v, forma}], pedido, cancelada:'2026-12-22'}.
+// Uma venda: {id, dia, hora, itens:[{id, nome, tipo, q, v, c, op, tirou}], cliente, fone, ficha, forma, parcelas:[{vence, v}], pago, recebeu:[{dia, v, forma}], pedido, cancelada:'2026-12-22'}.
 // "v" é o preço de uma e "c" quanto ela custou; "tirou" é quanto saiu do estoque; "parcelas" e "recebeu" só existem em quem paga aos poucos; "pedido" é o código do pedido do site.
 const vale = v => v.itens.reduce((s, i) => s + i.v * i.q, 0), pecasDe = v => v.itens.reduce((s, i) => s + i.q, 0);
 const jaPagou = v => (v.recebeu || []).reduce((s, r) => s + r.v, 0);
@@ -35,10 +35,14 @@ const aReceber = l => l.flatMap(parcelasDe).sort((a, b) => (a.vence || '9').loca
 // Telefone do Brasil com DDD, só os números. Vazio quando não dá para usar
 const soFone = t => { let n = String(t || '').replace(/\D/g, ''); if (n.length > 11 && n.startsWith('55')) n = n.slice(2); n = n.replace(/^0/, ''); return /^\d{10,11}$/.test(n) ? n : ''; };
 const foneEmTexto = n => n ? `(${n.slice(0, 2)}) ${n.slice(2, -4)}-${n.slice(-4)}` : '';
+// A ficha da cliente de uma venda (clientes.js). Venda antiga só tem o nome: vale se houver uma única ficha com ele
+const fichaDe = v => { if (v.ficha) return casa.fichas().find(f => f.id === v.ficha); const n = Clientes.chave(v.cliente), l = n ? casa.fichas().filter(f => Clientes.chave(f.nome) === n || f.antes?.includes(n)) : []; return l.length === 1 ? l[0] : undefined; };
+// Nome e telefone de agora: se a ficha mudar, a venda acompanha
+const clienteDe = v => { const f = fichaDe(v); return { nome: f?.nome || (v.cliente || '').trim(), fone: f?.fone || v.fone || '' }; };
 const lembrete = p => {
-  const v = p.venda, nome = (v.cliente || '').trim().split(' ')[0], qual = p.de > 1 ? `da parcela ${p.n} de ${p.de}, de ${reais(p.falta)}` : `do pagamento de ${reais(p.falta)}`;
+  const v = p.venda, c = clienteDe(v), nome = c.nome.split(' ')[0], qual = p.de > 1 ? `da parcela ${p.n} de ${p.de}, de ${reais(p.falta)}` : `do pagamento de ${reais(p.falta)}`;
   const quando = !p.vence ? '' : p.vence === hoje() ? ', que vence hoje' : p.vence < hoje() ? `, que venceu em ${diaCurto(p.vence)}` : `, que vence em ${diaCurto(p.vence)}`;
-  return `https://wa.me/55${v.fone}?text=${encodeURIComponent(`Oi${nome ? ', ' + nome : ''}! Aqui é da Diva Joias. Passando para lembrar ${qual}${quando}. Se já pagou, pode desconsiderar esta mensagem. Obrigada!`)}`;
+  return `https://wa.me/55${c.fone}?text=${encodeURIComponent(`Oi${nome ? ', ' + nome : ''}! Aqui é da Diva Joias. Passando para lembrar ${qual}${quando}. Se já pagou, pode desconsiderar esta mensagem. Obrigada!`)}`;
 };
 // Devolve ao estoque o que tinha saído (velhos) e tira o que sai agora (novos). Joia que ninguém contou fica como está, e nunca passa de zero
 const refazer = (pecas, velhos, novos) => {
@@ -77,7 +81,8 @@ const confirmar = (titulo, texto, sim, nao = 'Voltar') => new Promise(responde =
 });
 
 // Escolher joias pela foto ou pelo nome e dizer quantas. Serve para vender, dar entrada e dar baixa
-const Escolha = ({ lista, busca, achadas, pergunta, comPreco, opcoes, aviso, mudou }) => {
+// sempre: as fotos continuam na tela depois de escolher, na ordem de "ordem", para vender rápido
+const Escolha = ({ lista, busca, achadas, pergunta, comPreco, opcoes, aviso, mudou, sempre, ordem = l => l }) => {
   const $ = i => document.getElementById(i), peca = id => casa.pecas().find(p => p.id === id);
   let itens = [];
   const variacoes = p => opcoes && p ? [...(p.cores?.length > 1 ? p.cores : []), ...(p.tamanhos?.length > 1 ? p.tamanhos : [])] : [];
@@ -93,9 +98,9 @@ const Escolha = ({ lista, busca, achadas, pergunta, comPreco, opcoes, aviso, mud
     $(pergunta).textContent = itens.length ? 'Mais alguma?' : $(pergunta).dataset.primeira; procurar(); mudou(itens); carregarFotos($(lista));
   };
   const procurar = () => {
-    const q = simples($(busca).value.trim()), todas = casa.pecas();
-    const l = q ? todas.filter(p => simples([p.nome, TIPOS[p.tipo], ...(p.cores || [])].join(' ')).includes(q)) : itens.length ? [] : todas;
-    $(achadas).innerHTML = l.slice(0, q ? 12 : 6).map(p => `<li><button type="button" data-poe="${p.id}">${imagem(p.foto, '', '', 'bola')}<span>${esc(p.nome)}<small>${[comPreco && (p.preco ? reais(p.preco) : 'sem preço'), p.estoque == null ? 'ainda não contada' : p.estoque ? `${p.estoque} no estoque` : 'esgotada'].filter(Boolean).join(', ')}</small></span></button></li>`).join('') || (q ? '<li class="nota">Nenhuma joia com esse nome.</li>' : '');
+    const q = simples($(busca).value.trim()), todas = ordem(casa.pecas());
+    const l = q ? todas.filter(p => simples([p.nome, TIPOS[p.tipo], ...(p.cores || [])].join(' ')).includes(q)) : itens.length && !sempre ? [] : todas;
+    $(achadas).innerHTML = l.slice(0, sempre ? 24 : q ? 12 : 6).map(p => `<li><button type="button" data-poe="${p.id}">${imagem(p.foto, '', '', 'bola')}<span>${esc(p.nome)}<small>${[comPreco && (p.preco ? reais(p.preco) : 'sem preço'), p.estoque == null ? !sempre && 'ainda não contada' : p.estoque ? `${p.estoque} no estoque` : 'esgotada'].filter(Boolean).join(', ')}</small></span></button></li>`).join('') || (q ? '<li class="nota">Nenhuma joia com esse nome.</li>' : '');
     carregarFotos($(achadas));
   };
   const por = id => {

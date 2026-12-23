@@ -50,7 +50,7 @@ const Dados=(()=>{
   };
   const gravar=async writes=>{const p=await passe();return pedir(`${base}:commit`,{...corpo({writes}),headers:{'Content-Type':'application/json',Authorization:'Bearer '+p}})};
 
-  const versoes=new Map(),TESTE={vendas:'divaTesteVendas',movimentos:'divaTesteMovimentos',encomendas:'divaTesteEncomendas',custos:'divaTesteCustos'};
+  const versoes=new Map(),TESTE={vendas:'divaTesteVendas',movimentos:'divaTesteMovimentos',encomendas:'divaTesteEncomendas',custos:'divaTesteCustos',fichas:'divaTesteFichas'};
   // Pedido do site chega de fora, sem login: só entra na gestão o que tem o formato certo
   const pedidoLimpo=(t,id,estado)=>{
     try{
@@ -127,17 +127,17 @@ const Dados=(()=>{
       }
       return (await listar(onde)).map(d=>{versoes.set(nome(d),d.updateTime);return JSON.parse(d.fields.json.stringValue)});
     },
-    // Tudo na mesma gravação: ou entra a venda, o movimento e o estoque, ou nada entra. mudancas: [{onde, por}]. catalogo vazio: o estoque não mudou
+    // Tudo na mesma gravação: ou entra a venda, o movimento e o estoque, ou nada entra. mudancas: [{onde, por}] ou [{onde, apagar: id}]. catalogo vazio: o estoque não mudou
     async gravarJunto(mudancas,catalogo){
       if(!ligado){
-        for(const {onde,por} of mudancas)localStorage[TESTE[onde]]=JSON.stringify([...(await this.lerTudo(onde)).filter(x=>x.id!==por.id),por]);
+        for(const {onde,por,apagar} of mudancas)localStorage[TESTE[onde]]=JSON.stringify([...(await this.lerTudo(onde)).filter(x=>x.id!==(apagar||por.id)),...(por?[por]:[])]);
         if(catalogo)await this.salvar(catalogo);return;
       }
       // Se alguém mudou a mesma venda ou o estoque em outro aparelho, o banco recusa tudo e a gestão refaz a conta com o dado novo
-      const w=mudancas.map(({onde,por})=>{const n=`${caminho}/${onde}/${por.id}`,v=versoes.get(n);return {update:{name:n,fields:guardado(onde,por)},currentDocument:v?{updateTime:v}:{exists:false}}});
+      const w=mudancas.map(({onde,por,apagar})=>{const n=`${caminho}/${onde}/${apagar||por.id}`,v=versoes.get(n);if(apagar)return {delete:n,...(v&&{currentDocument:{updateTime:v}})};return {update:{name:n,fields:guardado(onde,por)},currentDocument:v?{updateTime:v}:{exists:false}}});
       if(catalogo)w.push({update:{name:`${caminho}/site/catalogo`,fields:{json:{stringValue:JSON.stringify(catalogo)}}},currentDocument:versao?{updateTime:versao}:{exists:false}});
       const j=await gravar(w);
-      w.forEach((x,i)=>{const n=x.update.name,v=j.writeResults[i].updateTime||j.commitTime;n.endsWith('/site/catalogo')?versao=v:versoes.set(n,v)});
+      w.forEach((x,i)=>{if(x.delete){versoes.delete(x.delete);return}const n=x.update.name,v=j.writeResults[i].updateTime||j.commitTime;n.endsWith('/site/catalogo')?versao=v:versoes.set(n,v)});
     },
     // A cliente manda o pedido sem precisar de conta. keepalive: continua mesmo se o WhatsApp abrir por cima
     async mandarPedido(p){

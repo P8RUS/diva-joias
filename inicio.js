@@ -44,11 +44,12 @@ const Inicio = (() => {
     const fim = noSite.filter(acabando).sort((a, b) => a.estoque - b.estoque);
     // "Parada" só faz sentido depois de um tempo registrando vendas
     const limite = haDias(DIAS_PARADA), saiu = new Set(v.filter(x => x.dia >= limite).flatMap(x => x.itens.map(i => i.id))), paradas = v.some(x => x.dia <= limite) ? noSite.filter(p => p.estoque > 0 && !saiu.has(p.id)) : [];
-    const semana = haDias(-7), perto = aReceber(vendas).filter(p => !p.vence || p.vence <= semana), novos = casa.exemplo() ? [] : Pedidos.abertos();
+    const semana = haDias(-7), perto = aReceber(vendas).filter(p => !p.vence || p.vence <= semana), novos = casa.exemplo() ? [] : Pedidos.abertos(), chamar = casa.exemplo() ? [] : Clientes.paraChamar();
     const quando = p => !p.vence ? 'sem data combinada' : p.vence < hoje() ? `<b class="deve">venceu em ${diaCurto(p.vence)}</b>` : p.vence === hoje() ? '<b class="deve">vence hoje</b>' : `vence ${diaPorExtenso(p.vence).toLowerCase()}`;
     const comNome = (html, t) => html.replace(/<span class="nome">.*?<\/span>/, () => `<span class="nome">${esc(t)}</span>`);
     $('atencao').innerHTML = grupo('Pedidos do site', 'Esperando resposta ou pagamento.', novos.map(x => comNome(foto(pecas.find(p => p.id === x.itens[0].id) || {}, `${conta(x.itens.reduce((s, i) => s + i.q, 0), 'joia', 'joias')}, pedido ${esc(x.codigo)}`), x.cliente || 'Cliente sem nome')), 'encomendas', novos.length > 1 ? `Ver os ${novos.length} pedidos` : 'Ver o pedido')
-      + grupo('Parcelas da semana', 'Vencidas, dos próximos 7 dias ou sem data.', perto.map(x => comNome(foto(pecas.find(p => p.id === x.venda.itens[0].id) || {}, `${reais(x.falta)}, ${quando(x)}`), x.venda.cliente || 'Sem nome')), 'deve', perto.length > 1 ? `Ver as ${perto.length} parcelas` : 'Ver a parcela')
+      + grupo('Parcelas da semana', 'Vencidas, dos próximos 7 dias ou sem data.', perto.map(x => comNome(foto(pecas.find(p => p.id === x.venda.itens[0].id) || {}, `${reais(x.falta)}, ${quando(x)}`), clienteDe(x.venda).nome || 'Sem nome')), 'deve', perto.length > 1 ? `Ver as ${perto.length} parcelas` : 'Ver a parcela')
+      + grupo('Clientes para chamar', 'Aniversário, depois da compra ou faz tempo.', chamar.map(m => comNome(foto(pecas.find(p => p.id === m.c.ultima?.itens[0].id) || {}, m.diz), m.c.nome)), 'clientes', 'Ver com a mensagem pronta')
       + grupo('Acabando', 'Hora de pedir mais.', fim.map(p => foto(p, p.estoque ? `Só tem ${p.estoque}` : 'Esgotada', casa.exemplo() ? '' : `<button class="link" data-chegou="${p.id}">Chegou mais</button>`)), 'acabando', `Ver ${fim.length > 1 ? `todas as ${fim.length}` : 'no estoque'}`)
       + grupo('Paradas', `Nenhuma venda nos últimos ${DIAS_PARADA} dias. Que tal um story?`, paradas.map(p => foto(p, `${p.estoque} no estoque`)), 'estoque', 'Ver o estoque')
       || '<p class="nota">Está tudo em dia.</p>';
@@ -61,12 +62,12 @@ const Inicio = (() => {
     const parte = x => `${Math.round(x.v / tudo * 100)}% do que vendeu`;
     $('portipo').innerHTML = linhas(tipos.map(x => ({ ...x, d: `${conta(x.q, 'joia', 'joias')}, ${parte(x)}` })), x => TIPOS[x.k] || 'Outras');
     $('porforma').innerHTML = linhas(juntar(x => x.forma).map(x => ({ ...x, d: `${conta(x.n, 'venda', 'vendas')}, ${parte(x)}` })), x => x.k === 'depois' ? 'Para pagar depois' : FORMAS[x.k]);
-    const chave = x => simples(x.cliente || '').trim(), escrito = new Map(noPeriodo.map(x => [chave(x), x.cliente]));
+    const chave = x => fichaDe(x)?.id || Clientes.chave(x.cliente), escrito = new Map(noPeriodo.map(x => [chave(x), clienteDe(x).nome]));
     $('clientelas').innerHTML = linhas(juntar(chave).slice(0, 5).map(x => ({ ...x, d: conta(x.n, 'compra', 'compras') })), x => esc(escrito.get(x.k)));
     $('embaixo').hidden = !vendas.length; carregarFotos($('inicio'));
   };
   const ligar = () => {
-    $('jvender').onclick = Vendas.registrar; $('jchegou').onclick = () => Armazem.abrir('entrada'); $('jnova').onclick = () => casa.joiaNova();
+    $('jvender').onclick = () => Vendas.registrar(); $('jchegou').onclick = () => Armazem.abrir('entrada'); $('jnova').onclick = () => casa.joiaNova();
     $('periodos').onclick = e => { const k = e.target.dataset.periodo; if (!k) return; periodo = k; desenhar(); $('periodos').querySelector('[aria-pressed=true]').focus(); };
     // Tocar, passar o mouse ou chegar com o teclado mostra o valor da barra; ao sair, volta o total
     const dizer = e => { const b = e.target.closest('[data-diz]'); $('leitura').innerHTML = b ? b.dataset.diz : $('leitura').dataset.tudo; $('grafico').querySelectorAll('.vez').forEach(x => x.classList.remove('vez')); b?.classList.add('vez'); };

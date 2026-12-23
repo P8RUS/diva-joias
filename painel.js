@@ -1,33 +1,33 @@
-// Junta as partes da gestão (inicio.js, encomendas.js, vendas.js, armazem.js, acesso.js) e cuida da lista de joias e dos dados da empresa.
+// Junta as partes da gestão (inicio.js, encomendas.js, vendas.js, clientes.js, comprovante.js, armazem.js, acesso.js) e cuida da lista de joias e dos dados da empresa.
 const casa={};
 {
 const $=i=>document.getElementById(i);
 let dados=null,exemplo=null,contadas=[],falha='',editando=null,fotos={},alvo=null;
 const salvo=()=>avisar(Dados.ligado?'Salvo. Já está no site.':'Salvo neste aparelho.');
 // Cada coleção é uma lista de documentos do banco
-const COLECOES=['vendas','movimentos','encomendas','custos'],guardados=Object.fromEntries(COLECOES.map(c=>[c,[]]));
-const PARTES=['inicio','encomendas','vendas','estoque','ajustes'];
+const COLECOES=['vendas','movimentos','encomendas','custos','fichas'],guardados=Object.fromEntries(COLECOES.map(c=>[c,[]]));
+const PARTES=['inicio','encomendas','vendas','clientes','estoque','ajustes'];
 const buscar=async()=>{
   dados=await Dados.ler();
   try{const l=await Promise.all(COLECOES.map(c=>Dados.lerTudo(c)));COLECOES.forEach((c,i)=>guardados[c]=l[i]);falha=''}
   catch(e){COLECOES.forEach(c=>guardados[c]=[]);falha='Não consegui buscar as vendas, os pedidos e o estoque. '+erro(e)}
 };
 Object.assign(casa,{
-  dados:()=>dados,pecas:()=>exemplo?contadas:dados.pecas,vendas:deVerdade=>!deVerdade&&exemplo||guardados.vendas,movimentos:()=>guardados.movimentos,encomendas:()=>guardados.encomendas,
+  dados:()=>dados,pecas:()=>exemplo?contadas:dados.pecas,vendas:deVerdade=>!deVerdade&&exemplo||guardados.vendas,movimentos:()=>guardados.movimentos,encomendas:()=>guardados.encomendas,fichas:()=>exemplo?[]:guardados.fichas,
   custo:id=>guardados.custos.find(c=>c.id===id)?.custo??null,async atualizar(){const vez=fila.then(buscar);fila=vez.catch(()=>{});await vez;desenhar();if(falha)throw Error('falhou')},
   exemplo:()=>!!exemplo,
   gravar:muda=>gravarCom(muda),desenhar:()=>desenhar(),joiaNova:()=>$('nova').click(),
   // Leva para a parte certa, já com o filtro
   ir(k){
-    if(k==='encomendas'){location.hash='#/encomendas';return}
+    if(k==='encomendas'||k==='clientes'){location.hash='#/'+k;return}
     if(k==='deve')Vendas.devem();else if(k==='vendas')Vendas.doMes();
     if(k==='estoque'||k in QUAIS){quais=k==='estoque'?'':k;grupo=null;$('busca').value='';verParte('lista')}
     const h='#/'+(['deve','vendas'].includes(k)?'vendas':'estoque');if(location.hash===h)mostrar();else location.hash=h;
   }});
 const daqui=()=>PARTES.find(p=>location.hash==='#/'+p)||'inicio';
 const desenhar=()=>{
-  $('faixaexemplo').hidden=!exemplo;$('fazer').hidden=!!exemplo;$('falhavendas').textContent=falha;$('falhavendas').hidden=!falha;Pedidos.desenhar();
-  ({inicio:Inicio.desenhar,vendas:Vendas.desenhar,estoque(){listar();Armazem.desenhar()},ajustes:contarFaltas,encomendas(){}})[daqui()]();
+  $('faixaexemplo').hidden=!exemplo;$('fazer').hidden=!!exemplo;$('rapido').hidden=!!exemplo||daqui()==='ajustes';$('falhavendas').textContent=falha;$('falhavendas').hidden=!falha;Pedidos.desenhar();
+  ({inicio:Inicio.desenhar,vendas:Vendas.desenhar,estoque(){listar();Armazem.desenhar()},ajustes:contarFaltas,encomendas(){},clientes:Clientes.desenhar})[daqui()]();
 };
 const mostrar=()=>{
   const p=daqui();if(!['inicio','vendas'].includes(p))exemplo=null;
@@ -36,14 +36,16 @@ const mostrar=()=>{
   desenhar();if(p==='ajustes')Acesso.buscar();
 };
 const saudar=()=>{const h=new Date().getHours(),n=Acesso.nome();$('ola').textContent=(h<5||h>17?'Boa noite':h<12?'Bom dia':'Boa tarde')+(n?`, ${n}!`:'!')};
+// #/vender abre direto na venda rápida: serve para guardar como atalho no celular
+const atalho=()=>{if(location.hash==='#/vender'){history.replaceState(null,'','#/inicio');Vendas.registrar()}};
 let vistoEm=0;
 const abrir=async()=>{
   await buscar();vistoEm=Date.now();
   $('entrada').hidden=true;document.body.classList.remove('fechada');$('casa').hidden=$('acoes').hidden=false;
   $('faixa').hidden=Dados.ligado;$('sair').hidden=!Dados.ligado;
-  saudar();preencherEmpresa();for(const x of [Vendas,Pedidos,Armazem,Inicio,Acesso])x.ligar();
-  addEventListener('hashchange',()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());mostrar();scrollTo({top:0,behavior:'instant'})});
-  mostrar();Acesso.buscar().then(saudar);
+  saudar();preencherEmpresa();for(const x of [Vendas,Pedidos,Clientes,Comprovante,Armazem,Inicio,Acesso])x.ligar();
+  addEventListener('hashchange',()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());mostrar();scrollTo({top:0,behavior:'instant'});atalho()});
+  mostrar();atalho();Acesso.buscar().then(saudar);
   // Voltou para a aba depois de um tempo? Busca o que a outra pessoa registrou, se ninguém estiver no meio de alguma coisa
   document.addEventListener('visibilitychange',async()=>{
     if(document.hidden||Date.now()-vistoEm<6e4||document.querySelector('dialog[open]')||document.activeElement?.matches('input,textarea,select'))return;
@@ -218,7 +220,7 @@ $('fechar').onclick=()=>$('editar').close();
 let fila=Promise.resolve();
 const gravar=muda=>{const vez=fila.then(async()=>{const novo=muda(dados);await Dados.salvar(novo);dados=novo});fila=vez.catch(()=>{});return vez};
 // Estoque, vendas e movimentos juntos. Se alguém salvou em outro aparelho nesse meio-tempo, busca tudo de novo e refaz a conta uma vez
-// muda(dados) devolve {d: dados novos, mudancas: [{onde, por}]}
+// muda(dados) devolve {d: dados novos, mudancas: [{onde, por}]}, ou {onde, apagar} no lugar de por
 const gravarCom=muda=>{const vez=fila.then(async()=>{
   // A tela pode estar velha (outro aparelho vendeu ou contou): a conta parte sempre do estoque de agora
   if(Dados.ligado)dados=await Dados.ler();
@@ -227,7 +229,7 @@ const gravarCom=muda=>{const vez=fila.then(async()=>{
     try{
       if(mudou||mudancas.length)await Dados.gravarJunto(mudancas,mudou?d:null);
       if(mudou)dados=d;
-      mudancas.forEach(({onde,por})=>{const l=guardados[onde],i=l.findIndex(x=>x.id===por.id);i<0?l.push(por):l[i]=por});return;
+      mudancas.forEach(({onde,por,apagar})=>{const l=guardados[onde],i=l.findIndex(x=>x.id===(apagar||por.id));apagar?i<0||l.splice(i,1):i<0?l.push(por):l[i]=por});return;
     }catch(e){if(n||!/^(FAILED_PRECONDITION|ALREADY_EXISTS|ABORTED)$/.test(e.message))throw e;await buscar();if(falha)throw e}
   }
 });fila=vez.catch(()=>{});return vez};

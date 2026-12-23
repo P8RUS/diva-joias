@@ -131,3 +131,20 @@ body:not([data-parte=inicio]) :is(.boasvindas h1,.boasvindas p,.boasvindas img){
 #mais{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}#mais .foto{width:100%;aspect-ratio:4/5}#mais button.vazia{font-size:1rem;cursor:pointer}
 @media(max-width:760px){.guias a{font-size:1.0625rem}.guias .tem::after{width:.5rem;height:.5rem;margin-left:.3rem}#listapedidos .faz .botao{width:100%}}
 @media(max-width:350px){.guias a{font-size:.9375rem}}
+
+/* Venda rápida: fotos grandes, e como pagou sempre perto do dedo */
+#rapido{display:none}.nocelular{display:none!important}
+#rapida .cab p{margin:.1rem 0 0;color:var(--cinza);font-size:1.1875rem}#rapida .cab p:empty{display:none}
+#achadasrapida:not(:empty){grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem .75rem;padding-bottom:1rem}#achadasrapida button{grid-template-columns:minmax(0,1fr);gap:.4rem;align-content:start;height:100%}#achadasrapida .bola{width:100%;height:auto;aspect-ratio:4/5}#achadasrapida button>span:last-child{font-size:1.0625rem;overflow-wrap:break-word}#achadasrapida small{font-size:1rem}
+#perapida{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:.4rem;padding-block:.75rem 1rem}#perapida .resumorapida{display:flex;justify-content:space-between;align-items:center;gap:1rem}#comopagou{font-size:1.0625rem!important;color:var(--cinza)}.pagar{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:.5rem}.janela .pagar .botao{min-width:0;padding-inline:.75rem;white-space:nowrap}
+/* Comprovante */
+#imagemcomprovante{display:block;width:min(24rem,100%);height:auto;min-height:16rem;margin:1rem auto;border:1px solid var(--linha)}#dequeme{padding:1rem 1.25rem 1.25rem;background:var(--areia)}#dequeme .campos{margin:.75rem 0 1rem}#dequeme h3,#jacomprou h3{font-size:1.3125rem;font-weight:400;color:var(--marrom)}#comprovante .pe{flex-wrap:wrap}#comprovante .pe .faz{font-size:1.125rem;align-items:center}#comprovante .pe a{display:flex;align-items:center}
+/* Clientes */
+#chamar{margin:1.25rem 0 2.5rem}#listachamar li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem 1.5rem;padding:1rem 0;border-bottom:1px solid var(--linha)}#listachamar .faz{margin:0;align-items:center;gap:.25rem 1.375rem}#listachamar .botao{min-height:2.75rem;padding-inline:1.25rem}#clientes :is(ul){list-style:none;margin:0;padding:0}#clientes .nome{font-size:1.3125rem;display:block}
+#procuracliente{margin:1.25rem 0 .75rem}#listaclientes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,24rem),1fr));column-gap:3rem!important}#listaclientes li{border-bottom:1px solid var(--linha)}#listaclientes button{width:100%;min-height:4.75rem;padding:.9rem 0;text-align:left}#listaclientes button:hover .nome{text-decoration:underline;text-underline-offset:4px}#listaclientes small.deve{color:#9c1c10}#semclientes{padding:1.5rem 0;font-size:1.25rem}
+#jacomprou{margin-top:1.5rem;padding:1.25rem 0 0;border-top:1px solid var(--linha)}#comprascliente{margin-top:1rem!important}#comprascliente li{align-items:center}
+@media(max-width:760px){
+  #rapido:not([hidden]){display:block;position:fixed;z-index:7;right:1rem;bottom:calc(5rem + env(safe-area-inset-bottom));min-height:3.5rem;padding-inline:1.5rem;font-size:1.1875rem;box-shadow:0 0 0 .3rem var(--papel)}#jvender,#vender,.guias [data-guia=ajustes]{display:none}.nocelular{display:flex!important}.dentro{padding-bottom:7rem}
+  #aviso{bottom:10rem;z-index:10}.acoes a,.acoes button{white-space:nowrap;font-size:1.125rem}
+  #achadasrapida:not(:empty){grid-template-columns:repeat(3,minmax(0,1fr))}.pagar{grid-template-columns:repeat(3,1fr)}.pagar .claro{grid-column:1/-1}#comprovante .pe .botao{width:100%}#listachamar .botao{padding-inline:1rem}#novacliente{width:auto!important;flex:0 1 auto!important}
+}

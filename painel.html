@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Gestão | Diva Joias</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="versao" content="520ad59b">
+<meta name="versao" content="311075e5">
 <script>
 // Página velha guardada no navegador? Busca a nova e recarrega, uma vez só. A marca vem de ferramentas/versao.py
 (async()=>{try{
@@ -15,9 +15,9 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/icone.png" type="image/png"><link rel="apple-touch-icon" href="img/icone-celular.png">
 <link rel="preload" href="letra/libre-caslon-condensed.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=30b03af2"><link rel="stylesheet" href="painel.css?v=2199e7c5"></head><body class="fechada">
+<link rel="stylesheet" href="estilo.css?v=30b03af2"><link rel="stylesheet" href="painel.css?v=126f7a8f"></head><body class="fechada">
 <header><a class="logo" href="./" aria-label="Ver o site"><img src="img/logo-p.svg" alt="Diva Joias" width="164" height="132"></a>
-  <div class="acoes" id="acoes" hidden><a href="./">Ver o site</a><button id="sair">Sair</button></div></header>
+  <div class="acoes" id="acoes" hidden><a class="nocelular" href="#/ajustes" data-guia="ajustes">Ajustes</a><a href="./">Ver o site</a><button id="sair">Sair</button></div></header>
 
 <main>
 <section id="entrada" hidden>
@@ -31,7 +31,7 @@
 
 <section id="casa" hidden>
   <div class="boasvindas"><div><h1 id="ola"></h1><p>O que vamos fazer hoje?</p>
-    <nav class="guias" aria-label="Partes da gestão"><a href="#/inicio" data-guia="inicio">Início</a><a href="#/encomendas" data-guia="encomendas">Pedidos</a><a href="#/vendas" data-guia="vendas">Vendas</a><a href="#/estoque" data-guia="estoque">Estoque</a><a href="#/ajustes" data-guia="ajustes">Ajustes</a></nav></div>
+    <nav class="guias" aria-label="Partes da gestão"><a href="#/inicio" data-guia="inicio">Início</a><a href="#/encomendas" data-guia="encomendas">Pedidos</a><a href="#/vendas" data-guia="vendas">Vendas</a><a href="#/clientes" data-guia="clientes">Clientes</a><a href="#/estoque" data-guia="estoque">Estoque</a><a href="#/ajustes" data-guia="ajustes">Ajustes</a></nav></div>
     <img src="img/lua-fica.webp" alt="" width="960" height="960"></div>
   <div class="dentro">
   <p class="faixa" id="faixa" hidden>Você está experimentando. As mudanças aparecem só neste aparelho. <button class="link" id="limpar">Apagar o teste</button></p>
@@ -65,6 +65,13 @@
       <ul id="ultimas"></ul>
       <button class="link" id="planilha">Baixar todas as vendas em planilha</button>
     </div></div>
+
+  <div id="clientes" hidden>
+    <div class="topo"><h2>Clientes</h2><button class="botao claro" id="novacliente">Nova cliente</button></div>
+    <section id="chamar"><h3>Para chamar</h3><p class="dica">A mensagem abre pronta e você pode mudar antes de enviar. Depois, toque em “Já falei”.</p><ul id="listachamar"></ul></section>
+    <input id="procuracliente" class="busca" type="search" aria-label="Procurar cliente" placeholder="Procurar por nome ou telefone">
+    <ul id="listaclientes"></ul>
+    <p id="semclientes">Cada venda com o nome da cliente cria a ficha dela aqui, com tudo o que já comprou.</p></div>
 
   <div id="estoque" hidden>
     <div class="fazer"><button class="botao" id="chegou">Chegou mercadoria</button><button class="botao claro" id="nova">Colocar joia nova</button><button class="link" id="saiu">Saiu sem vender</button></div>
@@ -103,6 +110,33 @@
 </section>
 </main>
 
+<button class="botao" id="rapido" hidden>Registrar venda</button>
+<dialog id="rapida" class="janela" aria-labelledby="tra"><form id="formrapida" novalidate>
+  <div class="cab"><div><h2 id="tra">Registrar venda</h2><p id="paraquem"></p></div><button type="button" id="fecharrapida" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+  <ul id="itensrapida" class="itens"></ul>
+  <label class="procurar"><span id="perguntarapida" data-primeira="Toque na joia que vendeu"></span><input id="procurarapida" type="search" autocomplete="off" placeholder="Procurar pelo nome"></label>
+  <ul id="achadasrapida" class="achadas"></ul>
+  <div class="pe" id="perapida" hidden><div class="resumorapida"><p>Total <b id="totalrapida"></b></p><button type="button" class="link" id="maisopcoes">Outro dia ou mais opções</button></div>
+    <p class="recado" role="alert"></p>
+    <p id="comopagou">Como pagou? Um toque já salva.</p>
+    <div class="pagar" role="group" aria-labelledby="comopagou"><button type="button" class="botao" data-paga="pix">Pix</button><button type="button" class="botao" data-paga="dinheiro">Dinheiro</button><button type="button" class="botao" data-paga="cartao">Cartão</button><button type="button" class="botao claro" data-paga="depois">Vai pagar depois</button></div></div>
+</form></dialog>
+<dialog id="comprovante" class="janela" aria-labelledby="tco">
+  <div class="cab"><h2 id="tco"></h2><button type="button" id="fecharcomprovante" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+  <form id="formcomprovante" novalidate><div id="dequeme"><h3>De quem é esta compra?</h3><div class="campos"><label>Nome<input name="nome" maxlength="80" autocomplete="off" list="nomesclientes"></label><label>WhatsApp, se quiser<input name="fone" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="(14) 99999-0000"></label></div><button class="botao claro">Colocar o nome</button></div><p class="recado" role="alert"></p></form>
+  <img id="imagemcomprovante" alt="">
+  <div class="pe"><button type="button" class="botao" id="mandar">Mandar o comprovante</button><p class="faz"><a class="link" id="conversa" target="_blank" rel="noopener"></a><button type="button" class="link" id="novavenda">Nova venda</button><button type="button" class="link" id="desfazer">Desfazer</button></p></div>
+</dialog>
+<dialog id="cliente" class="janela" aria-labelledby="tcl"><form id="formcliente" novalidate>
+  <div class="cab"><h2 id="tcl"></h2><button type="button" id="fecharcliente" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+  <div class="campos"><label>Nome<input name="nome" maxlength="80" autocomplete="off"></label><label>WhatsApp<input name="fone" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="(14) 99999-0000"></label>
+    <label>Tamanho do anel<input name="aro" maxlength="20" autocomplete="off" placeholder="16"></label><label>Aniversário, dia e mês<input name="niver" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="15/08"></label></div>
+  <label>Do que ela gosta<textarea name="gosta" rows="2" maxlength="300" placeholder="dourado, peças delicadas, corações"></textarea></label>
+  <label class="marcar"><input name="silencio" type="checkbox"> Ela não quer receber mensagens</label>
+  <section id="jacomprou"><h3>O que já comprou</h3><p id="resumocliente"></p><ul id="comprascliente" class="itens"></ul><button type="button" class="botao claro" id="venderpara">Registrar venda para ela</button></section>
+  <p class="recado" role="alert"></p>
+  <div class="pe"><button class="botao">Salvar</button><button type="button" class="link" id="apagarcliente">Apagar a ficha</button></div>
+</form></dialog>
 <dialog id="venda" class="janela" aria-labelledby="tv"><form id="formvenda" novalidate>
   <div class="cab"><h2 id="tv">Registrar venda</h2><button type="button" id="fecharvenda" aria-label="Fechar sem salvar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
   <ul id="itensvenda" class="itens"></ul>
@@ -110,7 +144,7 @@
   <ul id="achadas" class="achadas"></ul>
   <div id="fimvenda" class="fim" hidden>
     <fieldset class="opcoes"><legend>Como pagou?</legend><label><input type="radio" name="forma" value="pix" checked><span>Pix</span></label><label><input type="radio" name="forma" value="dinheiro"><span>Dinheiro</span></label><label><input type="radio" name="forma" value="cartao"><span>Cartão</span></label><label><input type="radio" name="forma" value="depois"><span>Vai pagar depois</span></label></fieldset>
-    <div class="campos"><label>Nome da cliente, se quiser<input name="cliente" maxlength="80" autocomplete="off" list="clientes"></label><label>Dia da venda<input name="dia" type="date"></label></div><datalist id="clientes"></datalist>
+    <div class="campos"><label>Nome da cliente, se quiser<input name="cliente" maxlength="80" autocomplete="off" list="nomesclientes"></label><label>Dia da venda<input name="dia" type="date"></label></div><datalist id="nomesclientes"></datalist>
     <label class="fone">WhatsApp da cliente, se quiser<input name="fone" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="(14) 99999-0000"></label>
     <div id="parcelas" hidden><div class="campos"><label>Em quantas vezes<select name="vezes"><option value="1">1 vez</option><option value="2">2 vezes</option><option value="3">3 vezes</option><option value="4">4 vezes</option><option value="5">5 vezes</option><option value="6">6 vezes</option><option value="7">7 vezes</option><option value="8">8 vezes</option><option value="9">9 vezes</option><option value="10">10 vezes</option><option value="11">11 vezes</option><option value="12">12 vezes</option></select></label><label>Primeiro vencimento<input name="primeira" type="date"></label></div><ul id="datas"></ul></div></div>
   <p class="recado" role="alert"></p>
@@ -162,5 +196,5 @@
 </form></dialog>
 <input type="file" id="arquivo" accept="image/*" hidden>
 <p id="aviso" role="status" hidden></p>
-<script src="pecas.js?v=d052ada8"></script><script src="dados.js?v=24326a6f"></script><script src="gestao.js?v=5e67b889"></script><script src="encomendas.js?v=2396d91e"></script><script src="vendas.js?v=6554cb22"></script><script src="armazem.js?v=6469a302"></script><script src="inicio.js?v=952f9382"></script><script src="acesso.js?v=8d519956"></script><script src="painel.js?v=426913fc"></script>
+<script src="pecas.js?v=d052ada8"></script><script src="dados.js?v=5e9ef547"></script><script src="gestao.js?v=ce815e6f"></script><script src="encomendas.js?v=fa3fa7e4"></script><script src="vendas.js?v=55c301c6"></script><script src="clientes.js?v=6e59edfc"></script><script src="comprovante.js?v=69ecec81"></script><script src="armazem.js?v=6469a302"></script><script src="inicio.js?v=471bd738"></script><script src="acesso.js?v=422391c8"></script><script src="painel.js?v=ea484af1"></script>
 </body></html>

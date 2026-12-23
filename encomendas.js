@@ -20,7 +20,7 @@ const Pedidos = (() => {
   // O pedido é lido de novo dentro da gravação: outra pessoa pode ter mexido nele
   const mudar = (id, muda) => casa.gravar(d => { const p = casa.encomendas().find(p => p.id === id); if (!aberto(p)) throw Error('sumiu'); const r = muda(p, d); return { d: r.pecas ? { ...d, pecas: r.pecas } : d, mudancas: [{ onde: 'encomendas', por: r.p }] }; });
   const separar = id => mudar(id, (p, d) => { if (p.estado !== 'novo') throw Error('sumiu'); const [pecas, itens] = refazer(d.pecas, [], p.itens.map(({ tirou, ...i }) => i)); return { p: { ...p, itens, estado: 'separado', separado: hoje() }, pecas }; });
-  const fechar = id => mudar(id, (p, d) => ({ p: { ...p, estado: 'saiu' }, pecas: refazer(d.pecas, p.itens, [])[0] }));
+  const fechar = id => mudar(id, (p, d) => ({ p: { ...p, cliente: '', estado: 'saiu' }, pecas: refazer(d.pecas, p.itens, [])[0] }));
 
   const ligar = () => {
     $('listapedidos').onclick = async e => {
