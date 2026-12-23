@@ -3,7 +3,7 @@
 <title>Diva Joias | Semijoias banhadas a ouro</title>
 <meta name="description" content="Semijoias banhadas a ouro, de Marília, SP, com 1 ano de garantia. Escolha as suas peças e peça pelo WhatsApp.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="versao" content="b919d5c6">
+<meta name="versao" content="7b273843">
 <script>
 // Página velha guardada no navegador? Busca a nova e recarrega, uma vez só. A marca vem de ferramentas/versao.py
 (async()=>{try{
@@ -20,7 +20,7 @@
 <meta property="og:image" content="https://p8rus.github.io/diva-joias/img/capa.jpg">
 <link rel="icon" href="img/icone.png" type="image/png"><link rel="apple-touch-icon" href="img/icone-celular.png">
 <link rel="preload" href="letra/libre-caslon-condensed.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=30b03af2"></head><body>
+<link rel="stylesheet" href="estilo.css?v=f5627497"></head><body>
 <script>
 // Abertura com a lua (abertura.js), uma vez por visita. Se algo falhar, a página aparece sozinha em 4 segundos.
 let vista;try{vista=sessionStorage.abertura;sessionStorage.abertura=1}catch{}
@@ -31,7 +31,7 @@ if(!location.hash&&!vista){
 </script>
 <div id="pagina">
 <!-- Aviso de construção: apagar esta linha quando o site estiver pronto -->
-<p class="aviso">Site em construção. Os preços são só de demonstração, ainda não valem.</p>
+<p class="aviso">Em construção. Os preços ainda são de demonstração.</p>
 <p class="aviso teste" id="teste" hidden>Teste: as mudanças que você fez aparecem só neste aparelho. <a href="painel.html">Voltar para a gestão</a></p>
 
 <header id="topo">
@@ -40,7 +40,8 @@ if(!location.hash&&!vista){
   <div class="atalhos">
   <a class="como" href="#comprar">Como comprar</a>
   <a class="entrar" data-conta href="#/entrar" hidden>Entrar</a>
-  <button class="sacola" id="abrir">Sacola (<span id="conta">0</span>)</button>
+  <a class="favoritos" id="favoritos" href="#/favoritos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3S3.6 15.4 3.6 9.3A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.4 2.6c0 6.1-8.4 11-8.4 11z"/></svg><span class="rotulo">Favoritos</span> <span id="quantosfav"></span></a>
+  <button class="sacola" id="abrir"><span>Sacola <span id="conta"></span></span></button>
   </div>
 </header>
 <nav class="menu" id="menu" aria-label="Tipos de peça"></nav>
@@ -50,6 +51,7 @@ if(!location.hash&&!vista){
   <p class="caminho"><a href="#topo">Início</a> <span aria-hidden="true">/</span> <span id="onde"></span></p>
   <div class="cabeca"><h1 id="t4" tabindex="-1"></h1><p id="quantas" role="status"></p><button id="filtrar" aria-expanded="false" aria-controls="filtros">Filtrar</button></div>
   <form class="filtros" id="filtros" hidden></form>
+  <div class="acoeslista" id="acoeslista" hidden></div>
   <div class="vitrine" id="vitrine"></div>
 </main>
 
@@ -71,11 +73,11 @@ if(!location.hash&&!vista){
       <label class="marcar"><input name="lembrar" type="checkbox"> Continuar com a conta aberta neste aparelho</label>
       <p class="recado" role="alert"></p>
       <button class="botao">Entrar</button>
-      <p class="nota" id="sobredados" hidden>Guardamos só o seu nome, o e-mail e a sua sacola. Veja a <a href="#/privacidade">política de privacidade</a>.</p>
+      <p class="nota" id="sobredados" hidden>Guardamos só o seu nome, o e-mail a sua sacola e os seus favoritos. Veja a <a href="#/privacidade">política de privacidade</a>.</p>
       <p class="saidas"><a id="trocar" href="#/criar">Criar conta</a><button type="button" id="esqueci">Esqueci a senha</button></p></form>
     <div id="minha" hidden><h1 id="nomeconta" tabindex="-1"></h1>
-      <p>A sua sacola fica guardada na sua conta. Entre no celular ou no computador e ela aparece igual.</p>
-      <button class="botao" data-sacola>Ver minha sacola</button><a class="botao claro" href="#/todas">Escolher mais joias</a>
+      <p>A sua sacola e os seus favoritos ficam guardados na sua conta. Entre no celular ou no computador e eles aparecem iguais.</p>
+      <button class="botao" data-sacola>Ver minha sacola</button><a class="botao claro" href="#/favoritos">Ver meus favoritos</a><a class="botao claro" href="#/todas">Escolher mais joias</a>
       <p class="recado" id="recadoconta" role="alert"></p>
       <div id="equipe"><button type="button" id="pedir">Trabalho na Diva Joias e quero entrar na gestão</button><p id="pedido" role="status" hidden></p></div>
       <p class="saidas"><button type="button" id="sairconta">Sair</button><button type="button" id="apagar">Apagar minha conta</button></p></div>
@@ -89,10 +91,10 @@ if(!location.hash&&!vista){
   <p class="nota">Atualizada em 23 de dezembro de 2026.</p>
   <p class="resumo">Você pode ver todas as joias sem se cadastrar e sem informar nenhum dado. A Diva Joias só recebe os seus dados se você criar uma conta ou fizer um pedido pelo WhatsApp.</p>
   <h2>O que fica no seu aparelho</h2>
-  <p>O site guarda no seu próprio navegador as peças que você colocou na sacola, com a cor e o tamanho escolhidos, o código do último pedido, uma cópia da lista de joias, para abrir mais rápido, e a lembrança de que você já viu a abertura. Sem conta, nada disso é enviado para nós enquanto você não tocar em “Pedir pelo WhatsApp”. Se você entrar na sua conta, o navegador também guarda a chave que mantém a conta aberta. Para apagar, limpe os dados do site no navegador.</p>
+  <p>O site guarda no seu próprio navegador as peças que você colocou na sacola, com a cor e o tamanho escolhidos, as joias que você marcou com o coração, o código do último pedido, uma cópia da lista de joias, para abrir mais rápido, e a lembrança de que você já viu a abertura. Sem conta, nada disso é enviado para nós enquanto você não tocar em “Pedir pelo WhatsApp”. Quando você manda os favoritos para alguém, a mensagem e o link levam só as joias, sem o seu nome. Se você entrar na sua conta, o navegador também guarda a chave que mantém a conta aberta. Para apagar, limpe os dados do site no navegador.</p>
   <h2>Se você criar uma conta</h2>
-  <p>A conta é opcional. Guardamos o seu nome, o seu e-mail e a sua sacola, para ela aparecer igual em qualquer aparelho. A senha fica com o Google Firebase, que cuida do login, e nós não conseguimos ver qual é. Outras clientes não veem nada da sua conta.</p>
-  <p>Para apagar, entre em “Minha conta” e toque em “Apagar minha conta”. O nome, o e-mail e a sacola somem na hora.</p>
+  <p>A conta é opcional. Guardamos o seu nome, o seu e-mail, a sua sacola e os seus favoritos, para aparecerem iguais em qualquer aparelho. A senha fica com o Google Firebase, que cuida do login, e nós não conseguimos ver qual é. Outras clientes não veem nada da sua conta.</p>
+  <p>Para apagar, entre em “Minha conta” e toque em “Apagar minha conta”. O nome, o e-mail, a sacola e os favoritos somem na hora.</p>
   <p>Quem trabalha na loja pode pedir para entrar na gestão. Nesse caso, o nome e o e-mail do pedido aparecem para quem já administra a loja.</p>
   <h2>Quando você chama no WhatsApp</h2>
   <p>Quando você toca em “Pedir pelo WhatsApp”, o pedido fica guardado para a loja: as peças, as quantidades, um código, o dia e a hora e o seu nome, se você escrever. Isso acontece mesmo que você desista de mandar a mensagem. Serve para achar o seu pedido e separar as joias.</p>
@@ -166,9 +168,12 @@ if(!location.hash&&!vista){
 <section class="fileiras" id="fileiras" aria-label="Todas as peças passando"><div class="fileira"></div><div class="fileira volta"></div><button id="pausar" aria-label="Pausar as fotos"></button></section>
 <ul class="selos"><li>1 ano de garantia</li><li>Atendimento pelo WhatsApp</li><li>Feito em família</li></ul>
 
+<!-- Vitrine das datas brasileiras: datas.js. Muda sozinha pelo calendário ou na gestão, em Ajustes; sem data perto, não aparece -->
+<section class="especial" id="especial" aria-labelledby="t9" hidden><h2 id="t9"></h2><p id="fraseespecial"></p><div class="vitrine" id="joiasespecial"></div><a class="botao" id="maisespecial" href="#/especial">Ver mais ideias</a></section>
+
 <section class="tipos" aria-labelledby="t5"><div class="cabeca"><h2 id="t5">O que você procura?</h2></div><div class="trilho" id="trilho"></div></section>
 
-<section class="pecas" id="pecas"><div class="cabeca"><h2>Nossas joias</h2><a href="#/todas" id="todas"></a></div><div class="vitrine" id="algumas"></div></section>
+<section class="pecas" id="pecas"><div class="cabeca"><h2>Nossas joias</h2><a href="#/todas" id="todas"></a></div><div class="vitrine" id="algumas"></div><a class="botao claro" id="maisjoias" href="#/todas">Ver todas as joias</a></section>
 
 <section class="presentes" id="presentes" aria-labelledby="t7"><div class="cabeca"><h2 id="t7">Para quem é o presente?</h2><a href="https://wa.me/5514997370092?text=Oi!%20Quero%20dar%20uma%20joia%20da%20Diva%20Joias%20de%20presente.%20Me%20ajuda%20a%20escolher%3F" target="_blank" rel="noopener">Quero ajuda para escolher</a></div>
   <div class="trilho"><a href="#/familia"><img class="foto" src="img/pecas/colar-tres-coracoes.webp" alt="" width="800" height="1000" loading="lazy"><span class="nome">Para a mãe</span></a><a href="#/kids"><img class="foto" src="img/pecas/brinco-morango.webp" alt="" width="800" height="1000" loading="lazy"><span class="nome">Para a filha</span></a><a href="#/romantica"><img class="foto" src="img/pecas/argolinha-coracao.webp" alt="" width="800" height="1000" loading="lazy"><span class="nome">Para o seu amor</span></a><a href="#/fe"><img class="foto" src="img/pecas/medalha-madreperola.webp" alt="" width="800" height="1000" loading="lazy"><span class="nome">Para quem tem fé</span></a></div></section>
@@ -221,6 +226,6 @@ if(!location.hash&&!vista){
     <a class="botao" id="enviar" data-pede target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
     <a class="botao claro" id="pagar" href="#/entrega">Ver pagamento (simulação)</a>
     <p class="miudo">Os preços são de demonstração. O valor certo é passado no WhatsApp. Ao pedir, o pedido também fica guardado para a loja. Veja <a href="#/trocas">trocas e devoluções</a> e <a href="#/privacidade">privacidade</a>.</p></div></dialog>
-<script src="pecas.js?v=d052ada8"></script><script src="dados.js?v=5e9ef547"></script><script src="conta.js?v=5098b35f"></script><script src="pagamento.js?v=c89ff7fb"></script><script src="carrossel.js?v=cc5a009b"></script><script src="mar.js?v=04713dfc"></script><script src="giro.js?v=65552193"></script><script src="banners.js?v=316c8e13"></script><script src="abertura.js?v=3590db13"></script>
-<script src="site.js?v=141125ae"></script>
+<script src="pecas.js?v=d052ada8"></script><script src="dados.js?v=5e9ef547"></script><script src="datas.js?v=2c997945"></script><script src="conta.js?v=500d5f21"></script><script src="pagamento.js?v=c89ff7fb"></script><script src="carrossel.js?v=cc5a009b"></script><script src="mar.js?v=04713dfc"></script><script src="giro.js?v=d93e833d"></script><script src="banners.js?v=316c8e13"></script><script src="abertura.js?v=3590db13"></script>
+<script src="site.js?v=fc6f844f"></script>
 </body></html>

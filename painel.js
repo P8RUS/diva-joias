@@ -15,7 +15,7 @@ const buscar=async()=>{
 Object.assign(casa,{
   dados:()=>dados,pecas:()=>exemplo?contadas:dados.pecas,vendas:deVerdade=>!deVerdade&&exemplo||guardados.vendas,movimentos:()=>guardados.movimentos,encomendas:()=>guardados.encomendas,fichas:()=>exemplo?[]:guardados.fichas,
   custo:id=>guardados.custos.find(c=>c.id===id)?.custo??null,async atualizar(){const vez=fila.then(buscar);fila=vez.catch(()=>{});await vez;desenhar();if(falha)throw Error('falhou')},
-  exemplo:()=>!!exemplo,
+  exemplo:()=>!!exemplo,mudarEmpresa:muda=>gravar(d=>({...d,empresa:muda(d.empresa)})),
   gravar:muda=>gravarCom(muda),desenhar:()=>desenhar(),joiaNova:()=>$('nova').click(),
   // Leva para a parte certa, já com o filtro
   ir(k){
@@ -43,7 +43,7 @@ const abrir=async()=>{
   await buscar();vistoEm=Date.now();
   $('entrada').hidden=true;document.body.classList.remove('fechada');$('casa').hidden=$('acoes').hidden=false;
   $('faixa').hidden=Dados.ligado;$('sair').hidden=!Dados.ligado;
-  saudar();preencherEmpresa();for(const x of [Vendas,Pedidos,Clientes,Comprovante,Armazem,Inicio,Acesso])x.ligar();
+  saudar();preencherEmpresa();for(const x of [VitrineDatas,Vendas,Pedidos,Clientes,Comprovante,Armazem,Inicio,Acesso])x.ligar();
   addEventListener('hashchange',()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());mostrar();scrollTo({top:0,behavior:'instant'});atalho()});
   mostrar();atalho();Acesso.buscar().then(saudar);
   // Voltou para a aba depois de um tempo? Busca o que a outra pessoa registrou, se ninguém estiver no meio de alguma coisa
@@ -243,7 +243,7 @@ const contarFaltas=()=>{
   const l=[['preco','Preço'],['semconta','Quantidade em estoque'],['banho','Banho'],['medida','Medida'],['tamanho','Tamanhos dos anéis',aneis],['semfoto','Foto principal'],['umafoto','Mais de uma foto'],['custo','Quanto custou']];
   $('faltas').innerHTML=l.map(([k,t,n=total])=>{const tem=n-dados.pecas.filter(QUAIS[k][1]).length;return `<li><button data-vai="${k}"${tem===n?' disabled':''}><span>${t}</span><b>${tem} de ${n}</b>${barra(tem,n||1)}</button></li>`}).join('');
   const e=dados.empresa,feitos=[...EMPRESA,'retrato'].filter(k=>e[k]).length;$('faltaempresa').textContent=`${feitos} de ${EMPRESA.length+1} preenchidos.`;
-  pintarOpinioes();
+  pintarOpinioes();VitrineDatas.desenhar();
 };
 $('faltas').onclick=e=>{const b=e.target.closest('[data-vai]');if(b)casa.ir(b.dataset.vai)};
 // Opiniões de clientes de verdade, só com autorização. Aparecem no site quando houver alguma
@@ -258,7 +258,7 @@ $('opinioes').onclick=async e=>{const i=e.target.dataset.tira;if(i==null)return;
 const preencherEmpresa=()=>{EMPRESA.forEach(n=>$('empresa')[n].value=dados.empresa[n]||'');porFoto('retrato',dados.empresa.retrato)};
 $('empresa').onsubmit=e=>{e.preventDefault();const f=e.target;ocupar(f,async()=>{
   const n={...dados.empresa};EMPRESA.forEach(k=>{const v=f[k].value.trim();v?n[k]=v:delete n[k]});
-  await trocarFoto(n,'retrato',dados.empresa.retrato,()=>gravar(d=>({...d,empresa:{...n,...(d.empresa.opinioes&&{opinioes:d.empresa.opinioes})}})));preencherEmpresa();contarFaltas();salvo();
+  await trocarFoto(n,'retrato',dados.empresa.retrato,()=>gravar(d=>({...d,empresa:{...n,...(d.empresa.opinioes&&{opinioes:d.empresa.opinioes}),...(d.empresa.vitrine&&{vitrine:d.empresa.vitrine})}})));preencherEmpresa();contarFaltas();salvo();
 })};
 
 // Fotos: a escolhida é diminuída aqui no aparelho e só sobe quando salvar

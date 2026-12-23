@@ -1,16 +1,17 @@
 // Entrar, criar conta e minha conta, no próprio site: #/entrar, #/criar e #/conta.
 // O mesmo login serve para a loja: quem é administrador (firestore.rules) cai na gestão (painel.html).
-// A cliente guarda só o nome e a sacola, num documento que ninguém mais lê: clientes/{uid}.
+// A cliente guarda só o nome, a sacola e os favoritos, num documento que ninguém mais lê: clientes/{uid}.
 const Conta = (() => {
   const $ = i => document.getElementById(i), PASSOS = ['entrar', 'criar', 'conta'];
   const f = $('porta'), recado = (t, bom) => { const r = f.querySelector('.recado'); r.textContent = t; r.classList.toggle('bom', !!bom); };
-  let quem = null, passo = '', loja = false, mexeu = false, relogio, fila = Promise.resolve(), voltando; // quem: {nome, sacola} da cliente que entrou
+  let quem = null, passo = '', loja = false, mexeu = false, relogio, fila = Promise.resolve(), voltando; // quem: {nome, sacola, favoritas} da cliente que entrou
 
   const daqui = () => { try { return JSON.parse(localStorage.divaPecas || '[]').map(x => Array.isArray(x) ? x : [x, 1]); } catch (e) { return []; } };
+  const gostos = () => { try { return JSON.parse(localStorage.divaFavoritas || '[]'); } catch (e) { return []; } }, porGostos = l => { try { localStorage.divaFavoritas = JSON.stringify(l); } catch (e) {} };
   const por = l => { try { localStorage.divaPecas = JSON.stringify(l); } catch (e) {} dispatchEvent(new Event('sacola')); };
-  const enviar = () => { clearTimeout(relogio); if (!quem) return fila; quem.sacola = daqui(); const d = { ...quem }; return fila = fila.then(() => Dados.salvarConta(d)).catch(() => {}); };
+  const enviar = () => { clearTimeout(relogio); if (!quem) return fila; quem.sacola = daqui(); quem.favoritas = gostos(); const d = { ...quem }; return fila = fila.then(() => Dados.salvarConta(d)).catch(() => {}); };
   // Junta a sacola deste aparelho com a guardada na conta. Ao voltar, vale a da conta, a não ser que a pessoa já tenha mexido
-  const juntar = tudo => { const l = daqui(), g = quem.sacola || []; por(tudo ? [...l, ...g.filter(([i]) => !l.some(([j]) => i === j))] : g); if (tudo) enviar(); };
+  const juntar = tudo => { const l = daqui(), g = quem.sacola || [], f = quem.favoritas; if (f) porGostos(tudo ? [...new Set([...gostos(), ...f])] : f); por(tudo ? [...l, ...g.filter(([i]) => !l.some(([j]) => i === j))] : g); if (tudo) enviar(); };
 
   const desenhar = () => {
     const dentro = loja || !!quem;
@@ -58,7 +59,7 @@ const Conta = (() => {
     if (!f.senha.value || cria && f.senha.value.length < 8) { recado(cria ? 'A senha precisa ter pelo menos 8 letras ou números.' : 'Escreva a sua senha.'); return f.senha.focus(); }
     b.disabled = true; recado('');
     try {
-      if (cria) { await Dados.criar(email, f.senha.value, f.lembrar.checked); await Dados.salvarConta({ nome, sacola: daqui() }); }
+      if (cria) { await Dados.criar(email, f.senha.value, f.lembrar.checked); await Dados.salvarConta({ nome, sacola: daqui(), favoritas: gostos() }); }
       else await Dados.entrar(email, f.senha.value, f.lembrar.checked);
       await chegar(true); f.reset(); if (f.senha.type === 'text') $('ver').click();
       if (loja) location.href = 'painel.html'; else { location.replace('#/conta'); desenhar(); }
@@ -71,8 +72,8 @@ const Conta = (() => {
     try { await Dados.esqueci(email); } catch (x) { if (x.message !== 'EMAIL_NOT_FOUND') return recado(erro(x)); }
     recado('Se este e-mail tiver conta, chega uma mensagem para criar outra senha.', true);
   };
-  // Ao sair, a sacola vai junto com a conta e some deste aparelho
-  const largar = () => { clearTimeout(relogio); quem = null; Dados.sair(); por([]); location.hash = ''; desenhar(); scrollTo({ top: 0, behavior: 'instant' }); };
+  // Ao sair, a sacola e os favoritos vão junto com a conta e somem deste aparelho
+  const largar = () => { clearTimeout(relogio); quem = null; Dados.sair(); porGostos([]); por([]); location.hash = ''; desenhar(); scrollTo({ top: 0, behavior: 'instant' }); };
   $('sairconta').onclick = async () => { await enviar(); largar(); };
   $('apagar').onclick = async () => {
     const b = $('apagar'), r = $('recadoconta'); r.textContent = '';

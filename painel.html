@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Gestão | Diva Joias</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="versao" content="311075e5">
+<meta name="versao" content="da537bd7">
 <script>
 // Página velha guardada no navegador? Busca a nova e recarrega, uma vez só. A marca vem de ferramentas/versao.py
 (async()=>{try{
@@ -15,7 +15,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/icone.png" type="image/png"><link rel="apple-touch-icon" href="img/icone-celular.png">
 <link rel="preload" href="letra/libre-caslon-condensed.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=30b03af2"><link rel="stylesheet" href="painel.css?v=126f7a8f"></head><body class="fechada">
+<link rel="stylesheet" href="estilo.css?v=f5627497"><link rel="stylesheet" href="painel.css?v=6592e14a"></head><body class="fechada">
 <header><a class="logo" href="./" aria-label="Ver o site"><img src="img/logo-p.svg" alt="Diva Joias" width="164" height="132"></a>
   <div class="acoes" id="acoes" hidden><a class="nocelular" href="#/ajustes" data-guia="ajustes">Ajustes</a><a href="./">Ver o site</a><button id="sair">Sair</button></div></header>
 
@@ -99,6 +99,9 @@
       <button class="botao">Salvar</button><p class="recado" role="alert"></p></div>
   </form>
     </section>
+    <section id="vitrinedatas"><h2>Vitrine das datas</h2><p>Perto de cada data, o começo do site mostra joias para ela. O calendário cuida sozinho, e vocês podem trocar a data, o texto e as joias.</p>
+      <p id="datanosite" role="status"></p><p class="faz"><a class="link" href="./#/especial" target="_blank" rel="noopener">Ver no site</a></p>
+      <label>O que mostrar<select id="qualdata"></select></label><ul id="listadatas"></ul></section>
     <section id="falas"><h2>Opiniões de clientes</h2><p>Só o que uma cliente disse de verdade e deixou mostrar. Enquanto não houver nenhuma, o site não mostra esta parte.</p><ul id="opinioes"></ul>
       <form id="formopiniao" novalidate><label>O que ela disse<textarea name="texto" rows="3" maxlength="400"></textarea></label><label>Nome dela<input name="nome" maxlength="60" autocomplete="off" placeholder="Maria, de Marília"></label><label class="marcar"><input name="autorizou" type="checkbox"> A cliente autorizou mostrar</label><button class="botao">Colocar no site</button><p class="recado" role="alert"></p></form></section>
     <section id="acesso"><h2>Quem entra na gestão</h2><p>Administrador vê e muda tudo aqui. Todas as outras contas são de cliente e só veem a loja.</p>
@@ -168,6 +171,13 @@
   <p class="recado" role="alert"></p>
   <div class="pe"><button class="botao"></button><p><b id="totalarmazem"></b></p></div>
 </form></dialog>
+<dialog id="data" class="janela" aria-labelledby="tda"><form id="formdata" novalidate>
+  <div class="cab"><h2 id="tda"></h2><button type="button" id="fechardata" aria-label="Fechar sem salvar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+  <label>Título<input name="titulo" maxlength="60" autocomplete="off"></label><label>Frase<input name="frase" maxlength="120" autocomplete="off"></label>
+  <label>Joias desta data<input name="busca" type="search" autocomplete="off" placeholder="Procurar pelo nome"></label><p class="nota" id="quantasdata" role="status"></p><ul id="joiasdata"></ul>
+  <p class="recado" role="alert"></p>
+  <div class="pe"><button class="botao">Salvar</button><button type="button" class="link" id="voltardata">Voltar ao original</button></div>
+</form></dialog>
 <dialog id="confirma" aria-labelledby="tc"></dialog>
 <dialog id="editar" aria-labelledby="te"><form id="formpeca" novalidate>
   <div class="cab"><h2 id="te"></h2><button type="button" id="fechar" aria-label="Fechar sem salvar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
@@ -196,5 +206,5 @@
 </form></dialog>
 <input type="file" id="arquivo" accept="image/*" hidden>
 <p id="aviso" role="status" hidden></p>
-<script src="pecas.js?v=d052ada8"></script><script src="dados.js?v=5e9ef547"></script><script src="gestao.js?v=ce815e6f"></script><script src="encomendas.js?v=fa3fa7e4"></script><script src="vendas.js?v=55c301c6"></script><script src="clientes.js?v=6e59edfc"></script><script src="comprovante.js?v=69ecec81"></script><script src="armazem.js?v=6469a302"></script><script src="inicio.js?v=471bd738"></script><script src="acesso.js?v=422391c8"></script><script src="painel.js?v=ea484af1"></script>
+<script src="pecas.js?v=d052ada8"></script><script src="dados.js?v=5e9ef547"></script><script src="datas.js?v=2c997945"></script><script src="gestao.js?v=ce815e6f"></script><script src="encomendas.js?v=fa3fa7e4"></script><script src="vendas.js?v=55c301c6"></script><script src="clientes.js?v=6e59edfc"></script><script src="comprovante.js?v=69ecec81"></script><script src="armazem.js?v=6469a302"></script><script src="inicio.js?v=471bd738"></script><script src="vitrine.js?v=ca8a440e"></script><script src="acesso.js?v=422391c8"></script><script src="painel.js?v=288e50d3"></script>
 </body></html>

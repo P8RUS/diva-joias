@@ -8,7 +8,7 @@ const Giro = (() => {
   const PAUSA = icone('M9 5v14M15 5v14'), TOCA = icone('M8 5l11 7-11 7z');
 
   const html = p => `<div class="giro" role="group" aria-roledescription="carrossel" aria-label="Fotos: ${esc(p.nome)}">
-    <div class="palco"><div class="roda">${p.fotos.map(f => `<button tabindex="-1" aria-hidden="true" data-ver="${p.id}"><img src="img/destaque/${esc(f)}.webp" alt="" width="900" height="1125" draggable="false"></button>`).join('')}</div></div>
+    <div class="palco"><div class="roda">${p.fotos.map(f => `<button tabindex="-1" aria-hidden="true" data-ver="${p.id}"><img src="img/destaque/${esc(f)}.webp" alt="" width="900" height="1125" loading="lazy" draggable="false"></button>`).join('')}</div></div>
     <div class="comandos"><button data-passo="-1" aria-label="Foto anterior">${icone('M15 4L7 12l8 8')}</button><button data-pausa aria-label="Parar de girar">${PAUSA}</button><button data-passo="1" aria-label="Próxima foto">${icone('M9 4l8 8-8 8')}</button></div></div>`;
 
   const ligar = (c, inicio = 0) => {

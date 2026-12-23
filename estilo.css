@@ -79,15 +79,25 @@ header{background:var(--areia);color:var(--marrom);display:flex;align-items:cent
 
 /* Peças: foto, nome, preço e adicionar, sempre no mesmo lugar */
 .vitrine{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3.25rem 1rem}
-.cartao{display:flex;flex-direction:column;align-items:flex-start}.abre{width:100%;display:flex;flex-direction:column;justify-content:flex-start}
+.cartao{position:relative;display:flex;flex-direction:column;align-items:flex-start}.abre{width:100%;display:flex;flex-direction:column;justify-content:flex-start}
 .foto{width:100%;aspect-ratio:4/5;object-fit:cover;background-color:var(--areia)}
 .nome{line-height:1.3;font-size:1.1875rem}.abre .nome{display:block;margin-top:.5625rem}.abre:hover .nome{text-decoration:underline;text-underline-offset:4px}
 /* Preço do tamanho do nome, sem gritar: quem aparece é a joia */
 .preco{line-height:1.3;color:var(--marrom);margin-top:.2rem;font-size:1.25rem;font-weight:500}
-.poe{min-height:2.75rem;margin-top:.1rem;font-size:1.125rem;color:var(--marrom);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.35rem}.poe:hover{text-decoration-thickness:2px}.poe[aria-pressed=true]{font-weight:700;text-decoration:none}
+.poe{min-height:2.75rem;margin-top:.1rem;font-size:1.125rem;color:var(--marrom);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.35rem}.poe:hover{text-decoration-thickness:2px}.poe.esta{font-weight:700}
 .nota{font-size:1rem;color:var(--cinza)}.bola{width:4.5rem;height:5.625rem;object-fit:cover}
 .nenhuma{grid-column:1/-1;padding:2.25rem 0;display:grid;justify-items:start;gap:1rem}.nenhuma p{font-size:1.5625rem;line-height:1.2;color:var(--marrom)}
 .vazia{display:grid;place-items:center;padding:.625rem;background:var(--areia);color:var(--marrom);font-size:.9375rem;line-height:1.25;text-align:center}
+
+/* Favoritos: o coração no canto da foto, sempre sobre um fundo claro para aparecer em qualquer foto */
+.coracao{position:absolute;z-index:1;top:0;right:0;width:3rem;height:3rem;display:grid;place-items:center;color:var(--marrom)}.coracao::before{content:"";position:absolute;inset:.4375rem;border-radius:50%;background:var(--papel)}.coracao svg{position:relative;width:1.25rem;height:1.25rem}.coracao:hover svg,.coracao[aria-pressed=true] svg{fill:currentColor}
+.vista{position:relative}.vista .coracao{width:4rem;height:4rem}.vista .coracao::before{inset:.5rem}.vista .coracao svg{width:1.625rem;height:1.625rem}
+.favoritos{flex:none;display:flex;align-items:center;gap:.35rem;min-height:2.75rem;text-decoration:none;white-space:nowrap}.favoritos:hover .rotulo{text-decoration:underline}.favoritos svg{width:1.375rem;height:1.375rem}.favoritos.tem svg{fill:currentColor}
+.acoeslista{display:grid;gap:1rem;margin:0 0 2rem;max-width:44rem;font-size:1.1875rem}.lado{display:flex;flex-wrap:wrap;gap:.625rem}
+
+/* Vitrine da data: fundo da cor das letras da logo, para se separar das outras partes sem enfeite */
+.especial{padding-block:3.5rem;background:var(--marrom);color:var(--areia);text-align:center}.especial h2{color:inherit;font-size:clamp(2.2rem,3.4vw,3.6rem)}.especial>p{margin:.6rem 0 2.25rem;font-size:1.3125rem}.especial .vitrine{text-align:left}.especial :is(.preco,.poe){color:inherit}.especial>.botao{margin-top:2.25rem;background:var(--areia);color:var(--marrom)}.especial>.botao:hover{background:var(--papel)}.especial :focus-visible{outline-color:var(--areia)}.especial .coracao:focus-visible{outline-offset:-3px;outline-color:var(--marrom)}
+#maisjoias{display:none}
 
 /* Lista de um tipo */
 #lista{padding:1.125rem var(--lado) 4.5rem;min-height:70vh}
@@ -98,7 +108,7 @@ header{background:var(--areia);color:var(--marrom);display:flex;align-items:cent
 fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:4px;color:var(--cinza);font-size:1rem}
 .filtros label{display:block;position:relative;cursor:pointer;padding:.3125rem 0;line-height:1.3}.filtros input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .filtros label:hover span{text-decoration:underline;text-underline-offset:4px}.filtros input:checked+span{color:var(--marrom);font-weight:700}.filtros input:focus-visible+span{outline:2px solid var(--marrom);outline-offset:3px}
-#limpar{align-self:flex-end;min-height:2.25rem;text-decoration:underline;text-underline-offset:4px}
+#verlista{align-self:flex-end}#limpar{align-self:flex-end;min-height:2.25rem;text-decoration:underline;text-underline-offset:4px}
 
 /* Peça com mais de uma foto: a segunda aparece ao passar o mouse; no celular, com o dedo */
 .fotos{display:flex;position:relative;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.fotos>*{flex:0 0 100%;scroll-snap-align:start}
@@ -202,7 +212,9 @@ dialog{border:0;background:var(--papel);color:var(--tinta)}dialog::backdrop{back
 #conta-pagina .recado{margin:0;color:#9c1c10;font-weight:500;font-size:1.125rem}#conta-pagina .recado:empty{display:none}#conta-pagina .recado.bom{color:#2d5a1f}
 .saidas{display:flex;justify-content:space-between;gap:1rem;margin:0}.saidas>:not([hidden]){display:flex;align-items:center;min-height:2.75rem;text-decoration:underline;text-underline-offset:4px;font-size:1.125rem}.saidas>[hidden]{display:none}
 @media(max-width:700px){#conta-pagina:not([hidden]){grid-template-columns:minmax(0,1fr)}#conta-pagina .capa-lua{order:2;flex-direction:row;gap:1.25rem;padding:1.375rem 1.25rem}#conta-pagina .capa-lua img{width:7rem}#conta-pagina .capa-lua p{font-size:1.75rem}#conta-pagina .porta{padding:2rem 1.25rem 2.5rem}#conta-pagina h1{font-size:2.125rem}}
+@media(max-width:1300px){.como{display:none}}
 @media(max-width:1000px){
+  .favoritos .rotulo{display:none}
   .emroda{padding-top:10.5rem}.emroda>.lua-fundo{top:6rem;width:7rem}
   #peca{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem}.dados{position:static;padding-top:0}
   .banners{--h:clamp(26rem,58vw,38rem)}
@@ -210,9 +222,14 @@ dialog{border:0;background:var(--papel);color:var(--tinta)}dialog::backdrop{back
   .vitrine{grid-template-columns:repeat(3,minmax(0,1fr))}#algumas>:nth-child(n+7){display:none}
   footer{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@media(min-width:701px) and (max-width:1000px){#joiasespecial>:nth-child(4){display:none}}
 @media(max-width:700px){
   section{padding-top:2.75rem}
-  header{padding-block:.5625rem .625rem}.logo svg{width:6.125rem;height:4.9375rem}.atalhos{display:contents}.entrar{grid-area:1/1}.sacola{grid-area:1/3;justify-self:end}.procura{grid-area:2/1/3/4;width:100%}.como{display:none}
+  header{padding-block:.5625rem .625rem}.logo svg{width:6.125rem;height:4.9375rem}.atalhos{display:contents}.entrar{grid-area:1/1}.sacola{grid-area:1/3;justify-self:end}.procura{grid-area:2/1/3/4;width:100%}.como,.favoritos .rotulo,#quantosfav{display:none}
+  /* O coração fica ao lado da sacola; quando ela desce para o canto da tela, ele ocupa o lugar */
+  .favoritos{grid-area:1/3;justify-self:end;min-width:2.75rem;justify-content:center;margin-right:3.75rem}.favoritos svg{width:1.5rem;height:1.5rem}body[data-tela=joia] .favoritos:has(~.tem){margin-right:5.25rem}body:not([data-tela=joia]) .favoritos:has(~.tem){margin-right:-.5rem}
+  /* Fora do começo, o topo encolhe: quem chega pelo link de uma joia vê a foto, o nome e o preço sem descer a tela */
+  body:not([data-tela=inicio]) .logo svg{width:4.25rem;height:3.375rem}body[data-tela=joia] .procura{display:none}
   .menu{justify-content:flex-start;gap:1.6875rem}.menu a{min-height:2.875rem}
   /* No celular: o texto em cima, a lua embaixo dele, encostando no mar */
   .banners{--h:clamp(33rem,calc(100svh - 13.5rem),42rem);--mar:22%}.astro{--l:54cqw;--x:50cqw;--y:calc(100cqh - 27cqw);--z:1}[data-atual="1"] .astro{--x:50cqw;--y:calc(100cqh - 18cqw);--z:1.5}[data-atual="2"] .astro{--x:50cqw;--y:calc(100cqh - 27cqw);--z:1}
@@ -220,8 +237,8 @@ dialog{border:0;background:var(--papel);color:var(--tinta)}dialog::backdrop{back
   .fileiras{--l:7rem}.fita button{margin-right:.5rem}.fileira{margin-bottom:.5rem}
   .selos{grid-template-columns:minmax(0,1fr);gap:.5rem;padding-block:1.25rem;font-size:1.1875rem}
   .trilho{grid-auto-columns:8.25rem;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--lado)*-1);padding-inline:var(--lado);gap:.625rem}
-  .vitrine{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.625rem .625rem}#algumas>:nth-child(-n+8){display:flex}
-  #lista .cabeca{display:grid;grid-template-columns:1fr auto;gap:0 .875rem;margin-bottom:.875rem}#lista h1{grid-column:1/-1}#quantas{align-self:center;line-height:1.25}
+  .vitrine{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.625rem .625rem}#algumas>:nth-child(n+5){display:none}#maisjoias{display:flex;margin-top:1.75rem}.presentes .cabeca{display:block}.especial{padding-block:2.5rem}.especial>p{margin-bottom:1.5rem}.acoeslista .botao{width:100%}
+  #lista .cabeca{display:grid;grid-template-columns:1fr auto;gap:.3rem .875rem;margin-bottom:.875rem}#lista h1{grid-column:1/-1}#quantas{align-self:center;line-height:1.25}
   .filtros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.125rem .875rem}.filtros label{padding:.5rem 0}
   .destaque{grid-template-columns:minmax(0,1fr);gap:1.875rem;margin-top:3.25rem;padding-block:1.125rem 2.125rem}.capa h2{left:1.375rem;top:1.25rem;font-size:2.25rem}
   .emroda{grid-template-columns:minmax(0,1fr);padding:10.5rem 0 3.5rem;gap:2rem}.giro{--f:min(52vw,17rem)}
@@ -229,11 +246,11 @@ dialog{border:0;background:var(--papel);color:var(--tinta)}dialog::backdrop{back
   .altar{margin-top:3.5rem;padding-block:3.25rem;gap:2rem}.familia{margin-top:0}.altar p{margin:1rem 0 1.5rem}.trio{gap:.5rem}
   .sobre{grid-template-columns:minmax(0,1fr);padding-block:2.75rem}.retrato{max-width:12.5rem}
   .duvidas{grid-template-columns:minmax(0,1fr);gap:2.5rem;padding-block:2.75rem 3rem}
-  footer>:last-child{grid-column:1/-1}
+  footer{grid-template-columns:minmax(0,1fr)}#verlista{grid-column:1/-1}
   body:not(:has(#joia:not([hidden]))) .sacola.tem{position:fixed;right:.75rem;bottom:.75rem;z-index:6;background:var(--marrom);color:var(--areia);padding:2px 1.25rem;border-radius:3px;min-height:3rem}
   .colunas{grid-template-columns:minmax(0,1fr)}.colunas form>.botao{width:100%}.simulacao{top:2.875rem;font-size:1rem;line-height:1.3;padding-block:.5625rem}
   /* No celular o nome, o preço e o botão aparecem logo, sem precisar descer muito */
-  #joia{padding-top:.5rem}#peca{grid-template-columns:minmax(0,1fr);gap:1.25rem}.vista{margin-inline:calc(var(--lado)*-1)}.vista .foto,.vista .rolo img{aspect-ratio:auto;height:min(100vw,50svh)}
+  #joia{padding-top:.5rem}#peca{grid-template-columns:minmax(0,1fr);gap:1.25rem}.vista{margin-inline:calc(var(--lado)*-1)}.vista .foto,.vista .rolo img{aspect-ratio:auto;height:min(100vw,44svh)}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*:not(.anda){transition:none!important}}
 #equipe button{text-decoration:underline;text-underline-offset:4px;min-height:2.75rem;font-size:1.125rem}#pedido{margin:0;font-size:1.125rem;line-height:1.5}#pedido b{font-size:1.75rem;font-weight:400}
