@@ -30,13 +30,14 @@ const poe=p=>{if(acabou(p))return `<button class="poe" data-ver="${p.id}">Esgota
 const cartao=p=>`<article class="cartao">${p.troca?fotos(p):''}<button class="abre" data-ver="${p.id}">${p.troca?'':imagem(p.foto,'')}<span class="nome">${esc(p.nome)}</span></button><p class="preco">${preco(p)}</p>${poe(p)}</article>`;
 
 // O endereço diz onde a pessoa está: #/brinco, #/romantica, #/todas ou #/busca/coração. Assim o botão voltar do aparelho funciona
+const POLITICAS=['privacidade','trocas'];
 const lugar=()=>{const [,t,q='']=location.hash.match(/^#\/([a-z]+)(?:\/(.*))?$/)||[];try{return t&&{t,q:decodeURIComponent(q)}}catch(e){return {t,q}}};
 const desenhar=()=>{
   const l=lugar(),tipos=[...Object.keys(TIPOS),'familia','fe'].filter(t=>doTipo(t).length);
-  const compra=l&&l.t in Compra.PASSOS;
-  $('inicio').hidden=!!l;$('lista').hidden=!l||compra;$('compra').hidden=!compra;
+  const compra=l&&l.t in Compra.PASSOS,texto=l&&POLITICAS.includes(l.t);
+  $('inicio').hidden=!!l;$('lista').hidden=!l||compra||texto;$('politicas').hidden=!texto;POLITICAS.forEach(t=>$(t).hidden=l?.t!==t);$('compra').hidden=!compra;
   $('menu').innerHTML=['todas',...tipos].map(t=>`<a href="#/${t}"${l?.t===t?' aria-current="page"':''}>${t==='todas'?'Todas':nomeTipo(t)}</a>`).join('');
-  if(compra);else if(l)desenharLista(l);else{
+  if(compra||texto);else if(l)desenharLista(l);else{
     $('trilho').innerHTML=tipos.map(t=>{const d=doTipo(t),f=d.some(p=>p.foto===FOTOS[t])?FOTOS[t]:d.find(p=>p.foto)?.foto;return `<a href="#/${t}">${imagem(f,'')}<span class="nome">${nomeTipo(t)}</span></a>`}).join('');
     $('algumas').innerHTML=pecas.slice(0,INICIO).map(cartao).join('');$('todas').textContent=`Ver todas as ${pecas.length}`;
     desenharFileiras();desenharExposicao();
@@ -129,10 +130,10 @@ const zerar=()=>{document.querySelectorAll('#filtros input[value=""]').forEach(i
 // Muda de lugar: desenha, sobe a página e avisa o leitor de tela onde está
 const ir=()=>{
   zerar();desenhar();const l=lugar();$('busca').q.value=l?.t==='busca'?l.q:'';
-  const compra=l&&Compra.PASSOS[l.t];
-  document.title=(l?(compra||$('onde').textContent)+' | Diva Joias':'Diva Joias | Semijoias banhadas a ouro');
+  const compra=l&&Compra.PASSOS[l.t],texto=l&&POLITICAS.includes(l.t)&&$(l.t).querySelector('h1');
+  document.title=(l?(compra||texto?.textContent||$('onde').textContent)+' | Diva Joias':'Diva Joias | Semijoias banhadas a ouro');
   if(compra)Compra.focar();
-  else if(l){const m=$('topo').getBoundingClientRect().bottom+scrollY;if(scrollY>m)scrollTo({top:m,behavior:'instant'});$('t4').focus({preventScroll:true});
+  else if(l){const m=$('topo').getBoundingClientRect().bottom+scrollY;if(scrollY>m)scrollTo({top:m,behavior:'instant'});(texto||$('t4')).focus({preventScroll:true});
     const a=$('menu').querySelector('[aria-current]');if(a)$('menu').scrollLeft=a.offsetLeft-$('menu').clientWidth/2+a.clientWidth/2}
   else document.getElementById(location.hash.slice(1))?.scrollIntoView();
 };
@@ -165,7 +166,7 @@ document.addEventListener('click',e=>{
 // Ao fechar, volta para a peça aberta, mesmo que a lista tenha sido redesenhada
 $('ficha').addEventListener('close',()=>{const b=$('peca').querySelector('[data-id]');if(b)document.querySelector(`main:not([hidden]) .abre[data-ver="${b.dataset.id}"]`)?.focus({preventScroll:true})});
 $('abrir').onclick=()=>$('gaveta').showModal();
-$('fechar').onclick=$('pagar').onclick=()=>$('gaveta').close();
+$('fechar').onclick=()=>$('gaveta').close();$('gaveta').addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))$('gaveta').close()});
 for(const d of [$('gaveta'),$('ficha')])d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
 
 // A lua de hoje. O ângulo entre a lua e o sol sai da conta de Jean Meeus (Astronomical Algorithms, cap. 48)

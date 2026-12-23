@@ -137,6 +137,12 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:4px;color:va
 
 .sobre{padding-block:3.75rem;background:var(--marrom);color:var(--areia);display:grid;grid-template-columns:16.25rem minmax(0,1fr);gap:clamp(1.5rem,6vw,5.25rem);align-items:center}.sobre h2{color:var(--areia);margin-bottom:1rem}.historia p{max-width:68ch}.historia p+p{margin-top:.75rem}
 
+/* Políticas: uma coluna de leitura */
+#politicas{padding:1.25rem var(--lado) 5rem;min-height:70vh}#politicas article{max-width:46rem;font-size:1.1875rem;line-height:1.6}
+#politicas h1{font-size:clamp(2.2rem,3.4vw,3.2rem);margin-bottom:.4rem}#politicas h2{font-size:1.625rem;margin:2.5rem 0 .6rem}#politicas p+p,#politicas p+ul,#politicas ul+p{margin-top:.8rem}
+#politicas ul,#politicas ol{margin-bottom:0;padding-left:1.9rem}#politicas li{padding:0 0 .4rem .3rem}#politicas .resumo{margin-top:1.75rem;padding:1.4rem 1.6rem;background:var(--areia);color:var(--marrom);font-size:1.375rem;line-height:1.45}#politicas dl{margin:.8rem 0 1.2rem}#politicas dt{color:var(--cinza)}
+.miudo a{color:inherit}
+
 .duvidas{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:1.25rem 5.25rem;padding:3.75rem var(--lado) 4.125rem}.duvidas section{padding:0}
 ol{margin:1rem 0 0;padding:0 0 0 1.25rem}ol li{padding:0 0 .75rem .375rem}ol li::marker{color:var(--cinza)}
 details{border-bottom:1px solid var(--linha)}
