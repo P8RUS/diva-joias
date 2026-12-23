@@ -37,37 +37,73 @@ $('limpar').onclick=()=>{Dados.apagarTeste();location.reload()};
 // Peças
 const emTexto=n=>n?n.toLocaleString('pt-BR',{minimumFractionDigits:2}):'';
 const lerLista=t=>{const l=[...new Set(t.split(/[,;]/).map(x=>x.trim()).filter(Boolean))].slice(0,20);return l.length?l:null},listaEmTexto=l=>(l||[]).join(', ');
-// Os campos que mais mudam ficam na própria lista
-const RAPIDOS={preco:{titulo:'Preço',vazio:'sem preço',texto:n=>emTexto(n),ler:t=>lerPreco(t)},cores:{titulo:'Cor',vazio:'sem cor',texto:listaEmTexto,ler:lerLista},tamanhos:{titulo:'Tamanho',vazio:'sem tamanho',texto:listaEmTexto,ler:lerLista}};
+const lerEstoque=t=>{t=t.trim();return !t?null:/^\d{1,4}$/.test(t)?+t:NaN};
+const simples=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),maiuscula=t=>t[0].toUpperCase()+t.slice(1);
+// Os campos que mais mudam ficam na própria lista. Sem valor, o campo sai da joia; estoque 0 é valor (esgotado)
+const RAPIDOS={
+  preco:{titulo:'Preço',vazio:'sem preço',texto:n=>emTexto(n),ler:t=>lerPreco(t),erro:'No preço, escreva só o número, como 280,00.'},
+  estoque:{titulo:'Estoque',vazio:'?',texto:n=>n??'',ler:lerEstoque,erro:'No estoque, escreva só a quantidade, como 3.'},
+  cores:{titulo:'Cor',vazio:'sem cor',texto:listaEmTexto,ler:lerLista},
+  tamanhos:{titulo:'Tamanho',vazio:'sem tamanho',texto:listaEmTexto,ler:lerLista}};
+const por=(p,n,v)=>{v==null?delete p[n]:p[n]=v};
+const campo=(p,n)=>{const c=RAPIDOS[n],i=`<input data-campo="${n}"${n==='preco'?' inputmode="decimal"':n==='estoque'?' inputmode="numeric"':''} enterkeyhint="done" autocomplete="off" maxlength="160" placeholder="${c.vazio}" aria-label="${c.titulo} de ${esc(p.nome)}" value="${esc(c.texto(p[n]))}">`;
+  return n==='estoque'?`<div class="quanto"><span>${c.titulo}</span><div><button data-soma="-1" aria-label="Tirar uma de ${esc(p.nome)}">−</button>${i}<button data-soma="1" aria-label="Somar uma em ${esc(p.nome)}">+</button></div></div>`:`<label><span>${c.titulo}</span>${i}</label>`};
 const dentro=p=>`${p.foto?imagem(p.foto,'','','bola'):'<span class="bola vazia">Foto em breve</span>'}
-  <div><button class="nome" data-faz="editar">${esc(p.nome)}</button>${p.escondida?'<span class="nota falta">Fora do site</span>':''}
-  <div class="rapido">${Object.entries(RAPIDOS).map(([n,c])=>`<label><span>${c.titulo}</span><input data-campo="${n}"${n==='preco'?' inputmode="decimal"':''} enterkeyhint="done" autocomplete="off" maxlength="160" placeholder="${c.vazio}" aria-label="${c.titulo} de ${esc(p.nome)}" value="${esc(c.texto(p[n]))}"></label>`).join('')}</div>
+  <div><button class="nome" data-faz="editar">${esc(p.nome)}</button><span class="nota falta" data-aviso>${sinais(p)}</span>
+  <div class="rapido">${Object.keys(RAPIDOS).map(n=>campo(p,n)).join('')}</div>
   <span class="recado" role="alert"></span>
   <p class="faz"><button class="link" data-faz="editar">Editar tudo</button><button class="link" data-faz="tirar">${p.escondida?'Voltar ao site':'Tirar do site'}</button></p></div>`;
-const QUAIS={'':['joias',()=>true],preco:['sem preço',p=>!p.preco],foto:['sem foto',p=>!p.foto],fora:['fora do site',p=>p.escondida]};
-let quais='';
-const resumir=()=>$('resumo').innerHTML=Object.entries(QUAIS).map(([v,[t,f]])=>`<button data-quais="${v}" aria-pressed="${v===quais}"><b>${dados.pecas.filter(f).length}</b> ${t}</button>`).join('');
-$('resumo').onclick=e=>{const b=e.target.closest('[data-quais]');if(!b)return;quais=b.dataset.quais;listar();$('resumo').querySelector('[aria-pressed=true]').focus()};
+const sinais=p=>[p.escondida&&'Fora do site',p.estoque===0&&'Esgotada'].filter(Boolean).join(', ');
+const QUAIS={'':['joias',()=>true],preco:['sem preço',p=>!p.preco],foto:['sem foto',p=>!p.foto],acabou:['esgotadas',p=>p.estoque===0],fora:['fora do site',p=>p.escondida]};
+// Separar por categoria, cor ou estilo. Joia com duas cores aparece nas duas
+const MODOS={
+  tipo:{de:p=>[p.tipo],nome:c=>TIPOS[c]||'Outras',ordem:Object.keys(TIPOS)},
+  cor:{de:p=>p.cores?.length?p.cores.map(simples):[''],nome:(c,l)=>c?maiuscula(l[0].cores.find(x=>simples(x)===c)):'Sem cor'},
+  diva:{de:p=>[p.diva||''],nome:c=>DIVAS[c]?.nome||'Sem estilo',ordem:Object.keys(DIVAS)}};
+let quais='',modo='tipo',grupo=null;
+const resumir=()=>{
+  $('resumo').innerHTML=Object.entries(QUAIS).map(([v,[t,f]])=>`<button data-quais="${v}" aria-pressed="${v===quais}"><b>${dados.pecas.filter(f).length}</b> ${t}</button>`).join('');
+  const l=separar(dados.pecas);
+  $('grupos').innerHTML=[{c:null,nome:'Todas',l:dados.pecas},...l].map(g=>`<button data-grupo="${g.c===null?'*':esc(g.c)}" aria-pressed="${g.c===grupo}"><span>${esc(g.nome)}</span> <span>${g.l.length}</span></button>`).join('');
+};
+const separar=pecas=>{
+  const m=MODOS[modo],mapa=new Map();
+  pecas.forEach(p=>m.de(p).forEach(c=>mapa.set(c,[...(mapa.get(c)||[]),p])));
+  const lugar=c=>c===''?1e3:m.ordem?m.ordem.indexOf(c):0;
+  return [...mapa].map(([c,l])=>({c,l,nome:m.nome(c,l)})).sort((a,b)=>lugar(a.c)-lugar(b.c)||a.nome.localeCompare(b.nome,'pt-BR'));
+};
+const contagem=l=>{const contadas=l.filter(p=>p.estoque!=null),n=contadas.reduce((s,p)=>s+p.estoque,0);return `${l.length} ${l.length===1?'joia':'joias'}${contadas.length?`, ${n} em estoque`:''}`};
 const listar=()=>{
-  const simples=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),q=simples($('busca').value);
+  const q=simples($('busca').value);
+  if(grupo!==null&&!separar(dados.pecas).some(g=>g.c===grupo))grupo=null;
   resumir();
-  $('linhas').innerHTML=dados.pecas.filter(p=>simples(p.nome+' '+TIPOS[p.tipo]).includes(q)&&QUAIS[quais][1](p))
-    .map(p=>`<div class="linha" data-peca="${p.id}">${dentro(p)}</div>`).join('')||'<p class="nada">Nenhuma joia aqui.</p>';
+  const l=separar(dados.pecas.filter(p=>simples([p.nome,TIPOS[p.tipo],...(p.cores||[])].join(' ')).includes(q)&&QUAIS[quais][1](p))).filter(g=>grupo===null||g.c===grupo);
+  $('linhas').innerHTML=l.map(g=>`<section><h2>${esc(g.nome)} <small>${contagem(g.l)}</small></h2><div class="prateleira">${g.l.map(p=>`<div class="linha" data-peca="${p.id}">${dentro(p)}</div>`).join('')}</div></section>`).join('')||'<p class="nada">Nenhuma joia aqui.</p>';
   carregarFotos($('linhas'));
 };
+$('resumo').onclick=e=>{const b=e.target.closest('[data-quais]');if(!b)return;quais=b.dataset.quais;listar();$('resumo').querySelector('[aria-pressed=true]').focus()};
+$('grupos').onclick=e=>{const b=e.target.closest('[data-grupo]');if(!b)return;grupo=b.dataset.grupo==='*'?null:b.dataset.grupo;listar();$('grupos').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
+document.querySelector('.separar').onclick=e=>{const b=e.target.closest('[data-modo]');if(!b)return;modo=b.dataset.modo;grupo=null;document.querySelectorAll('[data-modo]').forEach(x=>x.setAttribute('aria-pressed',x===b));listar()};
 $('busca').oninput=listar;
 const daLinha=e=>{const l=e.target.closest('[data-peca]');return l&&{l,id:+l.dataset.peca}};
-// Preço, cor e tamanho direto na lista: salvam ao apertar Enter ou sair do campo
 $('linhas').onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.campo)e.target.blur()};
 $('linhas').onchange=async e=>{
   const n=e.target.dataset.campo;if(!n)return;
   const {l,id}=daLinha(e),i=e.target,c=RAPIDOS[n],v=c.ler(i.value);
-  if(Number.isNaN(v))return recado(l,'Escreva só o número, como 280,00.');
+  if(Number.isNaN(v))return recado(l,c.erro);
   recado(l,'');
-  try{await mudarPeca(id,p=>{v?p[n]=v:delete p[n]});if(document.activeElement!==i)i.value=c.texto(v);resumir();avisar(v?`${c.titulo} salvo: ${n==='preco'?reais(v):c.texto(v)}`.replace('Cor salvo','Cor salva'):`${c.titulo}: ficou sem nada.`)}
-  catch(x){recado(l,`Não foi salvo (${c.titulo.toLowerCase()}). `+erro(x))}
+  try{
+    await mudarPeca(id,p=>por(p,n,v));
+    // Toques seguidos no + e no −: só a última gravação escreve no campo
+    if(document.activeElement!==i&&c.ler(i.value)===v)i.value=c.texto(v);
+    const p=dados.pecas.find(p=>p.id===id);l.querySelector('[data-aviso]').textContent=sinais(p);
+    const s=l.closest('section');s.querySelector('small').textContent=contagem([...s.querySelectorAll('[data-peca]')].map(x=>dados.pecas.find(p=>p.id===+x.dataset.peca)));
+    resumir();avisar(v==null?`${c.titulo}: ficou em branco.`:`Salvo. ${c.titulo}: ${n==='preco'?reais(v):c.texto(v)}`);
+  }catch(x){recado(l,`Não foi salvo (${c.titulo.toLowerCase()}). `+erro(x))}
 };
 $('linhas').onclick=async e=>{
+  const soma=+e.target.dataset.soma;
+  if(soma){const i=e.target.parentElement.querySelector('input');i.value=Math.min(9999,Math.max(0,(lerEstoque(i.value)||0)+soma));return i.dispatchEvent(new Event('change',{bubbles:true}))}
   const faz=e.target.dataset.faz;if(!faz)return;
   const {l,id}=daLinha(e);
   if(faz==='editar'){await fila;return editar(dados.pecas.find(p=>p.id===id))}
@@ -77,18 +113,29 @@ $('linhas').onclick=async e=>{
     avisar(fora?'Saiu do site. Continua guardada aqui.':'Voltou ao site.')}
   catch(x){e.target.disabled=false;recado(l,erro(x))}
 };
-$('nova').onclick=async()=>{await fila;editar({})};
+$('nova').onclick=async()=>{await fila;editar({},modo==='tipo'&&grupo||'');if(modo==='cor'&&grupo){$('formpeca').cores.value=grupo;pintar()}if(modo==='diva'&&grupo)$('formpeca').diva.value=grupo};
 $('formpeca').tipo.innerHTML=Object.entries(TIPOS).map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
 $('formpeca').diva.innerHTML='<option value="">Sem estilo</option>'+Object.entries(DIVAS).map(([v,d])=>`<option value="${v}">${d.nome}</option>`).join('');
 const LISTAS=['cores','tamanhos'];
 const TEXTOS=['diva','nome','medida','banho','pedra','alergia'];
-const editar=p=>{
+// Cores prontas: tocar põe ou tira do campo Cores
+const PALETA={dourado:'#d9a531',prateado:'#c4c7cb',rosé:'#d9a08c',branco:'#ffffff',preto:'#222222',vermelho:'#b3202c',rosa:'#e58aa8',roxo:'#7a4a9e',azul:'#2456a8',verde:'#2f7d4f',laranja:'#e8792b',marrom:'#7a4a26'};
+const pintar=()=>{const tem=(lerLista($('formpeca').cores.value)||[]).map(simples);$('paleta').innerHTML=Object.entries(PALETA).map(([n,c])=>`<button type="button" data-cor="${n}" aria-pressed="${tem.includes(simples(n))}"><i style="background:${c}"></i>${n}</button>`).join('')};
+$('paleta').onclick=e=>{const n=e.target.closest('[data-cor]')?.dataset.cor;if(!n)return;const c=$('formpeca').cores,l=lerLista(c.value)||[];c.value=listaEmTexto(l.some(x=>simples(x)===simples(n))?l.filter(x=>simples(x)!==simples(n)):[...l,n]);pintar();$('paleta').querySelector(`[data-cor="${n}"]`).focus()};
+$('formpeca').cores.oninput=pintar;
+// Joia nova começa pela categoria; a foto de cada uma é a primeira joia dela
+const passo=sim=>{$('passo').hidden=!sim;$('ficha').hidden=document.querySelector('.pe').hidden=sim};
+$('categorias').onclick=e=>{const b=e.target.closest('[data-tipo]');if(!b)return;$('formpeca').tipo.value=b.dataset.tipo;passo(false);$('te').textContent='Joia nova: '+TIPOS[b.dataset.tipo];$('formpeca').nome.focus()};
+const editar=(p,tipo)=>{
   const f=$('formpeca');editando=p;f.reset();recado(f,'');
   $('te').textContent=p.id?'Editar joia':'Joia nova';
-  TEXTOS.forEach(n=>f[n].value=p[n]||'');LISTAS.forEach(n=>f[n].value=listaEmTexto(p[n]));f.tipo.value=p.tipo||'brinco';
+  TEXTOS.forEach(n=>f[n].value=p[n]||'');LISTAS.forEach(n=>f[n].value=listaEmTexto(p[n]));f.estoque.value=p.estoque??'';f.tipo.value=p.tipo||tipo||'brinco';pintar();
   f.preco.value=emTexto(p.preco);f.fe.checked=!!p.fe;f.escondida.checked=!!p.escondida;
   $('apagar').hidden=!p.id;$('apagar').textContent='Apagar de vez';
-  porFoto('foto',p.foto);$('editar').showModal();$('editar').scrollTop=0;
+  porFoto('foto',p.foto);
+  passo(!p.id&&!tipo);if(!p.id&&tipo)$('te').textContent='Joia nova: '+TIPOS[tipo];
+  if(!p.id)$('categorias').innerHTML=Object.entries(TIPOS).map(([t,n])=>{const x=dados.pecas.find(p=>p.tipo===t&&p.foto);return `<button type="button" data-tipo="${t}">${x?imagem(x.foto,''):'<span class="foto vazia"></span>'}${n}</button>`}).join('');
+  carregarFotos($('categorias'));$('editar').showModal();$('editar').scrollTop=0;
 };
 // Aceita 280, 280,00, 1.280,50 e 280.50
 const lerPreco=t=>{t=t.replace(/[R$\s]/g,'');if(!t)return null;t=t.includes(',')?t.replace(/\./g,'').replace(',','.'):t.replace(/\.(?=\d{3}(\.|$))/g,'');const n=Number(t);return n>0&&n<1e6?Math.round(n*100)/100:NaN};
@@ -96,9 +143,12 @@ $('formpeca').onsubmit=e=>{e.preventDefault();const f=e.target;
   const preco=lerPreco(f.preco.value);
   if(!f.nome.value.trim()){recado(f,'Escreva o nome da joia.');return f.nome.focus()}
   if(Number.isNaN(preco)){recado(f,'Confira o preço. Escreva só o número, como 280,00.');return f.preco.focus()}
+  const estoque=lerEstoque(f.estoque.value);
+  if(Number.isNaN(estoque)){recado(f,RAPIDOS.estoque.erro);return f.estoque.focus()}
   ocupar(f,async()=>{
     const p={...editando,id:editando.id||Date.now(),tipo:f.tipo.value};
     TEXTOS.forEach(n=>{const v=f[n].value.trim();v?p[n]=v:delete p[n]});
+    por(p,'estoque',estoque);
     LISTAS.forEach(n=>{const v=lerLista(f[n].value);v?p[n]=v:delete p[n]});
     for(const n of ['fe','escondida'])f[n].checked?p[n]=true:delete p[n];
     preco?p.preco=preco:delete p.preco;

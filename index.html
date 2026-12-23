@@ -3,6 +3,16 @@
 <title>Diva Joias | Semijoias banhadas a ouro</title>
 <meta name="description" content="Semijoias banhadas a ouro, de Marília, SP, com 1 ano de garantia no banho. Escolha as suas peças e peça pelo WhatsApp.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="versao" content="0ecf7568">
+<script>
+// Página velha guardada no navegador? Busca a nova e recarrega, uma vez só. A marca vem de ferramentas/versao.py
+(async()=>{try{
+  const minha=document.querySelector('[name=versao]').content,t=await(await fetch(location.pathname,{cache:'no-cache'})).text(),nova=t.match(/name="versao" content="(\w+)"/)?.[1];
+  if(!nova||nova===minha||sessionStorage.versao===nova)return;
+  sessionStorage.versao=nova;try{if(!vista)sessionStorage.removeItem('abertura')}catch{}
+  location.reload();
+}catch{}})();
+</script>
 <!-- Fora do Google enquanto está em construção: apagar esta linha quando o site estiver pronto -->
 <meta name="robots" content="noindex">
 <meta property="og:title" content="Diva Joias">
@@ -13,7 +23,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&display=swap">
 <!-- Só as letras da frase da abertura (FRASE em abertura.js). Se mudar a frase, mude aqui também -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Goudy+Bookletter+1911&text=Como%20umajih%C3%A1delpt.%2Csrc&display=swap">
-<link rel="stylesheet" href="estilo.css?v=873769c6"></head><body>
+<link rel="stylesheet" href="estilo.css?v=8d8ea5e9"></head><body>
 <script>
 // Abertura com a lua (abertura.js), uma vez por visita. Se algo falhar, a página aparece sozinha em 4 segundos.
 let vista;try{vista=sessionStorage.abertura;sessionStorage.abertura=1}catch{}
@@ -108,6 +118,6 @@ if(!location.hash&&!vista){
     <a class="botao" id="enviar" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
     <a class="botao claro" id="pagar" href="#/entrega">Ver pagamento (simulação)</a>
     <p class="miudo">Os preços são de demonstração. O valor certo é passado no WhatsApp.</p></div></dialog>
-<script src="pecas.js?v=70aac664"></script><script src="dados.js?v=b7c94eb9"></script><script src="pagamento.js?v=cf980f8f"></script><script src="carrossel.js?v=853afda6"></script><script src="giro.js?v=6a1c91df"></script><script src="banners.js?v=cb397da3"></script><script src="abertura.js?v=8f07eca6"></script>
-<script src="site.js?v=d2c6c2e4"></script>
+<script src="pecas.js?v=2fc6ea89"></script><script src="dados.js?v=b7c94eb9"></script><script src="pagamento.js?v=cf980f8f"></script><script src="carrossel.js?v=853afda6"></script><script src="giro.js?v=6a1c91df"></script><script src="banners.js?v=cb397da3"></script><script src="abertura.js?v=8f07eca6"></script>
+<script src="site.js?v=3abedce0"></script>
 </body></html>

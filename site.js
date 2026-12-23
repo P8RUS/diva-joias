@@ -11,7 +11,7 @@ let pecas=[],selecao=new Map(); // sacola: número da peça e quantidade
 // Peças com mais de uma cor ou tamanho: o que a pessoa escolheu em cada uma
 const OPCOES={cor:['cores','Cor'],tamanho:['tamanhos','Tamanho']},NAO_SEI='Não sei';
 let escolhas=new Map();
-const opcoes=p=>Object.entries(OPCOES).filter(([,[lista]])=>p[lista]?.length>1).map(([n,[lista,titulo]])=>({n,titulo,valores:n==='tamanho'?[...p[lista],NAO_SEI]:p[lista]}));
+const opcoes=p=>Object.entries(OPCOES).filter(([,[lista]])=>p[lista]?.length>1).map(([n,[lista,titulo]])=>({n,titulo,valores:n==='tamanho'&&p.tipo==='anel'?[...p[lista],NAO_SEI]:p[lista]}));
 const falta=p=>opcoes(p).filter(o=>!o.valores.includes(escolhas.get(p.id)?.[o.n]));
 const escolhido=p=>opcoes(p).filter(o=>!falta(p).includes(o)).map(o=>{const v=escolhas.get(p.id)[o.n];return v===NAO_SEI?'não sei o tamanho':`${o.titulo.toLowerCase()} ${v}`}).join(', ');
 // Preço inventado, sempre o mesmo para a mesma peça
@@ -25,7 +25,8 @@ const doTipo=t=>pecas.filter(p=>t==='fe'?p.fe:DIVAS[t]?p.diva===t:TIPOS[t]?p.tip
 // Com troca, as duas fotos ficam fora do botão do nome, para o dedo conseguir passar de uma para a outra
 const fotos=p=>`<div class="duas"><div class="fotos">${p.troca.map(f=>`<button data-ver="${p.id}" tabindex="-1" aria-hidden="true"><img class="foto" src="img/destaque/${esc(f)}.webp" alt="" width="900" height="1125" loading="lazy"></button>`).join('')}</div><small aria-hidden="true">2 fotos</small></div>`;
 // Com opções para escolher, o botão abre a ficha em vez de pôr direto na sacola
-const poe=p=>{const s=selecao.has(p.id),abre=!s&&opcoes(p).length;return `<button class="poe" data-${abre?'ver':'id'}="${p.id}"${abre?'':` aria-pressed="${s}"`} aria-label="${s?'Tirar da sacola':abre?'Escolher':'Adicionar'}: ${esc(p.nome)}">${s?'Na sacola':abre?'Escolher':'Adicionar'}</button>`};
+const acabou=p=>p.estoque===0; // sem número de estoque, a peça vende normalmente
+const poe=p=>{if(acabou(p))return `<button class="poe" data-ver="${p.id}">Esgotado</button>`;const s=selecao.has(p.id),abre=!s&&opcoes(p).length;return `<button class="poe" data-${abre?'ver':'id'}="${p.id}"${abre?'':` aria-pressed="${s}"`} aria-label="${s?'Tirar da sacola':abre?'Escolher':'Adicionar'}: ${esc(p.nome)}">${s?'Na sacola':abre?'Escolher':'Adicionar'}</button>`};
 const cartao=p=>`<article class="cartao">${p.troca?fotos(p):''}<button class="abre" data-ver="${p.id}">${p.troca?'':imagem(p.foto,'')}<span class="nome">${esc(p.nome)}</span></button><p class="preco">${preco(p)}</p>${poe(p)}</article>`;
 
 // O endereço diz onde a pessoa está: #/brinco, #/romantica, #/todas ou #/busca/coração. Assim o botão voltar do aparelho funciona
@@ -106,7 +107,7 @@ const ver=id=>{
   $('peca').innerHTML=`${p.fotos?.length?Carrossel.html(p,false):imagem(p.foto,p.nome)}<div class="dados"><button class="x" data-fechar aria-label="Fechar">${X}</button><h2 id="t3">${esc(p.nome)}</h2><p><span class="preco">${preco(p)}</span>${demo(p)?' <span class="miudo">valor de demonstração</span>':''}</p>
     <dl>${Object.values(OPCOES).map(([lista,titulo])=>p[lista]?.length===1?dado(titulo,p[lista][0]):'').join('')}${dado('Medida',p.medida)}${dado('Banho',p.banho)}${dado('Pedra',p.pedra)}${dado('Alergia',p.alergia)}</dl>
     ${opcoes(p).map(o=>`<fieldset class="opcoes"><legend>${o.titulo}</legend>${o.valores.map(v=>`<label><input type="radio" name="${o.n}" value="${esc(v)}" data-opcao="${id}"${escolhas.get(id)?.[o.n]===v?' checked':''}><span>${esc(v)}</span></label>`).join('')}</fieldset>`).join('')}<p class="falta-escolher" role="alert"></p>
-    <button class="botao" data-id="${id}" aria-pressed="${s}">${s?'Tirar da sacola':'Adicionar à sacola'}</button>${s?'<button class="link" data-sacola>Ver a sacola</button>':''}
+    ${acabou(p)?'<p class="acabou">Esgotado no momento.</p>':`<button class="botao" data-id="${id}" aria-pressed="${s}">${s?'Tirar da sacola':'Adicionar à sacola'}</button>`}${s?'<button class="link" data-sacola>Ver a sacola</button>':''}
     <p class="links"><a href="${zap(`Oi! Vi no site da Diva Joias: ${p.nome}. Pode me contar mais?`)}" target="_blank" rel="noopener">Perguntar no WhatsApp</a>${insta?`<a href="${esc(insta)}" target="_blank" rel="noopener">Ver no Instagram</a>`:''}</p></div>`;
   const c=$('peca').querySelector('.carrossel');if(c)Carrossel.ligar(c,{});
   carregarFotos($('peca'));return true;
@@ -149,7 +150,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-fechar]')){$('ficha').close();return}
   if(e.target.closest('[data-sacola]')){$('ficha').close();$('gaveta').showModal();return}
   const m=e.target.closest('[data-mais],[data-menos]');
-  if(m){const id=+(m.dataset.mais||m.dataset.menos);selecao.set(id,Math.min(9,Math.max(1,selecao.get(id)+(m.dataset.mais?1:-1))));guardar();desenhar();$('itens').querySelector(`[data-${m.dataset.mais?'mais':'menos'}="${id}"]`).focus();return}
+  if(m){const id=+(m.dataset.mais||m.dataset.menos);selecao.set(id,Math.min(9,pecas.find(p=>p.id===id)?.estoque||9,Math.max(1,selecao.get(id)+(m.dataset.mais?1:-1))));guardar();desenhar();$('itens').querySelector(`[data-${m.dataset.mais?'mais':'menos'}="${id}"]`).focus();return}
   const b=e.target.closest('button[data-id]');if(!b)return;
   const id=+b.dataset.id,noCartao=b.classList.contains('poe')&&b.closest('section[id],main[id]').id;
   const nova=pecas.find(p=>p.id===id);
@@ -191,8 +192,8 @@ mostrarLua(new Date());
 // O que a Regina preencheu. Sem internet para o banco, fica a última cópia guardada ou a lista de pecas.js
 const mostrar=d=>{
   pecas=d.pecas.filter(p=>!p.escondida);
-  try{const l=JSON.parse(localStorage.divaPecas||'[]').map(x=>Array.isArray(x)?x:[x,1]).filter(([i])=>pecas.some(p=>p.id===i));
-    selecao=new Map(l.map(([i,q])=>[i,q]));escolhas=new Map([...escolhas,...l.filter(x=>x[2]).map(([i,,o])=>[i,o])])}catch(e){}
+  try{const l=JSON.parse(localStorage.divaPecas||'[]').map(x=>Array.isArray(x)?x:[x,1]).filter(([i])=>pecas.some(p=>p.id===i&&!acabou(p)));
+    selecao=new Map(l.map(([i,q])=>[i,Math.min(q,pecas.find(p=>p.id===i).estoque||9)]));escolhas=new Map([...escolhas,...l.filter(x=>x[2]).map(([i,,o])=>[i,o])])}catch(e){}
   document.querySelectorAll('[data-e]').forEach(x=>{const v=d.empresa[x.dataset.e];if(v)x.textContent=v});
   $('retrato').innerHTML=imagem(d.empresa.retrato,'Regina, fundadora da Diva Joias','Coloque aqui a foto da Regina');
   desenhar();

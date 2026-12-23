@@ -1,4 +1,6 @@
 /* Só a Área da Regina. O resto vem de estilo.css */
+/* Mais larga que o site, para caber o estoque */
+:root{--lado:max(18px,calc((100vw - 1500px)/2))}
 body{background:var(--papel);min-height:100vh}
 header{padding-block:18px;justify-content:space-between;flex-wrap:nowrap}.logo img{width:118px}
 [hidden]{display:none!important}
@@ -32,16 +34,26 @@ button:disabled{opacity:.55;cursor:wait}
 /* Depois de entrar: a mesma lua e o mesmo marrom da tela de login */
 main>#casa{padding:0;max-width:none}.dentro{padding:34px var(--lado) 90px}
 .boasvindas{background:var(--marrom);color:var(--areia);padding:0 var(--lado);display:flex;justify-content:space-between;gap:24px;overflow:hidden}
-.boasvindas>div{padding:44px 0 0;display:flex;flex-direction:column}.boasvindas h1{color:var(--areia);font-size:clamp(38px,4.4vw,60px)}.boasvindas p{margin:10px 0 34px;font-size:20px}
-.boasvindas img{width:clamp(120px,19vw,250px);height:auto;align-self:center;margin:22px 0}
+.boasvindas>div{padding:26px 0 0;display:flex;flex-direction:column}.boasvindas h1{color:var(--areia);font-size:clamp(34px,3.4vw,50px)}.boasvindas p{margin:6px 0 20px;font-size:20px}
+.boasvindas img{width:clamp(120px,13vw,172px);height:auto;align-self:center;margin:16px 0}
 .guias{display:flex;gap:34px;margin-top:auto}.guias button{font-size:21px;min-height:52px;border-bottom:3px solid transparent}.guias [aria-pressed=true]{border-color:currentColor}.guias :focus-visible{outline-color:var(--areia)}
 .topo{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:end;justify-content:space-between}.busca{flex:0 1 280px}.topo .botao{margin-right:auto}#resumo{display:flex;flex-wrap:wrap;gap:6px 30px;margin:24px 0 4px}#resumo button{min-height:48px;color:var(--cinza);border-bottom:2px solid transparent}#resumo b{font-weight:400;font-size:27px;color:var(--marrom)}#resumo [aria-pressed=true]{color:var(--marrom);border-color:var(--marrom)}
 .dica{color:var(--cinza);font-size:17px;margin:12px 0 6px}
 #lista{padding:0;max-width:none}
-#linhas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));column-gap:36px}
+/* Estoque: os grupos de um lado, as joias do outro */
+.estoque{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px 54px;align-items:start;margin-top:22px}
+.estoque nav{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+.separar{display:flex;gap:18px;margin-bottom:10px}.separar button{min-height:44px;color:var(--cinza)}.separar [aria-pressed=true]{color:var(--marrom);text-decoration:underline;text-underline-offset:7px}
+#grupos{display:grid}#grupos button{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:46px;padding:4px 14px;text-align:left;border-radius:3px}#grupos button:hover{background:var(--areia)}#grupos [aria-pressed=true],#grupos [aria-pressed=true]:hover{background:var(--marrom);color:var(--areia)}
+#linhas section{padding:0}#linhas section+section{margin-top:44px}#linhas h2{padding-bottom:8px;border-bottom:1px solid var(--marrom)}#linhas small{font-size:17px;color:var(--cinza);margin-left:10px}
+.prateleira{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));column-gap:44px}
 .linha{display:grid;grid-template-columns:112px 1fr;gap:18px;padding:18px 0;border-bottom:1px solid var(--linha)}
 .linha .bola{width:112px;height:140px}.linha .nome{font-size:20px;line-height:1.25;margin:0;text-align:left}.linha .nota{display:block}.linha .falta{color:#9c1c10}
-.rapido{display:grid;gap:8px;margin-top:10px}.rapido label{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:8px;font-weight:400;color:var(--cinza)}.rapido input{min-height:46px;padding:6px 12px;font-size:18px}.rapido ::placeholder{opacity:.6}.linha .recado{display:block;font-size:16px;margin-top:4px}
+.rapido{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:8px}.rapido label,.quanto{display:grid;gap:3px;font-weight:400;font-size:16px;color:var(--cinza);min-width:0}.rapido input{min-height:44px;padding:5px 11px;font-size:18px}.rapido ::placeholder{opacity:.65}
+.quanto>div{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;border:1.5px solid #a98d62;border-radius:8px;background:#fff}.quanto input{border:0;text-align:center;padding:0;min-height:41px;background:none}.quanto button{display:grid;place-items:center;font-size:22px;color:var(--marrom)}.linha .recado{display:block;font-size:16px;margin-top:4px}.linha .recado:empty,.linha .nota:empty{display:none}
+/* Joia nova: a categoria primeiro, depois as cores prontas */
+#passo{padding-bottom:30px}#categorias{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 14px;margin-top:14px}#categorias button{display:grid;gap:7px;text-align:left}#categorias .foto{aspect-ratio:1;display:block}#categorias button:hover{color:var(--marrom);text-decoration:underline;text-underline-offset:4px}
+.larga{grid-column:1/-1;display:grid;gap:10px}#paleta{display:flex;flex-wrap:wrap;gap:8px}#paleta button{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 9px;border:1px solid var(--linha);border-radius:3px}#paleta i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px #0003}#paleta [aria-pressed=true]{border-color:var(--marrom);background:var(--marrom);color:var(--areia)}
 .faz{display:flex;flex-wrap:wrap;gap:0 22px;margin:4px 0 0}
 #empresa,.duas{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px 44px;align-items:start}.campos{display:grid;gap:18px}#empresa .campos{max-width:560px}#empresa .botao{justify-self:start}
 .escolher{position:relative;display:block;width:100%;overflow:hidden;border-radius:10px}.escolher .foto{display:grid}.escolher img.foto{display:block}.escolher .vazia{background:var(--areia)}
@@ -50,4 +62,5 @@ main>#casa{padding:0;max-width:none}.dentro{padding:34px var(--lado) 90px}
 #editar .cab{align-items:start}#editar h2{font-size:36px}
 .pe{position:sticky;bottom:0;background:var(--papel);display:flex;justify-content:space-between;align-items:center;gap:20px;padding:16px 0 20px;margin-top:18px;border-top:1px solid var(--linha)}.pe .botao{min-width:180px}
 #aviso{position:fixed;left:50%;bottom:26px;translate:-50%;background:var(--marrom);color:var(--areia);padding:14px 26px;border-radius:99px;z-index:9;white-space:nowrap}
-@media(max-width:760px){#empresa,.duas{grid-template-columns:minmax(0,1fr)}.campofoto{max-width:300px}.topo .botao,.busca{width:100%;flex:1 1 100%}#editar{height:100dvh;margin:0}.boasvindas>div{padding-top:30px}.boasvindas p{font-size:18px;margin-bottom:22px}.guias{gap:22px}.guias button{font-size:19px;white-space:nowrap}.boasvindas img{width:104px;align-self:start;margin:26px 0 0 -40px}.acoes{gap:18px}#resumo{display:grid;grid-template-columns:1fr 1fr}#resumo button{text-align:left}.linha{grid-template-columns:84px 1fr;gap:14px}.linha .bola{width:84px;height:105px}.rapido label{grid-template-columns:76px minmax(0,1fr)}}
+@media(max-width:760px){#empresa,.duas{grid-template-columns:minmax(0,1fr)}.campofoto{max-width:300px}.topo .botao,.busca{width:100%;flex:1 1 100%}#editar{height:100dvh;margin:0}.boasvindas>div{padding-top:30px}.boasvindas p{font-size:18px;margin-bottom:22px}.guias{gap:22px}.guias button{font-size:19px;white-space:nowrap}.boasvindas img{width:104px;align-self:start;margin:26px 0 0 -40px}.acoes{gap:18px}#resumo{display:grid;grid-template-columns:1fr 1fr}#resumo button{text-align:left}.linha{grid-template-columns:76px minmax(0,1fr);gap:12px}.linha .bola{width:76px;height:95px}.rapido{gap:8px 10px}.rapido input{padding:5px 8px;font-size:17px}.quanto>div{grid-template-columns:38px minmax(0,1fr) 38px}#categorias{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1000px){.estoque{grid-template-columns:minmax(0,1fr)}.estoque nav{position:static;max-height:none}#grupos{display:flex;overflow-x:auto;scrollbar-width:none;margin-right:calc(var(--lado)*-1)}#grupos button{flex:none}}

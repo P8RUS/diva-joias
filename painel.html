@@ -2,11 +2,21 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Área da Regina | Diva Joias</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="versao" content="3b81fd8d">
+<script>
+// Página velha guardada no navegador? Busca a nova e recarrega, uma vez só. A marca vem de ferramentas/versao.py
+(async()=>{try{
+  const minha=document.querySelector('[name=versao]').content,t=await(await fetch(location.pathname,{cache:'no-cache'})).text(),nova=t.match(/name="versao" content="(\w+)"/)?.[1];
+  if(!nova||nova===minha||sessionStorage.versao===nova)return;
+  sessionStorage.versao=nova;try{if(!vista)sessionStorage.removeItem('abertura')}catch{}
+  location.reload();
+}catch{}})();
+</script>
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/icone.png" type="image/png"><link rel="apple-touch-icon" href="img/icone-celular.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&display=swap">
-<link rel="stylesheet" href="estilo.css?v=873769c6"><link rel="stylesheet" href="painel.css?v=80894be4"></head><body class="fechada">
+<link rel="stylesheet" href="estilo.css?v=8d8ea5e9"><link rel="stylesheet" href="painel.css?v=5c77cd5c"></head><body class="fechada">
 <header><a class="logo" href="index.html" aria-label="Ver o site"><img src="img/logo-p.svg" alt="Diva Joias" width="164" height="132"></a>
   <div class="acoes" id="acoes" hidden><a href="index.html">Ver o site</a><button id="sair">Sair</button></div></header>
 
@@ -28,13 +38,15 @@
 
 <section id="casa" hidden>
   <div class="boasvindas"><div><h1 id="ola"></h1><p>O que vamos mudar hoje?</p>
-    <div class="guias" role="group" aria-label="O que editar"><button data-guia="lista" aria-pressed="true">Joias</button><button data-guia="empresa" aria-pressed="false">Dados da empresa</button></div></div>
+    <div class="guias" role="group" aria-label="O que editar"><button data-guia="lista" aria-pressed="true">Estoque</button><button data-guia="empresa" aria-pressed="false">Dados da empresa</button></div></div>
     <img src="img/lua-fica.webp" alt="" width="960" height="960"></div>
   <div class="dentro">
   <p class="faixa" id="faixa" hidden>Você está experimentando. As mudanças aparecem só neste aparelho. <button class="link" id="limpar">Apagar o teste</button></p>
 
   <div id="lista"><div class="topo"><button class="botao" id="nova">Colocar joia nova</button><label class="busca">Procurar<input id="busca" type="search"></label></div>
-    <div id="resumo" role="group" aria-label="Quais joias mostrar"></div><p class="dica">Preço, cor e tamanho salvam sozinhos quando você sai do campo. Para mais de uma cor ou tamanho, separe com vírgula, como 16, 18, 20.</p><div id="linhas"></div></div>
+    <div id="resumo" role="group" aria-label="Quais joias mostrar"></div>
+    <div class="estoque"><nav aria-label="Separar as joias"><div class="separar" role="group" aria-label="Separar por"><button data-modo="tipo" aria-pressed="true">Categoria</button><button data-modo="cor" aria-pressed="false">Cor</button><button data-modo="diva" aria-pressed="false">Estilo</button></div><div id="grupos"></div></nav>
+      <div><p class="dica">Tudo aqui salva sozinho quando você sai do campo. Para mais de uma cor ou tamanho, separe com vírgula.</p><div id="linhas"></div></div></div></div>
 
   <form id="empresa" hidden>
     <div class="campofoto"><span>Foto da Regina</span><button type="button" class="escolher" data-foto="retrato"></button></div>
@@ -51,14 +63,16 @@
 
 <dialog id="editar" aria-labelledby="te"><form id="formpeca" novalidate>
   <div class="cab"><h2 id="te"></h2><button type="button" id="fechar" aria-label="Fechar sem salvar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
-  <div class="duas"><div class="campofoto"><span>Foto</span><button type="button" class="escolher" data-foto="foto"></button></div>
+  <div id="passo" hidden><p>Primeiro, escolha a categoria.</p><div id="categorias"></div></div>
+  <div class="duas" id="ficha"><div class="campofoto"><span>Foto</span><button type="button" class="escolher" data-foto="foto"></button></div>
   <div class="campos">
     <label>Nome da peça<input name="nome" required maxlength="80"></label>
-    <label>Tipo<select name="tipo"></select></label>
-    <label>Qual Diva usa<select name="diva"></select></label>
+    <label>Categoria<select name="tipo"></select></label>
+    <label>Estilo<select name="diva"></select></label>
     <label>Preço em reais<input name="preco" inputmode="decimal" placeholder="280,00"></label>
-    <label>Cores<input name="cores" maxlength="160" placeholder="dourado, prateado"></label>
+    <div class="larga"><label>Cores<input name="cores" maxlength="160" placeholder="toque nas cores ou escreva"></label><div id="paleta" role="group" aria-label="Cores prontas"></div></div>
     <label>Tamanhos<input name="tamanhos" maxlength="160" placeholder="16, 18, 20"></label>
+    <label>Estoque<input name="estoque" inputmode="numeric" maxlength="4" placeholder="ainda não contei"></label>
     <label>Medida<input name="medida" maxlength="80" placeholder="aro 16, corrente de 45 cm"></label>
     <label>Banho<input name="banho" maxlength="80" placeholder="ouro 18k, ródio"></label>
     <label>Pedra<input name="pedra" maxlength="80" placeholder="zircônia, pérola, sem pedra"></label>
@@ -71,5 +85,5 @@
 </form></dialog>
 <input type="file" id="arquivo" accept="image/*" hidden>
 <p id="aviso" role="status" hidden></p>
-<script src="pecas.js?v=70aac664"></script><script src="dados.js?v=b7c94eb9"></script><script src="painel.js?v=16188d6b"></script>
+<script src="pecas.js?v=2fc6ea89"></script><script src="dados.js?v=b7c94eb9"></script><script src="painel.js?v=d13eac4d"></script>
 </body></html>
