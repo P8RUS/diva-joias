@@ -156,6 +156,11 @@ dialog{border:0;background:var(--papel);color:var(--tinta)}dialog::backdrop{back
 .dados{position:relative;padding:28px 28px 24px;display:grid;gap:14px;align-content:start}.dados h2{font-size:29px;padding-right:40px}.dados .preco{font-size:22px}.x{position:absolute;right:10px;top:10px}
 .dados dl{padding:14px 0;border-block:1px solid var(--linha)}.dados dt,.falta{color:var(--cinza)}.links{display:flex;flex-wrap:wrap;gap:4px 22px}.links a{padding-block:6px}
 
+.opcoes{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.opcoes legend{padding:0;margin-bottom:6px;color:var(--cinza)}
+.opcoes label{position:relative}.opcoes input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.opcoes span{display:grid;place-items:center;min-width:48px;min-height:44px;padding:4px 14px;border:1px solid var(--marrom);border-radius:3px;color:var(--marrom)}.opcoes input:checked+span{background:var(--marrom);color:var(--areia)}.opcoes input:focus-visible+span{outline:2px solid var(--marrom);outline-offset:3px}
+.falta-escolher{color:#9c1c10}.falta-escolher:empty{display:none}
+
 @media(max-width:1000px){
   .banners{--h:clamp(280px,38vw,400px)}
   .emroda{grid-template-columns:repeat(2,minmax(0,1fr))}.emroda .capa{grid-column:1/-1}.emroda .capa img{aspect-ratio:2/1;object-position:50% 78%}.giro{--f:25vw}

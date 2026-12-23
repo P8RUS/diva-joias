@@ -6,7 +6,7 @@
 <link rel="icon" href="img/icone.png" type="image/png"><link rel="apple-touch-icon" href="img/icone-celular.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&display=swap">
-<link rel="stylesheet" href="estilo.css?v=807c70f9"><link rel="stylesheet" href="painel.css?v=2b70828a"></head><body class="fechada">
+<link rel="stylesheet" href="estilo.css?v=873769c6"><link rel="stylesheet" href="painel.css?v=80894be4"></head><body class="fechada">
 <header><a class="logo" href="index.html" aria-label="Ver o site"><img src="img/logo-p.svg" alt="Diva Joias" width="164" height="132"></a>
   <div class="acoes" id="acoes" hidden><a href="index.html">Ver o site</a><button id="sair">Sair</button></div></header>
 
@@ -27,10 +27,14 @@
 </section>
 
 <section id="casa" hidden>
+  <div class="boasvindas"><div><h1 id="ola"></h1><p>O que vamos mudar hoje?</p>
+    <div class="guias" role="group" aria-label="O que editar"><button data-guia="lista" aria-pressed="true">Joias</button><button data-guia="empresa" aria-pressed="false">Dados da empresa</button></div></div>
+    <img src="img/lua-fica.webp" alt="" width="960" height="960"></div>
+  <div class="dentro">
   <p class="faixa" id="faixa" hidden>Você está experimentando. As mudanças aparecem só neste aparelho. <button class="link" id="limpar">Apagar o teste</button></p>
-  <div class="guias" role="group" aria-label="O que editar"><button data-guia="lista" aria-pressed="true">Peças</button><button data-guia="empresa" aria-pressed="false">Dados da empresa</button></div>
 
-  <div id="lista"><div class="topo"><button class="botao" id="nova">Colocar peça nova</button><label class="busca">Procurar<input id="busca" type="search"></label><label class="busca">Mostrar<select id="quais"><option value="">Todas as peças</option><option value="preco">Sem preço</option><option value="foto">Sem foto</option><option value="fora">Fora do site</option></select></label></div><p id="resumo"></p><div id="linhas"></div></div>
+  <div id="lista"><div class="topo"><button class="botao" id="nova">Colocar joia nova</button><label class="busca">Procurar<input id="busca" type="search"></label></div>
+    <div id="resumo" role="group" aria-label="Quais joias mostrar"></div><p class="dica">Preço, cor e tamanho salvam sozinhos quando você sai do campo. Para mais de uma cor ou tamanho, separe com vírgula, como 16, 18, 20.</p><div id="linhas"></div></div>
 
   <form id="empresa" hidden>
     <div class="campofoto"><span>Foto da Regina</span><button type="button" class="escolher" data-foto="retrato"></button></div>
@@ -41,6 +45,7 @@
       <label>Prazo de envio<textarea name="envio" rows="3" maxlength="500" placeholder="Em quantos dias o pedido sai e como é enviado"></textarea></label>
       <button class="botao">Salvar</button><p class="recado" role="alert"></p></div>
   </form>
+  </div>
 </section>
 </main>
 
@@ -52,6 +57,8 @@
     <label>Tipo<select name="tipo"></select></label>
     <label>Qual Diva usa<select name="diva"></select></label>
     <label>Preço em reais<input name="preco" inputmode="decimal" placeholder="280,00"></label>
+    <label>Cores<input name="cores" maxlength="160" placeholder="dourado, prateado"></label>
+    <label>Tamanhos<input name="tamanhos" maxlength="160" placeholder="16, 18, 20"></label>
     <label>Medida<input name="medida" maxlength="80" placeholder="aro 16, corrente de 45 cm"></label>
     <label>Banho<input name="banho" maxlength="80" placeholder="ouro 18k, ródio"></label>
     <label>Pedra<input name="pedra" maxlength="80" placeholder="zircônia, pérola, sem pedra"></label>
@@ -64,5 +71,5 @@
 </form></dialog>
 <input type="file" id="arquivo" accept="image/*" hidden>
 <p id="aviso" role="status" hidden></p>
-<script src="pecas.js?v=c5bd3a8c"></script><script src="dados.js?v=b7c94eb9"></script><script src="painel.js?v=c579793a"></script>
+<script src="pecas.js?v=70aac664"></script><script src="dados.js?v=b7c94eb9"></script><script src="painel.js?v=16188d6b"></script>
 </body></html>

@@ -17,6 +17,7 @@ const abrir=async()=>{
   dados=await Dados.ler();
   $('entrada').hidden=true;document.body.classList.remove('fechada');$('casa').hidden=$('acoes').hidden=false;
   $('faixa').hidden=Dados.ligado;$('sair').hidden=!Dados.ligado;
+  const h=new Date().getHours();$('ola').textContent=h<5||h>17?'Boa noite!':h<12?'Bom dia!':'Boa tarde!';
   listar();preencherEmpresa();
 };
 const comeco=async()=>{
@@ -35,31 +36,36 @@ $('limpar').onclick=()=>{Dados.apagarTeste();location.reload()};
 
 // Peças
 const emTexto=n=>n?n.toLocaleString('pt-BR',{minimumFractionDigits:2}):'';
+const lerLista=t=>{const l=[...new Set(t.split(/[,;]/).map(x=>x.trim()).filter(Boolean))].slice(0,20);return l.length?l:null},listaEmTexto=l=>(l||[]).join(', ');
+// Os campos que mais mudam ficam na própria lista
+const RAPIDOS={preco:{titulo:'Preço',vazio:'sem preço',texto:n=>emTexto(n),ler:t=>lerPreco(t)},cores:{titulo:'Cor',vazio:'sem cor',texto:listaEmTexto,ler:lerLista},tamanhos:{titulo:'Tamanho',vazio:'sem tamanho',texto:listaEmTexto,ler:lerLista}};
 const dentro=p=>`${p.foto?imagem(p.foto,'','','bola'):'<span class="bola vazia">Foto em breve</span>'}
   <div><button class="nome" data-faz="editar">${esc(p.nome)}</button>${p.escondida?'<span class="nota falta">Fora do site</span>':''}
-  <label class="valor"><span>R$</span><input inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="12" placeholder="sem preço" aria-label="Preço de ${esc(p.nome)}" value="${emTexto(p.preco)}"></label>
+  <div class="rapido">${Object.entries(RAPIDOS).map(([n,c])=>`<label><span>${c.titulo}</span><input data-campo="${n}"${n==='preco'?' inputmode="decimal"':''} enterkeyhint="done" autocomplete="off" maxlength="160" placeholder="${c.vazio}" aria-label="${c.titulo} de ${esc(p.nome)}" value="${esc(c.texto(p[n]))}"></label>`).join('')}</div>
   <span class="recado" role="alert"></span>
-  <p class="faz"><button class="link" data-faz="editar">Editar</button><button class="link" data-faz="tirar">${p.escondida?'Voltar ao site':'Tirar do site'}</button></p></div>`;
-const resumir=()=>{const n=f=>dados.pecas.filter(f).length;
-  $('resumo').textContent=`${dados.pecas.length} peças. ${n(p=>!p.preco)} sem preço, ${n(p=>!p.foto)} sem foto e ${n(p=>p.escondida)} fora do site.`};
+  <p class="faz"><button class="link" data-faz="editar">Editar tudo</button><button class="link" data-faz="tirar">${p.escondida?'Voltar ao site':'Tirar do site'}</button></p></div>`;
+const QUAIS={'':['joias',()=>true],preco:['sem preço',p=>!p.preco],foto:['sem foto',p=>!p.foto],fora:['fora do site',p=>p.escondida]};
+let quais='';
+const resumir=()=>$('resumo').innerHTML=Object.entries(QUAIS).map(([v,[t,f]])=>`<button data-quais="${v}" aria-pressed="${v===quais}"><b>${dados.pecas.filter(f).length}</b> ${t}</button>`).join('');
+$('resumo').onclick=e=>{const b=e.target.closest('[data-quais]');if(!b)return;quais=b.dataset.quais;listar();$('resumo').querySelector('[aria-pressed=true]').focus()};
 const listar=()=>{
-  const simples=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),q=simples($('busca').value),so=$('quais').value;
+  const simples=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),q=simples($('busca').value);
   resumir();
-  $('linhas').innerHTML=dados.pecas.filter(p=>simples(p.nome+' '+TIPOS[p.tipo]).includes(q)&&(!so||(so==='fora'?p.escondida:!p[so])))
-    .map(p=>`<div class="linha" data-peca="${p.id}">${dentro(p)}</div>`).join('')||'<p class="nada">Nenhuma peça aqui.</p>';
+  $('linhas').innerHTML=dados.pecas.filter(p=>simples(p.nome+' '+TIPOS[p.tipo]).includes(q)&&QUAIS[quais][1](p))
+    .map(p=>`<div class="linha" data-peca="${p.id}">${dentro(p)}</div>`).join('')||'<p class="nada">Nenhuma joia aqui.</p>';
   carregarFotos($('linhas'));
 };
-$('busca').oninput=$('quais').onchange=listar;
-const daLinha=e=>{const l=e.target.closest('[data-peca]');return l&&{l,id:+l.dataset.peca,p:dados.pecas.find(p=>p.id===+l.dataset.peca)}};
-// Preço direto na lista: salva ao apertar Enter ou sair do campo
-$('linhas').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('.valor input'))e.target.blur()};
+$('busca').oninput=listar;
+const daLinha=e=>{const l=e.target.closest('[data-peca]');return l&&{l,id:+l.dataset.peca}};
+// Preço, cor e tamanho direto na lista: salvam ao apertar Enter ou sair do campo
+$('linhas').onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.campo)e.target.blur()};
 $('linhas').onchange=async e=>{
-  if(!e.target.matches('.valor input'))return;
-  const {l,id}=daLinha(e),c=e.target,preco=lerPreco(c.value);
-  if(Number.isNaN(preco))return recado(l,'Escreva só o número, como 280,00.');
+  const n=e.target.dataset.campo;if(!n)return;
+  const {l,id}=daLinha(e),i=e.target,c=RAPIDOS[n],v=c.ler(i.value);
+  if(Number.isNaN(v))return recado(l,'Escreva só o número, como 280,00.');
   recado(l,'');
-  try{await mudarPeca(id,p=>{preco?p.preco=preco:delete p.preco});if(document.activeElement!==c)c.value=emTexto(preco);resumir();avisar(preco?`Preço salvo: ${reais(preco)}`:'Preço retirado.')}
-  catch(x){recado(l,'O preço não foi salvo. '+erro(x))}
+  try{await mudarPeca(id,p=>{v?p[n]=v:delete p[n]});if(document.activeElement!==i)i.value=c.texto(v);resumir();avisar(v?`${c.titulo} salvo: ${n==='preco'?reais(v):c.texto(v)}`.replace('Cor salvo','Cor salva'):`${c.titulo}: ficou sem nada.`)}
+  catch(x){recado(l,`Não foi salvo (${c.titulo.toLowerCase()}). `+erro(x))}
 };
 $('linhas').onclick=async e=>{
   const faz=e.target.dataset.faz;if(!faz)return;
@@ -74,11 +80,12 @@ $('linhas').onclick=async e=>{
 $('nova').onclick=async()=>{await fila;editar({})};
 $('formpeca').tipo.innerHTML=Object.entries(TIPOS).map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
 $('formpeca').diva.innerHTML='<option value="">Sem estilo</option>'+Object.entries(DIVAS).map(([v,d])=>`<option value="${v}">${d.nome}</option>`).join('');
+const LISTAS=['cores','tamanhos'];
 const TEXTOS=['diva','nome','medida','banho','pedra','alergia'];
 const editar=p=>{
   const f=$('formpeca');editando=p;f.reset();recado(f,'');
-  $('te').textContent=p.id?'Editar peça':'Peça nova';
-  TEXTOS.forEach(n=>f[n].value=p[n]||'');f.tipo.value=p.tipo||'brinco';
+  $('te').textContent=p.id?'Editar joia':'Joia nova';
+  TEXTOS.forEach(n=>f[n].value=p[n]||'');LISTAS.forEach(n=>f[n].value=listaEmTexto(p[n]));f.tipo.value=p.tipo||'brinco';
   f.preco.value=emTexto(p.preco);f.fe.checked=!!p.fe;f.escondida.checked=!!p.escondida;
   $('apagar').hidden=!p.id;$('apagar').textContent='Apagar de vez';
   porFoto('foto',p.foto);$('editar').showModal();$('editar').scrollTop=0;
@@ -87,11 +94,12 @@ const editar=p=>{
 const lerPreco=t=>{t=t.replace(/[R$\s]/g,'');if(!t)return null;t=t.includes(',')?t.replace(/\./g,'').replace(',','.'):t.replace(/\.(?=\d{3}(\.|$))/g,'');const n=Number(t);return n>0&&n<1e6?Math.round(n*100)/100:NaN};
 $('formpeca').onsubmit=e=>{e.preventDefault();const f=e.target;
   const preco=lerPreco(f.preco.value);
-  if(!f.nome.value.trim()){recado(f,'Escreva o nome da peça.');return f.nome.focus()}
+  if(!f.nome.value.trim()){recado(f,'Escreva o nome da joia.');return f.nome.focus()}
   if(Number.isNaN(preco)){recado(f,'Confira o preço. Escreva só o número, como 280,00.');return f.preco.focus()}
   ocupar(f,async()=>{
     const p={...editando,id:editando.id||Date.now(),tipo:f.tipo.value};
     TEXTOS.forEach(n=>{const v=f[n].value.trim();v?p[n]=v:delete p[n]});
+    LISTAS.forEach(n=>{const v=lerLista(f[n].value);v?p[n]=v:delete p[n]});
     for(const n of ['fe','escondida'])f[n].checked?p[n]=true:delete p[n];
     preco?p.preco=preco:delete p.preco;
     await trocarFoto(p,'foto',editando.foto,()=>gravar(d=>({...d,pecas:editando.id?d.pecas.map(x=>x.id===p.id?p:x):[p,...d.pecas]})));
@@ -99,7 +107,7 @@ $('formpeca').onsubmit=e=>{e.preventDefault();const f=e.target;
   })};
 $('apagar').onclick=()=>{const b=$('apagar'),f=$('formpeca');
   if(b.textContent==='Apagar de vez'){b.textContent='Não tem volta. Tocar de novo para apagar';return}
-  ocupar(f,async()=>{const p=editando;await gravar(d=>({...d,pecas:d.pecas.filter(x=>x.id!==p.id)}));Dados.apagarFoto(p.foto).catch(()=>{});$('editar').close();listar();avisar('Peça apagada.')})};
+  ocupar(f,async()=>{const p=editando;await gravar(d=>({...d,pecas:d.pecas.filter(x=>x.id!==p.id)}));Dados.apagarFoto(p.foto).catch(()=>{});$('editar').close();listar();avisar('Joia apagada.')})};
 $('fechar').onclick=()=>$('editar').close();
 // Uma gravação por vez, cada uma em cima da anterior, para um preço não apagar o outro
 let fila=Promise.resolve();

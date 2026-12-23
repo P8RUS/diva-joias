@@ -7,6 +7,7 @@
 //   troca:  duas fotos da mesma pasta: a lista mostra a primeira e, ao passar o mouse, a segunda. O ideal é a peça solta
 //           na primeira e em uso na segunda. Sem isso, a lista mostra só a foto.
 //   medida, banho, pedra, alergia: textos curtos. O que faltar aparece como "a informar".
+//   cores, tamanhos: listas, como ['dourado', 'prateado'] e ['16', '18']. O cliente escolhe na ficha e vai no pedido.
 //   fe:     true coloca a peça também em "Proteção e fé".
 // Fotos dos perfis @divajoiass e @priscilapolito.divajoiass.
 
