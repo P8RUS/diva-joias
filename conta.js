@@ -22,6 +22,7 @@ const Conta = (() => {
     f.senha.autocomplete = cria ? 'new-password' : 'current-password'; f.senha.minLength = cria ? 8 : 0;
     f.querySelector('.botao').textContent = cria ? 'Criar conta' : 'Entrar'; $('esqueci').hidden = cria;
     $('trocar').href = cria ? '#/entrar' : '#/criar'; $('trocar').textContent = cria ? 'Já tenho conta' : 'Criar conta';
+    dispatchEvent(new CustomEvent('conta', { detail: quem?.nome.split(' ')[0] }));
     if (quem) $('nomeconta').textContent = `Oi, ${quem.nome || 'Diva'}!`;
   };
   // Chamado por site.js quando o endereço muda. Quem já entrou não vê o formulário de novo, e quem não entrou não vê "Minha conta"

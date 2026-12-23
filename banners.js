@@ -9,7 +9,9 @@
 
   marcas.innerHTML = todos.map((b, i) => `<button data-i="${i}" aria-label="Banner ${i + 1}: ${b.querySelector('.titulo').textContent}"></button>`).join('') + `<button data-parar aria-label="Parar os banners">${PAUSA}</button>`;
   const lua = caixa.querySelector('.astro'), hora = new Date().getHours();
-  document.getElementById('saudacao').textContent = hora >= 5 && hora < 12 ? 'Bom dia, Diva.' : hora >= 12 && hora < 18 ? 'Boa tarde, Diva.' : 'Boa noite, Diva.';
+  // Quem entrou na conta é chamada pelo nome
+  const saudar = nome => document.getElementById('saudacao').textContent = `${hora >= 5 && hora < 12 ? 'Bom dia' : hora >= 12 && hora < 18 ? 'Boa tarde' : 'Boa noite'}, ${nome || 'Diva'}.`;
+  saudar(); addEventListener('conta', e => saudar(e.detail));
   // O caminho de luz na água segue a lua, mesmo enquanto ela anda
   const mar = Mar.ligar(caixa.querySelector('.mar'), { horizonte: parseFloat(getComputedStyle(caixa).getPropertyValue('--mar')) / 100, lua: () => {
     const c = caixa.getBoundingClientRect(), l = lua.getBoundingClientRect();

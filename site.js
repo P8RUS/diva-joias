@@ -20,7 +20,7 @@ const valor=p=>p.preco||(PRECOS_DEMO?39.9+10*((p.id*7919)%25):0);
 const preco=p=>valor(p)?reais(valor(p)):'Preço a informar';
 const simples=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const singular=w=>w.replace(/oes$/,'ao').replace(/([aeou])is$/,'$1l').replace(/s$/,'');
-const nomeTipo=t=>t==='fe'?'Proteção e fé':t==='familia'?'Família':DIVAS[t]?'Diva '+DIVAS[t].nome:TIPOS[t]||'Todas as peças';
+const nomeTipo=t=>t==='fe'?'Proteção e fé':t==='familia'?'Família':DIVAS[t]?'Diva '+DIVAS[t].nome:TIPOS[t]||'Todas as joias';
 const doTipo=t=>pecas.filter(p=>t==='familia'?ehFamilia(p):DIVAS[t]?ehDiva(p,t):TIPOS[t]?p.tipo===t:true);
 // Com troca, as duas fotos ficam fora do botão do nome, para o dedo conseguir passar de uma para a outra
 const fotos=p=>`<div class="duas"><div class="fotos">${p.troca.map(f=>`<button data-ver="${p.id}" tabindex="-1" aria-hidden="true"><img class="foto" src="img/destaque/${esc(f)}.webp" alt="" width="900" height="1125" loading="lazy"></button>`).join('')}</div><small aria-hidden="true">2 fotos</small></div>`;
@@ -31,13 +31,16 @@ const cartao=p=>`<article class="cartao">${p.troca?fotos(p):''}<button class="ab
 
 // O endereço diz onde a pessoa está: #/brinco, #/romantica, #/todas ou #/busca/coração. Assim o botão voltar do aparelho funciona
 const POLITICAS=['privacidade','trocas'];
+const joia=l=>l?.t==='joia'&&pecas.find(p=>p.id===+l.q);
+let volta=null,antes=null; // de onde a pessoa veio ao abrir uma joia, para o botão voltar cair no mesmo lugar
 const lugar=()=>{const [,t,q='']=location.hash.match(/^#\/([a-z]+)(?:\/(.*))?$/)||[];try{return t&&{t,q:decodeURIComponent(q)}}catch(e){return {t,q}}};
 const desenhar=()=>{
   const l=lugar(),tipos=[...Object.keys(TIPOS),'familia','fe'].filter(t=>doTipo(t).length);
-  const compra=l&&l.t in Compra.PASSOS,conta=l&&Conta.PASSOS.includes(l.t),texto=l&&POLITICAS.includes(l.t);
-  $('inicio').hidden=!!l;$('lista').hidden=!l||compra||texto||conta;$('conta-pagina').hidden=!conta;$('politicas').hidden=!texto;POLITICAS.forEach(t=>$(t).hidden=l?.t!==t);$('compra').hidden=!compra;
-  $('menu').innerHTML=['todas',...tipos].map(t=>`<a href="#/${t}"${l?.t===t?' aria-current="page"':''}>${t==='todas'?'Todas':nomeTipo(t)}</a>`).join('');
-  if(compra||texto||conta);else if(l)desenharLista(l);else{
+  const compra=l&&l.t in Compra.PASSOS,conta=l&&Conta.PASSOS.includes(l.t),texto=l&&POLITICAS.includes(l.t),umaJoia=joia(l);
+  $('inicio').hidden=!!l;$('lista').hidden=!l||compra||texto||conta||!!umaJoia;$('joia').hidden=!umaJoia;$('conta-pagina').hidden=!conta;$('politicas').hidden=!texto;POLITICAS.forEach(t=>$(t).hidden=l?.t!==t);$('compra').hidden=!compra;
+  $('menu').innerHTML=['todas',...tipos].map(t=>`<a href="#/${t}"${(umaJoia?umaJoia.tipo:l?.t)===t?' aria-current="page"':''}>${t==='todas'?'Todas':nomeTipo(t)}</a>${t==='todas'?'<a href="#presentes">Presentes</a>':''}`).join('');
+  if(umaJoia)ver(umaJoia);
+  else if(compra||texto||conta);else if(l)desenharLista(l);else{
     $('trilho').innerHTML=tipos.map(t=>{const d=doTipo(t),f=d.some(p=>p.foto===FOTOS[t])?FOTOS[t]:d.find(p=>p.foto)?.foto;return `<a href="#/${t}">${imagem(f,'')}<span class="nome">${nomeTipo(t)}</span></a>`}).join('');
     $('algumas').innerHTML=pecas.slice(0,INICIO).map(cartao).join('');$('todas').textContent=`Ver todas as ${pecas.length}`;
     desenharFileiras();desenharExposicao();
@@ -48,7 +51,7 @@ const desenhar=()=>{
   $('conta').textContent=quantas;
   $('abrir').classList.toggle('tem',!!escolhidas.length&&!compra&&!conta);
   $('abrir').setAttribute('aria-label',`Sacola, ${quantas} ${quantas===1?'peça':'peças'}`);
-  $('itens').innerHTML=escolhidas.map(p=>`<div class="item">${p.foto?imagem(p.foto,p.nome,'','bola'):'<span class="bola vazia">Foto em breve</span>'}<div><h3>${esc(p.nome)}</h3>${escolhido(p)?`<p class="nota">${esc(escolhido(p))}</p>`:''}${falta(p).length?`<button data-ver="${p.id}">Escolher ${falta(p).map(o=>o.titulo.toLowerCase()).join(' e ')}</button>`:''}<p class="preco">${preco(p)}</p><p class="quantos"><button data-menos="${p.id}" aria-label="Diminuir: ${esc(p.nome)}">−</button><span>${selecao.get(p.id)}</span><button data-mais="${p.id}" aria-label="Aumentar: ${esc(p.nome)}">+</button><button class="link" data-id="${p.id}" aria-label="Tirar: ${esc(p.nome)}">Tirar</button></p></div></div>`).join('')||'<p class="nada">Você ainda não escolheu nenhuma peça. Toque em “Adicionar” nas que gostar.</p>';
+  $('itens').innerHTML=escolhidas.map(p=>`<div class="item">${p.foto?imagem(p.foto,p.nome,'','bola'):'<span class="bola vazia">Foto em breve</span>'}<div><h3>${esc(p.nome)}</h3>${escolhido(p)?`<p class="nota">${esc(escolhido(p))}</p>`:''}${falta(p).length?`<button data-ver="${p.id}">Escolher ${falta(p).map(o=>o.titulo.toLowerCase()).join(' e ')}</button>`:''}<p class="preco">${preco(p)}</p><p class="quantos"><button data-menos="${p.id}" aria-label="Diminuir: ${esc(p.nome)}">−</button><span>${selecao.get(p.id)}</span><button data-mais="${p.id}" aria-label="Aumentar: ${esc(p.nome)}">+</button><button class="link" data-id="${p.id}" aria-label="Tirar: ${esc(p.nome)}">Tirar</button></p></div></div>`).join('')||'<p class="nada">A sua sacola está esperando a primeira joia.</p><a class="botao" href="#/todas">Ver todas as joias</a>';
   $('fechar-pedido').hidden=!escolhidas.length;
   $('subtotal').textContent=reais(escolhidas.reduce((s,p)=>s+valor(p)*selecao.get(p.id),0));
   // Enquanto houver preço de demonstração, nenhum valor vai na mensagem
@@ -95,25 +98,39 @@ const desenharLista=({t,q})=>{
   if(f.diva.value)l=l.filter(p=>ehDiva(p,f.diva.value));
   if(f.ordem.value)l=[...l].sort((a,b)=>(valor(a)-valor(b))*(f.ordem.value==='menor'?1:-1));
   f.querySelector('[data-f=diva]').hidden=!!DIVAS[t];f.querySelector('[data-f=tipo]').hidden=!!TIPOS[t];
-  // Só os tipos que têm peça nesta lista
-  const base=doTipo(t);f.querySelectorAll('[name=tipo]').forEach(i=>i.parentElement.hidden=!!i.value&&!base.some(p=>p.tipo===i.value));
+  // Cada filtro mostra quantas peças tem nesta lista; os vazios somem
+  const base=doTipo(t),serve={tipo:(p,v)=>p.tipo===v,diva:ehDiva,preco:(p,v)=>{const [de,ate]=v.split('-');return valor(p)>=+de&&valor(p)<=+ate}};
+  Object.entries(serve).forEach(([n,s])=>f.querySelectorAll(`[name=${n}]`).forEach(i=>{if(!i.value)return;const q=base.filter(p=>s(p,i.value)).length;i.parentElement.hidden=!q&&!i.checked;i.nextElementSibling.textContent=`${GRUPOS[n][1][i.value]} (${q})`}));
   const usados=['tipo','preco','diva','ordem'].filter(n=>f[n].value).length;
   $('filtrar').textContent='Filtrar'+(usados?` (${usados})`:'');$('limpar').hidden=!usados;
   $('onde').textContent=$('t4').textContent=nome;
   $('quantas').textContent=`${l.length} ${l.length===1?'peça':'peças'}${l.some(demo)?', com preços de demonstração':''}`;
   $('vitrine').innerHTML=l.map(cartao).join('')||`<div class="nenhuma"><p>Não achamos nenhuma peça assim.</p><a class="botao" href="#/todas" data-limpa>Ver todas as peças</a><a target="_blank" rel="noopener" href="${zap(`Oi! Vim pelo site da Diva Joias e procuro: ${busca?q:nome}. Vocês têm?`)}">Perguntar no WhatsApp</a></div>`;
 };
-const ver=id=>{
-  const p=pecas.find(p=>p.id===id),s=selecao.has(id);if(!p)return false;
-  const dado=(n,v)=>`<dt>${n}</dt><dd${v?'':' class="falta"'}>${esc(v)||'a informar'}</dd>`;
+// Página de uma joia: foto grande de um lado; do outro o nome, o preço e um botão só. O que ainda não foi informado não aparece como falta
+const ver=p=>{
+  const s=selecao.has(p.id),chave=JSON.stringify([p,s]);if($('peca').dataset.chave===chave)return;
+  const outra=$('peca').dataset.id!=p.id;$('peca').dataset.chave=chave;$('peca').dataset.id=p.id;
+  const dado=(n,v)=>v?`<dt>${n}</dt><dd>${esc(v)}</dd>`:'';
   const insta=/^https:\/\/(www\.)?instagram\.com\//.test(p.instagram||'')&&p.instagram;
-  $('peca').innerHTML=`${p.fotos?.length?Carrossel.html(p,false):imagem(p.foto,p.nome)}<div class="dados"><button class="x" data-fechar aria-label="Fechar">${X}</button><h2 id="t3">${esc(p.nome)}</h2><p><span class="preco">${preco(p)}</span>${demo(p)?' <span class="miudo">valor de demonstração</span>':''}</p>
-    <dl>${Object.values(OPCOES).map(([lista,titulo])=>p[lista]?.length===1?dado(titulo,p[lista][0]):'').join('')}${dado('Medida',p.medida)}${dado('Banho',p.banho)}${dado('Pedra',p.pedra)}${dado('Alergia',p.alergia)}</dl>
-    ${opcoes(p).map(o=>`<fieldset class="opcoes"><legend>${o.titulo}</legend>${o.valores.map(v=>`<label><input type="radio" name="${o.n}" value="${esc(v)}" data-opcao="${id}"${escolhas.get(id)?.[o.n]===v?' checked':''}><span>${esc(v)}</span></label>`).join('')}</fieldset>`).join('')}<p class="falta-escolher" role="alert"></p>
-    ${acabou(p)?'<p class="acabou">Esgotado no momento.</p>':`<button class="botao" data-id="${id}" aria-pressed="${s}">${s?'Tirar da sacola':'Adicionar à sacola'}</button>`}${s?'<button class="link" data-sacola>Ver a sacola</button>':''}
-    <p class="links"><a href="${zap(`Oi! Vi no site da Diva Joias: ${p.nome}. Pode me contar mais?`)}" target="_blank" rel="noopener">Perguntar no WhatsApp</a>${insta?`<a href="${esc(insta)}" target="_blank" rel="noopener">Ver no Instagram</a>`:''}</p></div>`;
-  const c=$('peca').querySelector('.carrossel');if(c)Carrossel.ligar(c,{});
-  carregarFotos($('peca'));return true;
+  const sei=Object.values(OPCOES).map(([lista,titulo])=>p[lista]?.length===1?dado(titulo,p[lista][0]):'').join('')+dado('Medida',p.medida)+dado('Banho',p.banho)+dado('Pedra',p.pedra)+dado('Alergia',p.alergia);
+  const nao=[['medida',p.medida],['banho',p.banho]].filter(x=>!x[1]).map(x=>x[0]).join(' ou o ').replace(/^medida/,'a medida').replace(/^banho/,'o banho');
+  const falar=(q,t)=>`<a class="botao claro" href="${zap(`Oi! Vi no site da Diva Joias: ${p.nome}. ${q}`)}" target="_blank" rel="noopener">${t}</a>`;
+  $('migalha').innerHTML=`<a href="#topo">Início</a> <span aria-hidden="true">/</span> <a href="#/${p.tipo}">${nomeTipo(p.tipo)}</a> <span aria-hidden="true">/</span> ${esc(p.nome)}`;
+  const dados=`<h1 id="t3" tabindex="-1">${esc(p.nome)}</h1><p><span class="preco">${preco(p)}</span>${demo(p)?' <span class="miudo">valor de demonstração</span>':''}</p>
+    ${opcoes(p).map(o=>`<fieldset class="opcoes"><legend>${o.titulo}</legend>${o.valores.map(v=>`<label><input type="radio" name="${o.n}" value="${esc(v)}" data-opcao="${p.id}"${escolhas.get(p.id)?.[o.n]===v?' checked':''}><span>${esc(v)}</span></label>`).join('')}</fieldset>`).join('')}<p class="falta-escolher" role="alert"></p>
+    ${acabou(p)?`<p class="acabou">Esta joia está esgotada.</p>${falar('Ela está esgotada no site. Vai voltar?','Perguntar se ela volta')}`:`${s?`<p class="posta" role="status">Está na sua sacola.</p><button class="botao" data-sacola>Ver a sacola</button><button class="link" data-id="${p.id}">Tirar da sacola</button>`:`<button class="botao" data-id="${p.id}">Adicionar à sacola</button>`}${falar('Pode me contar mais?','Falar com a gente no WhatsApp')}`}
+    <ul class="certezas"><li>1 ano de garantia</li><li><a href="#/trocas">7 dias para devolver</a>, depois que chegar</li><li>Pagamento e entrega combinados no WhatsApp</li></ul>
+    ${sei?`<dl>${sei}</dl>`:''}${nao?`<p class="nota">Quer saber ${nao}? É só perguntar no WhatsApp.</p>`:''}
+    <div>${[...document.querySelectorAll('#ajuda details')].slice(0,2).map(d=>`<details>${d.innerHTML}</details>`).join('')}</div>${insta?`<p class="links"><a href="${esc(insta)}" target="_blank" rel="noopener">Ver no Instagram</a></p>`:''}`;
+  if(!outra)$('peca').querySelector('.dados').innerHTML=dados; // a foto fica como está
+  else{
+    $('peca').innerHTML=`<div class="vista">${p.fotos?.length?Carrossel.html(p,false):imagem(p.foto,p.nome)}</div><div class="dados">${dados}</div>`;
+    const c=$('peca').querySelector('.carrossel');if(c)Carrossel.ligar(c,{});
+  }
+  // Primeiro as do mesmo estilo e de outro tipo, para usar junto
+  const pontos=x=>2*(x.fe===true&&p.fe===true)+2*(!!p.diva&&x.diva===p.diva)+(x.tipo!==p.tipo)+(x.cores||[]).some(c=>(p.cores||[]).includes(c));
+  $('parecidas').innerHTML=pecas.filter(x=>x.id!==p.id&&!acabou(x)).map(x=>[pontos(x),x]).sort((a,b)=>b[0]-a[0]).slice(0,4).map(x=>cartao(x[1])).join('');
 };
 // Filtros recolhidos: abrem no botão "Filtrar" e fecham quando a pessoa muda de lista
 const GRUPOS={
@@ -129,12 +146,15 @@ $('filtros').onreset=()=>setTimeout(desenhar);
 const zerar=()=>{document.querySelectorAll('#filtros input[value=""]').forEach(i=>i.checked=true);abrirFiltros(false)};
 // Muda de lugar: desenha, sobe a página e avisa o leitor de tela onde está
 const ir=()=>{
-  zerar();desenhar();const l=lugar();$('busca').q.value=l?.t==='busca'?l.q:'';
+  const l=lugar(),voltou=antes==='joia'&&volta?.h===location.hash;antes=joia(l)?'joia':l?.t;
+  if(antes!=='joia'&&!voltou)zerar();
+  desenhar();$('busca').q.value=l?.t==='busca'?l.q:'';
   const compra=l&&Compra.PASSOS[l.t],conta=l&&Conta.PASSOS.includes(l.t);
   if(conta)Conta.abrir(l.t);
-  const texto=conta?$('conta-pagina').querySelector(l.t==='conta'?'#nomeconta':'#oi'):l&&POLITICAS.includes(l.t)&&$(l.t).querySelector('h1');
+  const texto=joia(l)?$('t3'):conta?$('conta-pagina').querySelector(l.t==='conta'?'#nomeconta':'#oi'):l&&POLITICAS.includes(l.t)&&$(l.t).querySelector('h1');
   document.title=(l?(compra||l.t==='conta'&&'Minha conta'||texto?.textContent||$('onde').textContent)+' | Diva Joias':'Diva Joias | Semijoias banhadas a ouro');
-  if(compra)Compra.focar();
+  if(voltou&&!l?.t.startsWith('conta')){scrollTo({top:volta.y,behavior:'instant'});document.querySelector(`main:not([hidden]) .abre[data-ver="${volta.id}"]`)?.focus({preventScroll:true})}
+  else if(compra)Compra.focar();
   else if(l){const m=$('topo').getBoundingClientRect().bottom+scrollY;if(scrollY>m)scrollTo({top:m,behavior:'instant'});(texto||$('t4')).focus({preventScroll:true});
     const a=$('menu').querySelector('[aria-current]');if(a)$('menu').scrollLeft=a.offsetLeft-$('menu').clientWidth/2+a.clientWidth/2}
   else document.getElementById(location.hash.slice(1))?.scrollIntoView();
@@ -151,25 +171,22 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-limpa]')&&lugar()?.t==='todas'){e.preventDefault();ir();return}
   const v=e.target.closest('[data-ver]');
-  if(v){$('gaveta').close();if(ver(+v.dataset.ver))$('ficha').showModal();else location.hash='#/todas';return}
-  if(e.target.closest('[data-fechar]')){$('ficha').close();return}
-  if(e.target.closest('[data-sacola]')){$('ficha').close();$('gaveta').showModal();return}
+  if(v){$('gaveta').close();if(antes!=='joia')volta={h:location.hash,y:scrollY,id:v.dataset.ver};location.hash='#/joia/'+v.dataset.ver;return}
+  if(e.target.closest('[data-sacola]')){$('gaveta').showModal();return}
   const m=e.target.closest('[data-mais],[data-menos]');
   if(m){const id=+(m.dataset.mais||m.dataset.menos);selecao.set(id,Math.min(9,pecas.find(p=>p.id===id)?.estoque||9,Math.max(1,selecao.get(id)+(m.dataset.mais?1:-1))));guardar();desenhar();$('itens').querySelector(`[data-${m.dataset.mais?'mais':'menos'}="${id}"]`).focus();return}
   const b=e.target.closest('button[data-id]');if(!b)return;
   const id=+b.dataset.id,noCartao=b.classList.contains('poe')&&b.closest('section[id],main[id]').id;
   const nova=pecas.find(p=>p.id===id);
-  if(!selecao.has(id)&&nova&&falta(nova).length&&$('ficha').open){$('peca').querySelector('.falta-escolher').textContent=`Escolha ${falta(nova).map(o=>o.n==='cor'?'a cor':'o tamanho').join(' e ')}.`;$('peca').querySelector(`[name=${falta(nova)[0].n}]`).focus();return}
+  if(!selecao.has(id)&&nova&&falta(nova).length&&antes==='joia'&&b.closest('#peca')){$('peca').querySelector('.falta-escolher').textContent=`Escolha ${falta(nova).map(o=>o.n==='cor'?'a cor':'o tamanho').join(' e ')}.`;$('peca').querySelector(`[name=${falta(nova)[0].n}]`).focus();return}
   selecao.has(id)?selecao.delete(id):selecao.set(id,1);
   guardar();  desenhar();
-  if($('ficha').open){ver(id);$('peca').querySelector('[data-id]').focus()}
+  if(b.closest('#peca'))$('peca').querySelector('.dados .botao').focus();
   else if(noCartao)document.querySelector(`#${noCartao} .poe[data-id="${id}"]`)?.focus({preventScroll:true});
 });
-// Ao fechar, volta para a peça aberta, mesmo que a lista tenha sido redesenhada
-$('ficha').addEventListener('close',()=>{const b=$('peca').querySelector('[data-id]');if(b)document.querySelector(`main:not([hidden]) .abre[data-ver="${b.dataset.id}"]`)?.focus({preventScroll:true})});
 $('abrir').onclick=()=>$('gaveta').showModal();
 $('fechar').onclick=()=>$('gaveta').close();$('gaveta').addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))$('gaveta').close()});
-for(const d of [$('gaveta'),$('ficha')])d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
+for(const d of [$('gaveta')])d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
 
 // A lua de hoje. O ângulo entre a lua e o sol sai da conta de Jean Meeus (Astronomical Algorithms, cap. 48)
 const anguloDaLua=data=>{

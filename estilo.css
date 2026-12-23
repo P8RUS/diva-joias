@@ -1,7 +1,7 @@
 /* Uma letra só em tudo: Libre Caslon Condensed, a mais próxima da letra que o Eduardo mostrou. Fica guardada em letra/ (licença livre em letra/OFL.txt).
    size-adjust: ela é mais miúda e estreita que as outras; assim os tamanhos escritos aqui valem como estão. */
 @font-face{font-family:"Diva";src:url(letra/libre-caslon-condensed.woff2) format("woff2");font-weight:400 700;font-display:swap;size-adjust:117%}
-:root{color-scheme:light;--marrom:#8b552c;--areia:#ebe2d3;--tinta:#3f2614;--cinza:#6f5245;--linha:#ddd0ba;--papel:#fffdf4;--lado:max(1.125rem,calc((100vw - 75rem)/2));--texto:"Diva","Big Caslon","Book Antiqua",Georgia,serif;--titulo:var(--texto)}
+:root{color-scheme:light;--marrom:#8b552c;--areia:#ebe2d3;--tinta:#3f2614;--cinza:#6f5245;--linha:#ddd0ba;--papel:#fffdf4;--lado:max(1.125rem,4vw,calc((100vw - 88rem)/2));--texto:"Diva","Big Caslon","Book Antiqua",Georgia,serif;--titulo:var(--texto)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 /* Medidas em rem: em tela grande a letra e os espaços crescem juntos */
@@ -14,7 +14,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 .logo svg{stroke:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
 :focus-visible{outline:2px solid var(--marrom);outline-offset:3px}[tabindex="-1"]:focus{outline:0}
-section{padding:4rem var(--lado) 0}
+section{padding:clamp(4rem,6vw,6rem) var(--lado) 0}
 .botao{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:.5rem 1.625rem;border-radius:3px;background:var(--marrom);color:var(--areia);font-weight:400;text-align:center;text-decoration:none}
 .botao:hover{background:#744522}.botao[aria-pressed=true]{background:none;color:var(--marrom);box-shadow:inset 0 0 0 1.5px var(--marrom)}
 .miudo{font-size:.9375rem;line-height:1.4;color:var(--cinza)}
@@ -30,8 +30,10 @@ section{padding:4rem var(--lado) 0}
 .aviso{background:var(--papel);color:var(--marrom);text-align:center;font-size:.875rem;line-height:1.35;padding:.3125rem 1rem}
 .teste{background:var(--marrom);color:var(--areia)}
 header{background:var(--areia);color:var(--marrom);display:flex;align-items:center;gap:.875rem 1.875rem;padding:.625rem var(--lado)}
+/* Logo no centro, procura de um lado e atalhos do outro */
+#topo{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.logo{grid-area:1/2}.atalhos{grid-area:1/3;display:flex;justify-content:flex-end;gap:1.875rem}
 .logo svg{display:block;width:7.125rem;height:5.75rem}
-.procura{flex:0 1 23.75rem;margin:0 auto;display:flex;border-bottom:1px solid var(--marrom)}.procura input{flex:1;font:inherit;color:var(--tinta);background:none;border:0;min-height:2.625rem;padding:0 4px;outline-offset:0}.procura input::placeholder{color:#75503f;opacity:1}.procura button{width:2.75rem;display:grid;place-items:center}.procura svg{width:1.375rem;height:1.375rem}
+.procura{grid-area:1/1;width:min(100%,19rem);display:flex;border-bottom:1px solid var(--marrom)}.procura input{flex:1;font:inherit;color:var(--tinta);background:none;border:0;min-height:2.625rem;padding:0 4px;outline-offset:0}.procura input::placeholder{color:#75503f;opacity:1}.procura button{width:2.75rem;display:grid;place-items:center}.procura svg{width:1.375rem;height:1.375rem}
 .como,.sacola{flex:none;display:flex;align-items:center;min-height:2.75rem;text-decoration:none;white-space:nowrap}.como:hover{text-decoration:underline}
 .sacola.tem{font-weight:700}
 .menu{position:sticky;top:0;z-index:5;background:var(--marrom);color:var(--areia);display:flex;justify-content:space-between;gap:.375rem 1.375rem;padding:0 var(--lado);overflow-x:auto;scrollbar-width:none}
@@ -70,18 +72,19 @@ header{background:var(--areia);color:var(--marrom);display:flex;align-items:cent
 .selos{list-style:none;margin:0;padding:1.6rem var(--lado);color:var(--marrom);font-size:1.25rem;line-height:1.3;text-align:center;display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;background:var(--areia)}
 
 /* Tipos de peça, em fileira */
-.tipos{padding-top:2.875rem}
+.tipos{padding-top:clamp(3rem,5vw,5rem)}
 .cabeca{display:flex;align-items:baseline;justify-content:space-between;gap:.375rem 1.5rem;margin-bottom:1.25rem}
 .trilho{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.75rem}
-.trilho a{text-decoration:none}.trilho .nome{display:block;margin-top:.5rem}.trilho a:hover .nome{text-decoration:underline}
+.trilho a{text-decoration:none}.trilho .nome{display:block;margin-top:.5rem}.trilho a:hover .nome{text-decoration:underline}.presentes .trilho{gap:1rem}.presentes .nome{font-size:1.4rem}
 
 /* Peças: foto, nome, preço e adicionar, sempre no mesmo lugar */
-.vitrine{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2.75rem .875rem}
-.cartao{display:flex;flex-direction:column;align-items:flex-start}.abre{width:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-start}
+.vitrine{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3.25rem 1rem}
+.cartao{display:flex;flex-direction:column;align-items:flex-start}.abre{width:100%;display:flex;flex-direction:column;justify-content:flex-start}
 .foto{width:100%;aspect-ratio:4/5;object-fit:cover;background-color:var(--areia)}
 .nome{line-height:1.3;font-size:1.1875rem}.abre .nome{display:block;margin-top:.5625rem}.abre:hover .nome{text-decoration:underline;text-underline-offset:4px}
-.preco{line-height:1.3;color:var(--marrom);margin-top:.3rem;font-size:1.375rem;font-weight:600}
-.poe{min-height:2.75rem;margin-top:.7rem;padding:.3rem 1.25rem;border:1px solid var(--marrom);border-radius:3px;font-size:1.0625rem;color:var(--marrom)}.poe:hover,.poe[aria-pressed=true]{background:var(--marrom);color:var(--areia)}
+/* Preço do tamanho do nome, sem gritar: quem aparece é a joia */
+.preco{line-height:1.3;color:var(--marrom);margin-top:.2rem;font-size:1.25rem;font-weight:500}
+.poe{min-height:2.75rem;margin-top:.1rem;font-size:1.125rem;color:var(--marrom);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.35rem}.poe:hover{text-decoration-thickness:2px}.poe[aria-pressed=true]{font-weight:700;text-decoration:none}
 .nota{font-size:1rem;color:var(--cinza)}.bola{width:4.5rem;height:5.625rem;object-fit:cover}
 .nenhuma{grid-column:1/-1;padding:2.25rem 0;display:grid;justify-items:start;gap:1rem}.nenhuma p{font-size:1.5625rem;line-height:1.2;color:var(--marrom)}
 .vazia{display:grid;place-items:center;padding:.625rem;background:var(--areia);color:var(--marrom);font-size:.9375rem;line-height:1.25;text-align:center}
@@ -103,7 +106,7 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:4px;color:va
 @media(hover:hover){.fotos{overflow:hidden}.fotos>:nth-child(2){position:absolute;inset:0;opacity:0;transition:opacity .35s}.duas:hover .fotos>:nth-child(2),.duas:has(+.abre:is(:hover,:focus-visible)) .fotos>:nth-child(2){opacity:1}.duas small{display:none}}
 
 /* Vitrine de destaque: a foto de abertura e um carrossel para cada peça */
-.destaque{margin-top:4.5rem;padding-block:3.25rem 2.75rem;background:var(--marrom);color:var(--areia);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.875rem}.destaque+.destaque{margin-top:0;padding-top:0}.destaque .preco{color:var(--areia)}.destaque .poe{border-color:var(--areia);color:var(--areia)}.destaque .poe:is(:hover,[aria-pressed=true]){background:var(--areia);color:var(--marrom)}.destaque :focus-visible{outline-color:var(--areia)}
+.destaque{margin-top:4.5rem;padding-block:3.25rem 2.75rem;background:var(--marrom);color:var(--areia);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.875rem}.destaque+.destaque{margin-top:0;padding-top:0}.destaque .preco{color:var(--areia)}.destaque .poe{color:var(--areia)}.destaque :focus-visible{outline-color:var(--areia)}
 .capa{position:relative;align-self:start}.capa img{width:100%;aspect-ratio:4/5;object-fit:cover}.capa h2{position:absolute;left:1.625rem;right:1.625rem;top:1.5rem;color:var(--areia);font-size:clamp(1.875rem,3vw,2.625rem);line-height:1.15}
 .nome>.abre{width:auto;display:inline}.destaque .nome{font-size:1.25rem;font-weight:400;margin-top:.875rem;color:var(--areia)}
 .carrossel{position:relative}.rolo{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.rolo::-webkit-scrollbar{display:none}
@@ -119,10 +122,9 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:4px;color:va
 .roda button{position:absolute;inset:0;padding:calc(var(--f)*.045);background:url(img/mar.webp) 50% 100%/260% auto;box-shadow:inset 0 0 0 1px #e3a127;-webkit-touch-callout:none}.roda img{width:100%;height:100%;object-fit:cover}
 .roda .orbita{position:absolute;left:50%;top:50%;width:calc(var(--f)*.4);height:calc(var(--f)*.4);margin:calc(var(--f)*-.2) 0 0 calc(var(--f)*-.2);pointer-events:none}
 .comandos{display:flex;justify-content:center;color:var(--areia)}.comandos button{width:3rem;height:2.75rem;display:grid;place-items:center}.comandos svg{width:1.375rem;height:1.375rem}
-#peca .carrossel{height:100%;min-height:25rem;background:#070a1c}#peca .rolo{height:100%}#peca .rolo img{height:100%;aspect-ratio:auto}
 
 /* Qual Diva é você hoje? */
-.qual h2,.tipos h2,.pecas h2{font-size:clamp(2rem,2.9vw,2.9rem)}
+.qual h2,.tipos h2,.pecas h2,.presentes h2,.junto h2{font-size:clamp(2rem,2.9vw,2.9rem)}
 #hoje{color:var(--cinza);margin:.7rem 0 2rem;font-size:1.25rem}
 .divas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.6rem 1.25rem}
 .divas a{text-decoration:none}.divas .foto{aspect-ratio:1/1.08;object-position:50% 45%}
@@ -175,10 +177,12 @@ dialog{border:0;background:var(--papel);color:var(--tinta)}dialog::backdrop{back
 #resumo h2{font-size:1.5rem;margin-bottom:.625rem}.linhapedido{display:grid;grid-template-columns:3.5rem 1fr auto;gap:.875rem;align-items:center;padding:.625rem 0;line-height:1.3}.linhapedido .bola{width:3.5rem;height:4.375rem;font-size:.75rem}
 #resumo dl{margin:.75rem 0;padding:1rem 0;border-block:1px solid var(--linha);grid-template-columns:1fr auto}.soma{font-size:1.3125rem;font-weight:700;color:var(--marrom)}
 .qr{position:relative;width:13.75rem}.qr b{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;padding:.375rem .875rem;background:var(--papel);color:var(--marrom);font-size:1.375rem}.codigo{overflow-wrap:anywhere;user-select:all;color:var(--cinza)}
-#ficha{width:min(48.75rem,calc(100% - 2rem));max-width:none;max-height:calc(100dvh - 2rem);padding:0;overflow:auto}
-#peca{display:grid;grid-template-columns:1fr 1fr}#peca .foto{height:100%;min-height:25rem;aspect-ratio:auto}
-.dados{position:relative;padding:1.75rem 1.75rem 1.5rem;display:grid;gap:.875rem;align-content:start}.dados h2{font-size:1.8125rem;padding-right:2.5rem}.dados .preco{font-size:1.375rem}.x{position:absolute;right:.625rem;top:.625rem}
-.dados dl{padding:.875rem 0;border-block:1px solid var(--linha)}.dados dt,.falta{color:var(--cinza)}.links{display:flex;flex-wrap:wrap;gap:4px 1.375rem}.links a{padding-block:.375rem}
+/* Página da joia. A foto tem 800x1000, então não passa de 800 de largura */
+#joia{padding:1.125rem var(--lado) 5.5rem}#peca{display:grid;grid-template-columns:minmax(0,800px) minmax(0,37rem);justify-content:space-between;gap:clamp(2rem,6vw,7rem);align-items:start;margin-top:.5rem}
+.dados{position:sticky;top:4.5rem;display:grid;gap:1.125rem;align-content:start;padding-top:1rem}.dados h1{font-size:clamp(2.1rem,3vw,3rem);line-height:1.14;text-wrap:balance}.dados h1+p{margin-top:-.4rem}.dados .preco{font-size:1.625rem}
+.dados .botao{width:100%;min-height:3.5rem;font-size:1.1875rem}.dados .link{justify-self:center}.posta{color:var(--marrom);font-weight:500}
+.certezas{list-style:none;margin:.4rem 0 0;padding:1.25rem 0;border-block:1px solid var(--linha);display:grid;gap:.6rem}.dados dl{gap:.5rem 1.5rem}.dados dt{color:var(--cinza)}.links a{display:inline-block;padding-block:.375rem}
+.junto{padding-inline:0}.junto h2{margin-bottom:1.75rem}
 
 .opcoes{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem}.opcoes legend{padding:0;margin-bottom:.375rem;color:var(--cinza)}
 .opcoes label{position:relative}.opcoes input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
@@ -197,8 +201,9 @@ dialog{border:0;background:var(--papel);color:var(--tinta)}dialog::backdrop{back
 #conta-pagina .botao{width:100%;min-height:3.375rem;font-size:1.1875rem}#conta-pagina .botao:disabled{opacity:.55;cursor:wait}#conta-pagina .nota{margin:0;font-size:1.0625rem;line-height:1.45;font-weight:400}
 #conta-pagina .recado{margin:0;color:#9c1c10;font-weight:500;font-size:1.125rem}#conta-pagina .recado:empty{display:none}#conta-pagina .recado.bom{color:#2d5a1f}
 .saidas{display:flex;justify-content:space-between;gap:1rem;margin:0}.saidas>:not([hidden]){display:flex;align-items:center;min-height:2.75rem;text-decoration:underline;text-underline-offset:4px;font-size:1.125rem}.saidas>[hidden]{display:none}
-@media(max-width:700px){#conta-pagina:not([hidden]){grid-template-columns:minmax(0,1fr)}#conta-pagina .capa-lua{order:2;flex-direction:row;gap:1.25rem;padding:1.375rem 1.25rem}#conta-pagina .capa-lua img{width:7rem}#conta-pagina .capa-lua p{font-size:1.75rem}#conta-pagina .porta{padding:2rem 1.25rem 2.5rem}#conta-pagina h1{font-size:2.125rem}.entrar{margin-left:auto}}
+@media(max-width:700px){#conta-pagina:not([hidden]){grid-template-columns:minmax(0,1fr)}#conta-pagina .capa-lua{order:2;flex-direction:row;gap:1.25rem;padding:1.375rem 1.25rem}#conta-pagina .capa-lua img{width:7rem}#conta-pagina .capa-lua p{font-size:1.75rem}#conta-pagina .porta{padding:2rem 1.25rem 2.5rem}#conta-pagina h1{font-size:2.125rem}}
 @media(max-width:1000px){
+  #peca{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem}.dados{position:static;padding-top:0}
   .banners{--h:clamp(26rem,58vw,38rem)}
   .giro{--f:24vw}.altar,.familia{grid-template-columns:minmax(0,1fr)}.familia .trio{order:0}
   .vitrine{grid-template-columns:repeat(3,minmax(0,1fr))}#algumas>:nth-child(n+7){display:none}
@@ -206,7 +211,7 @@ dialog{border:0;background:var(--papel);color:var(--tinta)}dialog::backdrop{back
 }
 @media(max-width:700px){
   section{padding-top:2.75rem}
-  header{flex-wrap:wrap;justify-content:space-between;padding-block:.5625rem .625rem}.logo svg{width:6.125rem;height:4.9375rem}.procura{order:3;flex:1 0 100%}.como{display:none}
+  header{padding-block:.5625rem .625rem}.logo svg{width:6.125rem;height:4.9375rem}.atalhos{display:contents}.entrar{grid-area:1/1}.sacola{grid-area:1/3;justify-self:end}.procura{grid-area:2/1/3/4;width:100%}.como{display:none}
   .menu{justify-content:flex-start;gap:1.6875rem}.menu a{min-height:2.875rem}
   /* No celular: o texto em cima, a lua embaixo dele, encostando no mar */
   .banners{--h:clamp(33rem,calc(100svh - 13.5rem),42rem);--mar:22%}.astro{--l:54cqw;--x:50cqw;--y:calc(100cqh - 27cqw);--z:1}[data-atual="1"] .astro{--x:50cqw;--y:calc(100cqh - 18cqw);--z:1.5}[data-atual="2"] .astro{--x:50cqw;--y:calc(100cqh - 27cqw);--z:1}
@@ -224,8 +229,9 @@ dialog{border:0;background:var(--papel);color:var(--tinta)}dialog::backdrop{back
   .sobre{grid-template-columns:minmax(0,1fr);padding-block:2.75rem}.retrato{max-width:12.5rem}
   .duvidas{grid-template-columns:minmax(0,1fr);gap:2.5rem;padding-block:2.75rem 3rem}
   footer>:last-child{grid-column:1/-1}
-  .sacola.tem{position:fixed;right:.75rem;bottom:.75rem;z-index:6;background:var(--marrom);color:var(--areia);padding:2px 1.25rem;border-radius:3px;min-height:3rem}
+  body:not(:has(#joia:not([hidden]))) .sacola.tem{position:fixed;right:.75rem;bottom:.75rem;z-index:6;background:var(--marrom);color:var(--areia);padding:2px 1.25rem;border-radius:3px;min-height:3rem}
   .colunas{grid-template-columns:minmax(0,1fr)}.colunas form>.botao{width:100%}.simulacao{top:2.875rem;font-size:1rem;line-height:1.3;padding-block:.5625rem}
-  #ficha{width:100%;margin:auto 0 0;max-height:92dvh}#peca{grid-template-columns:minmax(0,1fr)}#peca .foto,#peca .carrossel{min-height:0;height:min(80vw,46dvh)}.dados{padding:1.25rem var(--lado) 1.375rem}.dados .botao{width:100%}
+  /* No celular o nome, o preço e o botão aparecem logo, sem precisar descer muito */
+  #joia{padding-top:.5rem}#peca{grid-template-columns:minmax(0,1fr);gap:1.25rem}.vista{margin-inline:calc(var(--lado)*-1)}.vista .foto,.vista .rolo img{aspect-ratio:auto;height:min(100vw,50svh)}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*:not(.anda){transition:none!important}}
