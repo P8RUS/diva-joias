@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Gestão | Diva Joias</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="versao" content="656299e5">
+<meta name="versao" content="520ad59b">
 <script>
 // Página velha guardada no navegador? Busca a nova e recarrega, uma vez só. A marca vem de ferramentas/versao.py
 (async()=>{try{
@@ -15,7 +15,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/icone.png" type="image/png"><link rel="apple-touch-icon" href="img/icone-celular.png">
 <link rel="preload" href="letra/libre-caslon-condensed.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=c798ce31"><link rel="stylesheet" href="painel.css?v=1dbad074"></head><body class="fechada">
+<link rel="stylesheet" href="estilo.css?v=30b03af2"><link rel="stylesheet" href="painel.css?v=2199e7c5"></head><body class="fechada">
 <header><a class="logo" href="./" aria-label="Ver o site"><img src="img/logo-p.svg" alt="Diva Joias" width="164" height="132"></a>
   <div class="acoes" id="acoes" hidden><a href="./">Ver o site</a><button id="sair">Sair</button></div></header>
 
@@ -31,7 +31,7 @@
 
 <section id="casa" hidden>
   <div class="boasvindas"><div><h1 id="ola"></h1><p>O que vamos fazer hoje?</p>
-    <nav class="guias" aria-label="Partes da gestão"><a href="#/inicio" data-guia="inicio">Início</a><a href="#/estoque" data-guia="estoque">Estoque</a><a href="#/vendas" data-guia="vendas">Vendas</a><a href="#/ajustes" data-guia="ajustes">Ajustes</a></nav></div>
+    <nav class="guias" aria-label="Partes da gestão"><a href="#/inicio" data-guia="inicio">Início</a><a href="#/encomendas" data-guia="encomendas">Pedidos</a><a href="#/vendas" data-guia="vendas">Vendas</a><a href="#/estoque" data-guia="estoque">Estoque</a><a href="#/ajustes" data-guia="ajustes">Ajustes</a></nav></div>
     <img src="img/lua-fica.webp" alt="" width="960" height="960"></div>
   <div class="dentro">
   <p class="faixa" id="faixa" hidden>Você está experimentando. As mudanças aparecem só neste aparelho. <button class="link" id="limpar">Apagar o teste</button></p>
@@ -48,6 +48,12 @@
         <div id="embaixo"><section><h2>Mais vendidas</h2><ol id="campeas"></ol></section><section><h2>Por categoria</h2><ul id="portipo"></ul></section><section><h2>Como pagaram</h2><ul id="porforma"></ul></section><section><h2>Quem mais comprou</h2><ul id="clientelas"></ul></section></div></section>
       <section><h2>Pede atenção</h2><div id="atencao"></div></section></div>
   </div>
+
+  <div id="encomendas" hidden>
+    <div class="topo"><h2>Pedidos do site</h2><button class="botao claro" id="buscarpedidos">Ver se chegou pedido</button></div>
+    <p class="dica">Quando a cliente pede pelo WhatsApp, o pedido também aparece aqui, com o mesmo código da mensagem.</p>
+    <ul id="listapedidos"></ul>
+    <p id="sempedidos">Nenhum pedido esperando.</p></div>
 
   <div id="vendas" hidden>
     <div id="semvendas"><h2>Nenhuma venda registrada ainda</h2><p>Quando fechar uma venda no WhatsApp, registre aqui. O estoque desconta sozinho e o Início mostra quanto vendeu, as joias que mais saem e quem ainda vai pagar.</p><button class="botao" id="vender2">Registrar a primeira venda</button></div>
@@ -70,22 +76,29 @@
     <div id="movimento" hidden><input id="procurahistoria" class="busca" type="search" aria-label="Procurar no que entrou e saiu" placeholder="Procurar joia ou cliente"><ul id="historia"></ul><button class="botao claro" id="maishistoria" hidden>Ver mais antigos</button></div></div>
 
   <div id="ajustes" hidden>
-    <section id="acesso"><h2>Quem entra na gestão</h2><p>Administrador vê e muda tudo aqui. Todas as outras contas são de cliente e só veem a loja.</p>
-      <div id="tempedido" hidden><h3>Pedidos de acesso</h3><ul id="pedidos"></ul></div>
-      <h3>Administradores</h3><ul id="admins"></ul><p class="recado" id="falhaacesso" role="status"></p>
-      <details><summary>Como dar acesso a mais uma pessoa</summary><ol><li>A pessoa entra no site, toca em Entrar e cria a conta dela.</li><li>Em Minha conta, ela toca em “Trabalho na Diva Joias e quero entrar na gestão”. Aparece um número.</li><li>O pedido chega aqui. Confira se o número é o mesmo e toque em Liberar.</li></ol></details>
-      <button class="botao claro" id="verpedidos">Ver se chegou pedido</button></section>
-    <section><h2>Dados da empresa</h2>
+    <section id="preencher"><h2>Para preencher quando quiser</h2><p>Nada disto trava a loja. O que ficar em branco não aparece no site, e tudo pode mudar depois. Toque em uma linha para ver as joias que faltam.</p>
+      <ul id="faltas"></ul></section>
+    <section><h2>Dados da empresa</h2><p><span id="faltaempresa"></span> Nome, CNPJ, endereço, e-mail, prazo e frete precisam estar no site antes de a loja abrir de verdade.</p>
   <form id="empresa">
     <div class="campofoto"><span>Foto da Regina</span><button type="button" class="escolher" data-foto="retrato"></button></div>
     <div class="campos">
+      <label>Nome da empresa, como está no CNPJ<input name="razao" maxlength="120" autocomplete="organization"></label>
       <label>CNPJ<input name="cnpj" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"></label>
       <label>Endereço<input name="endereco" maxlength="160" autocomplete="street-address" placeholder="Rua, número, bairro, Marília, SP"></label>
       <label>E-mail para clientes<input name="email" type="email" maxlength="120" placeholder="contato@exemplo.com.br"></label>
       <label>Prazo de envio<textarea name="envio" rows="3" maxlength="500" placeholder="Em quantos dias o pedido sai e como é enviado"></textarea></label>
+      <label>Frete<input name="frete" maxlength="160" placeholder="Quanto custa e se dá para retirar em Marília"></label>
+      <label>Troca por gosto ou tamanho<input name="troca" maxlength="240" placeholder="Até quando e como a peça precisa voltar"></label>
       <button class="botao">Salvar</button><p class="recado" role="alert"></p></div>
   </form>
-    </section></div>
+    </section>
+    <section id="falas"><h2>Opiniões de clientes</h2><p>Só o que uma cliente disse de verdade e deixou mostrar. Enquanto não houver nenhuma, o site não mostra esta parte.</p><ul id="opinioes"></ul>
+      <form id="formopiniao" novalidate><label>O que ela disse<textarea name="texto" rows="3" maxlength="400"></textarea></label><label>Nome dela<input name="nome" maxlength="60" autocomplete="off" placeholder="Maria, de Marília"></label><label class="marcar"><input name="autorizou" type="checkbox"> A cliente autorizou mostrar</label><button class="botao">Colocar no site</button><p class="recado" role="alert"></p></form></section>
+    <section id="acesso"><h2>Quem entra na gestão</h2><p>Administrador vê e muda tudo aqui. Todas as outras contas são de cliente e só veem a loja.</p>
+      <div id="tempedido" hidden><h3>Pedidos de acesso</h3><ul id="pedidos"></ul></div>
+      <h3>Administradores</h3><ul id="admins"></ul><p class="recado" id="falhaacesso" role="status"></p>
+      <details><summary>Como dar acesso a mais uma pessoa</summary><ol><li>A pessoa entra no site, toca em Entrar e cria a conta dela.</li><li>Em Minha conta, ela toca em “Trabalho na Diva Joias e quero entrar na gestão”. Aparece um número.</li><li>O pedido chega aqui. Confira se o número é o mesmo e toque em Liberar.</li></ol></details>
+      <button class="botao claro" id="verpedidos">Ver se chegou pedido</button></section></div>
   </div>
 </section>
 </main>
@@ -97,7 +110,9 @@
   <ul id="achadas" class="achadas"></ul>
   <div id="fimvenda" class="fim" hidden>
     <fieldset class="opcoes"><legend>Como pagou?</legend><label><input type="radio" name="forma" value="pix" checked><span>Pix</span></label><label><input type="radio" name="forma" value="dinheiro"><span>Dinheiro</span></label><label><input type="radio" name="forma" value="cartao"><span>Cartão</span></label><label><input type="radio" name="forma" value="depois"><span>Vai pagar depois</span></label></fieldset>
-    <div class="campos"><label>Nome da cliente, se quiser<input name="cliente" maxlength="80" autocomplete="off" list="clientes"></label><label>Dia da venda<input name="dia" type="date"></label></div><datalist id="clientes"></datalist></div>
+    <div class="campos"><label>Nome da cliente, se quiser<input name="cliente" maxlength="80" autocomplete="off" list="clientes"></label><label>Dia da venda<input name="dia" type="date"></label></div><datalist id="clientes"></datalist>
+    <label class="fone">WhatsApp da cliente, se quiser<input name="fone" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="(14) 99999-0000"></label>
+    <div id="parcelas" hidden><div class="campos"><label>Em quantas vezes<select name="vezes"><option value="1">1 vez</option><option value="2">2 vezes</option><option value="3">3 vezes</option><option value="4">4 vezes</option><option value="5">5 vezes</option><option value="6">6 vezes</option><option value="7">7 vezes</option><option value="8">8 vezes</option><option value="9">9 vezes</option><option value="10">10 vezes</option><option value="11">11 vezes</option><option value="12">12 vezes</option></select></label><label>Primeiro vencimento<input name="primeira" type="date"></label></div><ul id="datas"></ul></div></div>
   <p class="recado" role="alert"></p>
   <div class="pe"><button class="botao">Salvar venda</button><p>Total <b id="totalvenda"></b></p></div>
 </form></dialog>
@@ -123,7 +138,7 @@
 <dialog id="editar" aria-labelledby="te"><form id="formpeca" novalidate>
   <div class="cab"><h2 id="te"></h2><button type="button" id="fechar" aria-label="Fechar sem salvar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
   <div id="passo" hidden><p>Primeiro, escolha a categoria.</p><div id="categorias"></div></div>
-  <div class="duas" id="ficha"><div class="campofoto"><span>Foto</span><button type="button" class="escolher" data-foto="foto"></button></div>
+  <div class="duas" id="ficha"><div class="campofoto"><span>Foto</span><button type="button" class="escolher" data-foto="foto"></button><span>Mais fotos</span><ul id="mais"></ul></div>
   <div class="campos">
     <label>Nome da peça<input name="nome" required maxlength="80"></label>
     <label>Categoria<select name="tipo"></select></label>
@@ -131,10 +146,11 @@
     <label>Preço em reais<input name="preco" inputmode="decimal" placeholder="280,00"></label>
     <div class="larga"><label>Cores<input name="cores" maxlength="160" placeholder="toque nas cores ou escreva"></label><div id="paleta" role="group" aria-label="Cores prontas"></div></div>
     <label>Tamanhos<input name="tamanhos" maxlength="160" placeholder="16, 18, 20"></label>
+    <label>Quanto custou, só a loja vê<input name="custo" inputmode="decimal" autocomplete="off" placeholder="90,00"></label>
     <label>Estoque<input name="estoque" inputmode="numeric" maxlength="4" placeholder="ainda não contei"></label>
     <label>Avisar quando chegar em<input name="minimo" inputmode="numeric" maxlength="4" placeholder="1"></label>
     <label>Medida<input name="medida" maxlength="80" placeholder="aro 16, corrente de 45 cm"></label>
-    <label>Banho<input name="banho" maxlength="80" placeholder="ouro 18k, ródio"></label>
+    <label>Banho<input name="banho" maxlength="80" placeholder="ouro 18k, 5 milésimos"></label>
     <label>Pedra<input name="pedra" maxlength="80" placeholder="zircônia, pérola, sem pedra"></label>
     <label>Alergia<input name="alergia" maxlength="80" placeholder="antialérgico"></label>
     <label class="marcar"><input name="fe" type="checkbox"> Mostrar em “Proteção e fé”</label>
@@ -146,5 +162,5 @@
 </form></dialog>
 <input type="file" id="arquivo" accept="image/*" hidden>
 <p id="aviso" role="status" hidden></p>
-<script src="pecas.js?v=d052ada8"></script><script src="dados.js?v=8150de05"></script><script src="gestao.js?v=05f5704b"></script><script src="vendas.js?v=676bd3b2"></script><script src="armazem.js?v=dd8f3bc7"></script><script src="inicio.js?v=f853a838"></script><script src="acesso.js?v=8d519956"></script><script src="painel.js?v=1450011f"></script>
+<script src="pecas.js?v=d052ada8"></script><script src="dados.js?v=24326a6f"></script><script src="gestao.js?v=5e67b889"></script><script src="encomendas.js?v=2396d91e"></script><script src="vendas.js?v=6554cb22"></script><script src="armazem.js?v=6469a302"></script><script src="inicio.js?v=952f9382"></script><script src="acesso.js?v=8d519956"></script><script src="painel.js?v=426913fc"></script>
 </body></html>

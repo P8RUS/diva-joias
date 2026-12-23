@@ -59,6 +59,7 @@ const Armazem = (() => {
     const l = [
       ...casa.movimentos().filter(m => m.tipo !== 'conta' || m.itens[0].tinha !== m.itens[0].ficou).map(m => ({ dia: m.dia, ordem: m.dia + (m.hora || ''), id: m.id, m, t: { entrada: 'Chegou', baixa: 'Saiu sem vender', conta: 'Contagem' }[m.tipo], obs: m.obs, fora: m.desfeita, itens: m.itens.map(i => ({ ...i, n: m.tipo === 'conta' ? null : (m.tipo === 'entrada' ? '+' : '−') + i.q })) })),
       ...casa.vendas(true).map(v => ({ dia: v.dia, ordem: v.dia + (v.hora || ''), id: v.id, t: v.cancelada ? 'Venda cancelada' : 'Venda', obs: v.cliente, fora: v.cancelada, itens: v.itens.map(i => ({ ...i, n: '−' + (i.tirou ?? 0), semconta: i.tirou == null })) })),
+      ...casa.encomendas().filter(p => p.estado === 'separado').map(p => ({ dia: p.separado || p.dia, ordem: (p.separado || p.dia) + p.hora, id: p.id, t: `Separada para o pedido ${p.codigo}`, obs: p.cliente, itens: p.itens.map(i => ({ ...i, n: '−' + (i.tirou ?? 0), semconta: i.tirou == null })) })),
     ].filter(x => !q || simples([x.t, x.obs, ...x.itens.map(i => i.nome)].join(' ')).includes(q)).sort((a, b) => b.ordem.localeCompare(a.ordem) || b.id.localeCompare(a.id));
     let dia = '';
     $('historia').innerHTML = l.slice(0, mostrar).map(x => `${x.dia !== dia ? `<li class="dia"><h3>${diaPorExtenso(dia = x.dia)}</h3></li>` : ''}<li${x.fora ? ' class="cancelada"' : ''}>${imagem(foto(x.itens[0]?.id), '', '', 'bola')}

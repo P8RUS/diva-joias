@@ -237,3 +237,9 @@ dialog{border:0;background:var(--papel);color:var(--tinta)}dialog::backdrop{back
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*:not(.anda){transition:none!important}}
 #equipe button{text-decoration:underline;text-underline-offset:4px;min-height:2.75rem;font-size:1.125rem}#pedido{margin:0;font-size:1.125rem;line-height:1.5}#pedido b{font-size:1.75rem;font-weight:400}
+
+/* Nome na sacola, guia de medidas e opiniões */
+.quempede{display:grid;gap:.25rem;margin:.9rem 0;font-size:1.0625rem;color:var(--cinza)}.quempede input{width:100%;min-height:3rem;padding:0 .8rem;border:1px solid var(--marrom);border-radius:3px;background:#fff;color:inherit;font:inherit;font-size:1.125rem}
+#medidas table{width:100%;margin:1.5rem 0 1rem;border-collapse:collapse}#medidas th{font-weight:400;color:var(--cinza);text-align:left;vertical-align:bottom;line-height:1.25}#medidas th,#medidas td{padding:.5rem .75rem .5rem 0;border-bottom:1px solid var(--linha)}#medidas td:first-child{color:var(--marrom);font-size:1.375rem}#medidas .botao{margin-top:1rem}
+.falas{padding:3.75rem var(--lado)}.falas h2{font-size:clamp(2rem,2.9vw,2.9rem);margin-bottom:1.75rem}#listafalas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:2rem 3.5rem}.falas figure{margin:0;padding-top:1.25rem;border-top:1px solid var(--marrom)}.falas blockquote{margin:0;font-size:1.375rem;line-height:1.45;overflow-wrap:anywhere}.falas figcaption{margin-top:.75rem;color:var(--marrom)}
+.sobre:has(.retrato[hidden]){grid-template-columns:minmax(0,1fr)}dt[hidden],dd[hidden],.falas[hidden]{display:none}

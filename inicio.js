@@ -27,25 +27,29 @@ const Inicio = (() => {
     const todos = baldes(), meio = todos.length / 2, noPeriodo = todos.slice(meio).flatMap(x => x.l), antes = todos.slice(0, meio).flatMap(x => x.l), nome = PERIODOS.find(([k]) => k === periodo)[1];
     const quantas = l => l.reduce((s, x) => s + pecasDe(x), 0), media = l => l.length ? total(l) / l.length : 0;
     $('periodos').innerHTML = PERIODOS.map(([k, t]) => `<button data-periodo="${k}" aria-pressed="${k === periodo}">${t}</button>`).join('');
+    // Lucro só das joias que têm o custo anotado; sem isso o número enganaria
+    const feitas = noPeriodo.flatMap(x => x.itens), comCusto = feitas.filter(i => i.c != null), sobrou = comCusto.reduce((s, i) => s + (i.v - i.c) * i.q, 0);
     $('resumao').innerHTML = [
       ['vendas', reais(total(noPeriodo)), 'vendido', comparar(total(noPeriodo), total(antes)) || `nos últimos ${nome}`],
       ['vendas', quantas(noPeriodo), 'joias vendidas', comparar(quantas(noPeriodo), quantas(antes)) || `em ${conta(noPeriodo.length, 'venda', 'vendas')}`],
       ['vendas', reais(media(noPeriodo)), 'média por venda', comparar(media(noPeriodo), media(antes)) || conta(noPeriodo.length, 'venda', 'vendas')],
       ['deve', reais(devem.reduce((s, x) => s + falta(x), 0)), 'para receber', devem.length ? `de ${conta(devem.length, 'venda', 'vendas')}` : 'Ninguém está devendo'],
       ['estoque', reais(sempre.reduce((s, p) => s + p.estoque * p.preco, 0)), 'valor em estoque', `${conta(contadas.reduce((s, p) => s + p.estoque, 0), 'joia', 'joias')}${contadas.length > sempre.length ? `, ${contadas.length - sempre.length} sem preço` : ''}`],
+      ...(comCusto.length ? [['vendas', reais(sobrou), 'sobrou das vendas', comCusto.length < feitas.length ? `contando ${conta(comCusto.length, 'item', 'itens')} com custo, de ${feitas.length}` : 'já tirando o que custaram']] : []),
     ].map(([k, n, t, d]) => `<button data-vai="${k}"><span>${maiuscula(t)}</span><b>${n}</b><small>${d}</small></button>`).join('');
     $('comgrafico').hidden = !vendas.length; $('semgrafico').hidden = !!vendas.length; if (vendas.length) grafico(todos, nome);
 
     const foto = (p, diz, faz = '') => `<li>${imagem(p.foto, '', '', 'bola')}<div><span class="nome">${esc(p.nome)}</span><small>${diz}</small>${faz}</div></li>`;
     const grupo = (t, d, l, k, mais) => l.length ? `<section><h3>${t}</h3><p class="nota">${d}</p>${l.length && l[0].startsWith?.('<li') ? `<ul class="fotos-pequenas">${l.slice(0, 3).join('')}</ul>` : ''}<button class="link" data-vai="${k}">${mais}</button></section>` : '';
-    const fim = noSite.filter(acabando).sort((a, b) => a.estoque - b.estoque), semconta = pecas.filter(p => p.estoque == null), sempreco = noSite.filter(p => !p.preco);
+    const fim = noSite.filter(acabando).sort((a, b) => a.estoque - b.estoque);
     // "Parada" só faz sentido depois de um tempo registrando vendas
     const limite = haDias(DIAS_PARADA), saiu = new Set(v.filter(x => x.dia >= limite).flatMap(x => x.itens.map(i => i.id))), paradas = v.some(x => x.dia <= limite) ? noSite.filter(p => p.estoque > 0 && !saiu.has(p.id)) : [];
-    const velhas = [...devem].sort((a, b) => a.dia.localeCompare(b.dia));
-    $('atencao').innerHTML = grupo('Falta pagar', 'Quem comprou para pagar depois.', velhas.map(x => foto(pecas.find(p => p.id === x.itens[0].id) || {}, `${reais(falta(x))}, venda de ${diaCurto(x.dia)}`).replace(/<span class="nome">.*?<\/span>/, `<span class="nome">${esc(x.cliente || 'Sem nome')}</span>`)), 'deve', `Ver ${velhas.length > 1 ? `as ${velhas.length} vendas` : 'a venda'}`)
+    const semana = haDias(-7), perto = aReceber(vendas).filter(p => !p.vence || p.vence <= semana), novos = casa.exemplo() ? [] : Pedidos.abertos();
+    const quando = p => !p.vence ? 'sem data combinada' : p.vence < hoje() ? `<b class="deve">venceu em ${diaCurto(p.vence)}</b>` : p.vence === hoje() ? '<b class="deve">vence hoje</b>' : `vence ${diaPorExtenso(p.vence).toLowerCase()}`;
+    const comNome = (html, t) => html.replace(/<span class="nome">.*?<\/span>/, () => `<span class="nome">${esc(t)}</span>`);
+    $('atencao').innerHTML = grupo('Pedidos do site', 'Esperando resposta ou pagamento.', novos.map(x => comNome(foto(pecas.find(p => p.id === x.itens[0].id) || {}, `${conta(x.itens.reduce((s, i) => s + i.q, 0), 'joia', 'joias')}, pedido ${esc(x.codigo)}`), x.cliente || 'Cliente sem nome')), 'encomendas', novos.length > 1 ? `Ver os ${novos.length} pedidos` : 'Ver o pedido')
+      + grupo('Parcelas da semana', 'Vencidas, dos próximos 7 dias ou sem data.', perto.map(x => comNome(foto(pecas.find(p => p.id === x.venda.itens[0].id) || {}, `${reais(x.falta)}, ${quando(x)}`), x.venda.cliente || 'Sem nome')), 'deve', perto.length > 1 ? `Ver as ${perto.length} parcelas` : 'Ver a parcela')
       + grupo('Acabando', 'Hora de pedir mais.', fim.map(p => foto(p, p.estoque ? `Só tem ${p.estoque}` : 'Esgotada', casa.exemplo() ? '' : `<button class="link" data-chegou="${p.id}">Chegou mais</button>`)), 'acabando', `Ver ${fim.length > 1 ? `todas as ${fim.length}` : 'no estoque'}`)
-      + grupo('Falta contar', `${conta(semconta.length, 'joia ainda está', 'joias ainda estão')} sem quantidade. Contar uma vez já basta: depois o estoque anda sozinho.`, semconta.map(() => ''), 'semconta', 'Contar agora')
-      + grupo('Falta preço', `${conta(sempreco.length, 'joia do site está', 'joias do site estão')} sem preço de verdade.`, sempreco.map(() => ''), 'preco', 'Colocar os preços')
       + grupo('Paradas', `Nenhuma venda nos últimos ${DIAS_PARADA} dias. Que tal um story?`, paradas.map(p => foto(p, `${p.estoque} no estoque`)), 'estoque', 'Ver o estoque')
       || '<p class="nota">Está tudo em dia.</p>';
 

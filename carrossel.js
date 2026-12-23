@@ -4,7 +4,7 @@ const Carrossel = (() => {
   const TEMPO = 4000;
   const icone = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   const PAUSA = icone('M9 5v14M15 5v14'), TOCA = icone('M8 5l11 7-11 7z');
-  const foto = (p, f, i, copia) => `<button data-ver="${p.id}"${copia ? ' tabindex="-1" aria-hidden="true"' : ` aria-label="${esc(p.nome)}, foto ${i + 1} de ${p.fotos.length}"`}><img src="img/destaque/${esc(f)}.webp" alt="" width="900" height="1125" loading="lazy" draggable="false"></button>`;
+  const foto = (p, f, i, copia) => `<button data-ver="${p.id}"${copia ? ' tabindex="-1" aria-hidden="true"' : ` aria-label="${esc(p.nome)}, foto ${i + 1} de ${p.fotos.length}"`}><img ${f.startsWith('nuvem:') ? `data-nuvem="${esc(f)}"` : `src="img/${f.startsWith('peca:') ? 'pecas/' + esc(f.slice(5)) : 'destaque/' + esc(f)}.webp"`} alt="" width="900" height="1125" loading="lazy" draggable="false"></button>`;
 
   // No fim entra uma cópia da primeira foto, para a volta ao começo não aparecer
   const html = (p, abre = true) => {

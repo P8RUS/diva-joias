@@ -15,16 +15,47 @@ const simples = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerC
 const conta = (n, um, muitos) => `${n} ${n === 1 ? um : muitos}`;
 const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
-// Uma venda: {id, dia, hora, itens:[{id, nome, tipo, q, v, op, tirou}], cliente, forma, pago, recebeu:[{dia, v, forma}], cancelada:'2026-12-22'}.
-// "v" é o preço de uma; "tirou" é quanto saiu do estoque; "recebeu" só existe em quem paga aos poucos.
+// Uma venda: {id, dia, hora, itens:[{id, nome, tipo, q, v, c, op, tirou}], cliente, fone, forma, parcelas:[{vence, v}], pago, recebeu:[{dia, v, forma}], pedido, cancelada:'2026-12-22'}.
+// "v" é o preço de uma e "c" quanto ela custou; "tirou" é quanto saiu do estoque; "parcelas" e "recebeu" só existem em quem paga aos poucos; "pedido" é o código do pedido do site.
 const vale = v => v.itens.reduce((s, i) => s + i.v * i.q, 0), pecasDe = v => v.itens.reduce((s, i) => s + i.q, 0);
 const jaPagou = v => (v.recebeu || []).reduce((s, r) => s + r.v, 0);
 const falta = v => v.cancelada || v.pago ? 0 : Math.max(0, Math.round((vale(v) - jaPagou(v)) * 100) / 100);
+const centavos = n => Math.round(n * 100) / 100;
+// Mesmo dia nos meses seguintes. De 31 de janeiro vai para o último dia de fevereiro, e em março volta ao 31
+const maisMeses = (dia, n) => { const [a, m, d] = dia.split('-').map(Number), fim = new Date(a, m + n, 0).getDate(); return diaDe(new Date(a, m - 1 + n, Math.min(d, fim))); };
+// Divide o total em parcelas iguais. Os centavos que sobram entram na primeira
+const dividir = (valor, n) => { const c = Math.round(valor * 100), cada = Math.floor(c / n); return Array.from({ length: n }, (_, i) => (i ? cada : c - cada * (n - 1)) / 100); };
+// O que falta de cada parcela. O que a cliente já pagou cobre primeiro as mais antigas. Venda sem data combinada vira uma parcela só, sem vencimento
+const parcelasDe = v => {
+  if (!falta(v)) return [];
+  const l = v.parcelas?.length ? v.parcelas : [{ vence: '', v: vale(v) }]; let pagou = jaPagou(v);
+  return l.map((p, i) => { const usa = Math.min(p.v, pagou); pagou = centavos(pagou - usa); return { venda: v, vence: p.vence, n: i + 1, de: l.length, falta: centavos(p.v - usa) }; }).filter(p => p.falta > 0);
+};
+const aReceber = l => l.flatMap(parcelasDe).sort((a, b) => (a.vence || '9').localeCompare(b.vence || '9'));
+// Telefone do Brasil com DDD, só os números. Vazio quando não dá para usar
+const soFone = t => { let n = String(t || '').replace(/\D/g, ''); if (n.length > 11 && n.startsWith('55')) n = n.slice(2); n = n.replace(/^0/, ''); return /^\d{10,11}$/.test(n) ? n : ''; };
+const foneEmTexto = n => n ? `(${n.slice(0, 2)}) ${n.slice(2, -4)}-${n.slice(-4)}` : '';
+const lembrete = p => {
+  const v = p.venda, nome = (v.cliente || '').trim().split(' ')[0], qual = p.de > 1 ? `da parcela ${p.n} de ${p.de}, de ${reais(p.falta)}` : `do pagamento de ${reais(p.falta)}`;
+  const quando = !p.vence ? '' : p.vence === hoje() ? ', que vence hoje' : p.vence < hoje() ? `, que venceu em ${diaCurto(p.vence)}` : `, que vence em ${diaCurto(p.vence)}`;
+  return `https://wa.me/55${v.fone}?text=${encodeURIComponent(`Oi${nome ? ', ' + nome : ''}! Aqui é da Diva Joias. Passando para lembrar ${qual}${quando}. Se já pagou, pode desconsiderar esta mensagem. Obrigada!`)}`;
+};
+// Devolve ao estoque o que tinha saído (velhos) e tira o que sai agora (novos). Joia que ninguém contou fica como está, e nunca passa de zero
+const refazer = (pecas, velhos, novos) => {
+  const feitos = novos.map(i => ({ ...i })), volta = id => velhos.filter(i => i.id === id).reduce((s, i) => s + (i.tirou || 0), 0);
+  const lista = pecas.map(p => {
+    if (p.estoque == null) return p;
+    let tem = p.estoque + volta(p.id);
+    feitos.filter(i => i.id === p.id).forEach(i => { i.tirou = Math.min(tem, i.q); tem -= i.tirou; });
+    return tem === p.estoque ? p : { ...p, estoque: tem };
+  });
+  return [lista, feitos];
+};
 const total = l => l.reduce((s, v) => s + vale(v), 0), valem = l => l.filter(v => !v.cancelada);
 const somarPor = (l, por) => { const m = new Map(); l.forEach(v => v.itens.forEach(i => { const k = por(i), x = m.get(k) || { k, i, q: 0, v: 0 }; x.q += i.q; x.v += i.q * i.v; m.set(k, x); })); return [...m.values()].sort((a, b) => b.q - a.q || b.v - a.v); };
 // Avisa quando a joia chega nesta quantidade. Cada joia pode ter a sua (campo minimo)
 const minimoDe = p => p.minimo ?? 1, acabando = p => p.estoque != null && p.estoque <= minimoDe(p);
-const barra = (parte, inteiro) => `<span class="barra"><i style="width:${Math.max(2, parte / inteiro * 100)}%"></i></span>`;
+const barra = (parte, inteiro) => `<span class="barra"><i style="width:${parte && Math.max(2, parte / inteiro * 100)}%"></i></span>`;
 
 // Aceita 280, 280,00, 1.280,50 e 280.50
 const lerPreco = t => { t = t.replace(/[R$\s]/g, ''); if (!t) return null; t = t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t.replace(/\.(?=\d{3}(\.|$))/g, ''); const n = Number(t); return n > 0 && n < 1e6 ? Math.round(n * 100) / 100 : NaN; };

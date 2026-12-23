@@ -1,31 +1,36 @@
-// Junta as partes da gestão (inicio.js, vendas.js, armazem.js, acesso.js) e cuida da lista de joias e dos dados da empresa.
+// Junta as partes da gestão (inicio.js, encomendas.js, vendas.js, armazem.js, acesso.js) e cuida da lista de joias e dos dados da empresa.
 const casa={};
 {
 const $=i=>document.getElementById(i);
-let dados=null,vendas=[],movimentos=[],exemplo=null,contadas=[],falha='',editando=null,fotos={},alvo=null;
+let dados=null,exemplo=null,contadas=[],falha='',editando=null,fotos={},alvo=null;
 const salvo=()=>avisar(Dados.ligado?'Salvo. Já está no site.':'Salvo neste aparelho.');
-const PARTES=['inicio','estoque','vendas','ajustes'];
+// Cada coleção é uma lista de documentos do banco
+const COLECOES=['vendas','movimentos','encomendas','custos'],guardados=Object.fromEntries(COLECOES.map(c=>[c,[]]));
+const PARTES=['inicio','encomendas','vendas','estoque','ajustes'];
 const buscar=async()=>{
   dados=await Dados.ler();
-  try{[vendas,movimentos]=await Promise.all([Dados.lerTudo('vendas'),Dados.lerTudo('movimentos')]);falha=''}
-  catch(e){vendas=[];movimentos=[];falha='Não consegui buscar as vendas e o estoque. '+erro(e)}
+  try{const l=await Promise.all(COLECOES.map(c=>Dados.lerTudo(c)));COLECOES.forEach((c,i)=>guardados[c]=l[i]);falha=''}
+  catch(e){COLECOES.forEach(c=>guardados[c]=[]);falha='Não consegui buscar as vendas, os pedidos e o estoque. '+erro(e)}
 };
 Object.assign(casa,{
-  dados:()=>dados,pecas:()=>exemplo?contadas:dados.pecas,vendas:deVerdade=>!deVerdade&&exemplo||vendas,movimentos:()=>movimentos,exemplo:()=>!!exemplo,
+  dados:()=>dados,pecas:()=>exemplo?contadas:dados.pecas,vendas:deVerdade=>!deVerdade&&exemplo||guardados.vendas,movimentos:()=>guardados.movimentos,encomendas:()=>guardados.encomendas,
+  custo:id=>guardados.custos.find(c=>c.id===id)?.custo??null,async atualizar(){const vez=fila.then(buscar);fila=vez.catch(()=>{});await vez;desenhar();if(falha)throw Error('falhou')},
+  exemplo:()=>!!exemplo,
   gravar:muda=>gravarCom(muda),desenhar:()=>desenhar(),joiaNova:()=>$('nova').click(),
   // Leva para a parte certa, já com o filtro
   ir(k){
+    if(k==='encomendas'){location.hash='#/encomendas';return}
     if(k==='deve')Vendas.devem();else if(k==='vendas')Vendas.doMes();
-    if(['acabando','semconta','preco','estoque'].includes(k)){quais=k==='estoque'?'':k;grupo=null;$('busca').value='';verParte('lista')}
+    if(k==='estoque'||k in QUAIS){quais=k==='estoque'?'':k;grupo=null;$('busca').value='';verParte('lista')}
     const h='#/'+(['deve','vendas'].includes(k)?'vendas':'estoque');if(location.hash===h)mostrar();else location.hash=h;
   }});
 const daqui=()=>PARTES.find(p=>location.hash==='#/'+p)||'inicio';
 const desenhar=()=>{
-  $('faixaexemplo').hidden=!exemplo;$('fazer').hidden=!!exemplo;$('falhavendas').textContent=falha;$('falhavendas').hidden=!falha;
-  ({inicio:Inicio.desenhar,vendas:Vendas.desenhar,estoque(){listar();Armazem.desenhar()},ajustes(){}})[daqui()]();
+  $('faixaexemplo').hidden=!exemplo;$('fazer').hidden=!!exemplo;$('falhavendas').textContent=falha;$('falhavendas').hidden=!falha;Pedidos.desenhar();
+  ({inicio:Inicio.desenhar,vendas:Vendas.desenhar,estoque(){listar();Armazem.desenhar()},ajustes:contarFaltas,encomendas(){}})[daqui()]();
 };
 const mostrar=()=>{
-  const p=daqui();if(p==='estoque'||p==='ajustes')exemplo=null;
+  const p=daqui();if(!['inicio','vendas'].includes(p))exemplo=null;
   PARTES.forEach(x=>$(x).hidden=x!==p);document.body.dataset.parte=p;
   document.querySelectorAll('[data-guia]').forEach(a=>a.dataset.guia===p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   desenhar();if(p==='ajustes')Acesso.buscar();
@@ -36,7 +41,7 @@ const abrir=async()=>{
   await buscar();vistoEm=Date.now();
   $('entrada').hidden=true;document.body.classList.remove('fechada');$('casa').hidden=$('acoes').hidden=false;
   $('faixa').hidden=Dados.ligado;$('sair').hidden=!Dados.ligado;
-  saudar();preencherEmpresa();for(const x of [Vendas,Armazem,Inicio,Acesso])x.ligar();
+  saudar();preencherEmpresa();for(const x of [Vendas,Pedidos,Armazem,Inicio,Acesso])x.ligar();
   addEventListener('hashchange',()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());mostrar();scrollTo({top:0,behavior:'instant'})});
   mostrar();Acesso.buscar().then(saudar);
   // Voltou para a aba depois de um tempo? Busca o que a outra pessoa registrou, se ninguém estiver no meio de alguma coisa
@@ -52,8 +57,8 @@ const inventar=()=>{
   let s=7;contadas=dados.pecas.map((p,i)=>({...p,preco:p.preco||49.9+10*(i*7%18),estoque:[4,0,3,1,6,2,5][i%7]}));
   const sorte=n=>(s=s*16807%2147483647)%n,l=[],nomes=['Cliente A','Cliente B','Cliente C','Cliente D',''],formas=['pix','pix','cartao','dinheiro','depois'];
   for(let k=0;k<150;k++){
-    const atras=Math.floor((sorte(1000)/1000)**1.6*400),p=contadas[Math.floor((sorte(1000)/1000)**2.5*contadas.length*.7)],forma=formas[sorte(5)];
-    l.push({id:'x'+k,dia:haDias(atras),itens:[{id:p.id,nome:p.nome,tipo:p.tipo,q:1+(sorte(6)===0),v:p.preco}],cliente:nomes[sorte(5)],forma,pago:forma!=='depois'||atras>30});
+    const atras=Math.floor((sorte(1000)/1000)**1.6*400),p=contadas[Math.floor((sorte(1000)/1000)**2.5*contadas.length*.7)],forma=formas[sorte(5)],q=1+(sorte(6)===0);
+    l.push({id:'x'+k,dia:haDias(atras),itens:[{id:p.id,nome:p.nome,tipo:p.tipo,q,v:p.preco}],cliente:nomes[sorte(5)],forma,pago:forma!=='depois'||atras>75,...(forma==='depois'&&atras<=75&&{parcelas:dividir(p.preco*q,3).map((v,i)=>({v,vence:maisMeses(haDias(atras),i+1)}))})});
   }
   return l;
 };
@@ -86,7 +91,9 @@ const dentro=p=>`${p.foto?imagem(p.foto,'','','bola'):'<span class="bola vazia">
   <span class="recado" role="alert"></span>
   <p class="faz"><button class="link" data-faz="editar">Editar</button><button class="link" data-faz="tirar">${p.escondida?'Voltar ao site':'Tirar do site'}</button></p></div>`;
 const sinais=p=>[p.escondida&&'Fora do site',p.estoque===0?'Esgotada':acabando(p)&&'Acabando'].filter(Boolean).join(', ');
-const QUAIS={'':['todas',()=>true],acabando:['acabando',acabando],semconta:['sem contar',p=>p.estoque==null],preco:['sem preço',p=>!p.preco],fora:['fora do site',p=>p.escondida]};
+const QUAIS={'':['todas',()=>true],acabando:['acabando',acabando],semconta:['sem contar',p=>p.estoque==null],preco:['sem preço',p=>!p.preco],fora:['fora do site',p=>p.escondida],
+  // Estes só se abrem por Ajustes, na lista do que dá para preencher
+  semfoto:['sem foto',p=>!p.foto,1],umafoto:['só com uma foto',p=>p.foto&&fotosDe(p).length<2,1],banho:['sem banho',p=>!p.banho,1],medida:['sem medida',p=>!p.medida,1],tamanho:['anéis sem tamanho',p=>p.tipo==='anel'&&!p.tamanhos?.length,1],custo:['sem custo',p=>casa.custo(p.id)==null,1]};
 // Separar por categoria, cor ou estilo. Joia com duas cores aparece nas duas
 const MODOS={
   tipo:{de:p=>[p.tipo],nome:c=>TIPOS[c]||'Outras',ordem:Object.keys(TIPOS)},
@@ -94,7 +101,7 @@ const MODOS={
   diva:{de:p=>[p.diva||''],nome:c=>DIVAS[c]?.nome||'Sem estilo',ordem:Object.keys(DIVAS)}};
 let quais='',modo='tipo',grupo=null;
 const resumir=()=>{
-  $('resumo').innerHTML=Object.entries(QUAIS).map(([v,[t,f]])=>{const n=dados.pecas.filter(f).length;return `<button data-quais="${v}" aria-pressed="${v===quais}"><b>${n}</b>${t}</button>`}).join('');
+  $('resumo').innerHTML=Object.entries(QUAIS).filter(([v,q])=>!q[2]||v===quais).map(([v,[t,f]])=>{const n=dados.pecas.filter(f).length;return `<button data-quais="${v}" aria-pressed="${v===quais}"><b>${n}</b>${t}</button>`}).join('');
   const l=separar(dados.pecas);
   $('grupos').innerHTML=[{c:null,nome:'Todas',l:dados.pecas},...l].map(g=>`<button data-grupo="${g.c===null?'*':esc(g.c)}" aria-pressed="${g.c===grupo}"><span>${esc(g.nome)}</span> <span>${g.l.length}</span></button>`).join('');
 };
@@ -159,12 +166,13 @@ const pintar=()=>{const tem=(lerLista($('formpeca').cores.value)||[]).map(simple
 $('paleta').onclick=e=>{const n=e.target.closest('[data-cor]')?.dataset.cor;if(!n)return;const c=$('formpeca').cores,l=lerLista(c.value)||[];c.value=listaEmTexto(l.some(x=>simples(x)===simples(n))?l.filter(x=>simples(x)!==simples(n)):[...l,n]);pintar();$('paleta').querySelector(`[data-cor="${n}"]`).focus()};
 $('formpeca').cores.oninput=pintar;
 // Joia nova começa pela categoria; a foto de cada uma é a primeira joia dela
-const passo=sim=>{$('passo').hidden=!sim;$('ficha').hidden=document.querySelector('.pe').hidden=sim};
+const passo=sim=>{$('passo').hidden=!sim;$('ficha').hidden=$('formpeca').querySelector('.pe').hidden=sim};
 $('categorias').onclick=e=>{const b=e.target.closest('[data-tipo]');if(!b)return;$('formpeca').tipo.value=b.dataset.tipo;passo(false);$('te').textContent='Joia nova: '+TIPOS[b.dataset.tipo];$('formpeca').nome.focus()};
 const editar=(p,tipo)=>{
   const f=$('formpeca');editando=p;f.reset();recado(f,'');
   $('te').textContent=p.id?'Editar joia':'Joia nova';
   TEXTOS.forEach(n=>f[n].value=p[n]||'');LISTAS.forEach(n=>f[n].value=listaEmTexto(p[n]));f.estoque.value=p.estoque??'';f.minimo.value=p.minimo??'';f.tipo.value=p.tipo||tipo||'brinco';pintar();
+  f.custo.value=emTexto(casa.custo(p.id));mais=(p.mais||[]).map(f=>({f}));pintarMais();
   f.preco.value=emTexto(p.preco);f.fe.checked=!!p.fe;f.familia.checked=ehFamilia(p);f.escondida.checked=!!p.escondida;
   $('apagar').hidden=!p.id;$('apagar').textContent='Apagar de vez';
   porFoto('foto',p.foto);
@@ -176,6 +184,8 @@ $('formpeca').onsubmit=e=>{e.preventDefault();const f=e.target;
   const preco=lerPreco(f.preco.value);
   if(!f.nome.value.trim()){recado(f,'Escreva o nome da joia.');return f.nome.focus()}
   if(Number.isNaN(preco)){recado(f,'Confira o preço. Escreva só o número, como 280,00.');return f.preco.focus()}
+  const custo=lerPreco(f.custo.value);
+  if(Number.isNaN(custo)){recado(f,'Confira quanto custou. Escreva só o número, como 90,00.');return f.custo.focus()}
   const estoque=lerEstoque(f.estoque.value);
   if(Number.isNaN(estoque)){recado(f,RAPIDOS.estoque.erro);return f.estoque.focus()}
   const minimo=lerEstoque(f.minimo.value);
@@ -189,16 +199,20 @@ $('formpeca').onsubmit=e=>{e.preventDefault();const f=e.target;
     // Família: só guarda quando a pessoa contraria o que o site já acha sozinho (ehFamilia, em dados.js)
     delete p.familia;if(f.familia.checked!==ehFamilia(p))p.familia=f.familia.checked;
     preco?p.preco=preco:delete p.preco;
+    const antes=editando.mais||[],subiu=[];
+    try{for(const m of mais)if(!m.f){m.f=await Dados.salvarFoto(m.url);subiu.push(m)}
+    mais.length?p.mais=mais.map(m=>m.f):delete p.mais;
     await trocarFoto(p,'foto',editando.foto,()=>gravarCom(d=>{
       // Quem não mexeu na quantidade não apaga uma venda feita enquanto a janela estava aberta
       const ja=d.pecas.find(x=>x.id===p.id);if(ja&&(editando.estoque??null)===estoque)por(p,'estoque',ja.estoque??null);
-      return {d:{...d,pecas:ja?d.pecas.map(x=>x===ja?p:x):[p,...d.pecas]},mudancas:Armazem.contagem({...p,estoque:ja?.estoque},p.estoque)};
-    }));
+      return {d:{...d,pecas:ja?d.pecas.map(x=>x===ja?p:x):[p,...d.pecas]},mudancas:[...Armazem.contagem({...p,estoque:ja?.estoque},p.estoque),...(casa.custo(p.id)===custo?[]:[{onde:'custos',por:{id:p.id,custo}}])]};
+    }));}catch(e){subiu.forEach(m=>{Dados.apagarFoto(m.f).catch(()=>{});m.f=null});throw e}
+    antes.filter(f=>!p.mais?.includes(f)).forEach(f=>Dados.apagarFoto(f).catch(()=>{}));
     $('editar').close();desenhar();salvo();
   })};
 $('apagar').onclick=()=>{const b=$('apagar'),f=$('formpeca');
   if(b.textContent==='Apagar de vez'){b.textContent='Não tem volta. Tocar de novo para apagar';return}
-  ocupar(f,async()=>{const p=editando;await gravar(d=>({...d,pecas:d.pecas.filter(x=>x.id!==p.id)}));Dados.apagarFoto(p.foto).catch(()=>{});$('editar').close();listar();avisar('Joia apagada.')})};
+  ocupar(f,async()=>{const p=editando;await gravar(d=>({...d,pecas:d.pecas.filter(x=>x.id!==p.id)}));[p.foto,...(p.mais||[])].forEach(f=>Dados.apagarFoto(f).catch(()=>{}));$('editar').close();listar();avisar('Joia apagada.')})};
 $('fechar').onclick=()=>$('editar').close();
 // Uma gravação por vez, cada uma em cima da anterior, para um preço não apagar o outro
 let fila=Promise.resolve();
@@ -213,18 +227,36 @@ const gravarCom=muda=>{const vez=fila.then(async()=>{
     try{
       if(mudou||mudancas.length)await Dados.gravarJunto(mudancas,mudou?d:null);
       if(mudou)dados=d;
-      mudancas.forEach(({onde,por})=>{const l=onde==='vendas'?vendas:movimentos,i=l.findIndex(x=>x.id===por.id);i<0?l.push(por):l[i]=por});return;
+      mudancas.forEach(({onde,por})=>{const l=guardados[onde],i=l.findIndex(x=>x.id===por.id);i<0?l.push(por):l[i]=por});return;
     }catch(e){if(n||!/^(FAILED_PRECONDITION|ALREADY_EXISTS|ABORTED)$/.test(e.message))throw e;await buscar();if(falha)throw e}
   }
 });fila=vez.catch(()=>{});return vez};
 const mudarPeca=(id,muda)=>gravar(d=>({...d,pecas:d.pecas.map(x=>{if(x.id!==id)return x;const p={...x};muda(p);return p})}));
 
 // Dados da empresa
-const EMPRESA=['cnpj','endereco','email','envio'];
+const EMPRESA=['razao','cnpj','endereco','email','envio','frete','troca'];
+// O que dá para preencher quando quiser. Cada linha leva para as joias que ainda não têm aquele dado
+const contarFaltas=()=>{
+  const total=dados.pecas.length,aneis=dados.pecas.filter(p=>p.tipo==='anel').length;
+  const l=[['preco','Preço'],['semconta','Quantidade em estoque'],['banho','Banho'],['medida','Medida'],['tamanho','Tamanhos dos anéis',aneis],['semfoto','Foto principal'],['umafoto','Mais de uma foto'],['custo','Quanto custou']];
+  $('faltas').innerHTML=l.map(([k,t,n=total])=>{const tem=n-dados.pecas.filter(QUAIS[k][1]).length;return `<li><button data-vai="${k}"${tem===n?' disabled':''}><span>${t}</span><b>${tem} de ${n}</b>${barra(tem,n||1)}</button></li>`}).join('');
+  const e=dados.empresa,feitos=[...EMPRESA,'retrato'].filter(k=>e[k]).length;$('faltaempresa').textContent=`${feitos} de ${EMPRESA.length+1} preenchidos.`;
+  pintarOpinioes();
+};
+$('faltas').onclick=e=>{const b=e.target.closest('[data-vai]');if(b)casa.ir(b.dataset.vai)};
+// Opiniões de clientes de verdade, só com autorização. Aparecem no site quando houver alguma
+const pintarOpinioes=()=>{$('opinioes').innerHTML=(dados.empresa.opinioes||[]).map((o,i)=>`<li><div><p>“${esc(o.texto)}”</p><small>${esc(o.nome)}</small></div><button class="link" data-tira="${i}">Tirar do site</button></li>`).join('')};
+$('formopiniao').onsubmit=e=>{e.preventDefault();const f=e.target,o={nome:f.nome.value.trim(),texto:f.texto.value.trim()};
+  if(!o.texto){recado(f,'Escreva o que a cliente disse.');return f.texto.focus()}
+  if(!o.nome){recado(f,'Escreva o nome da cliente.');return f.nome.focus()}
+  if(!f.autorizou.checked)return recado(f,'Só dá para mostrar se a cliente autorizou.');
+  ocupar(f,async()=>{await gravar(d=>({...d,empresa:{...d.empresa,opinioes:[o,...(d.empresa.opinioes||[])]}}));f.reset();pintarOpinioes();salvo()})};
+$('opinioes').onclick=async e=>{const i=e.target.dataset.tira;if(i==null)return;const o=dados.empresa.opinioes[i];if(!await confirmar('Tirar esta opinião do site?',`“${o.texto}”`,'Tirar','Deixar como está'))return;
+  try{await gravar(d=>({...d,empresa:{...d.empresa,opinioes:d.empresa.opinioes.filter(x=>x.texto!==o.texto||x.nome!==o.nome)}}));pintarOpinioes();salvo()}catch(x){avisar(erro(x))}};
 const preencherEmpresa=()=>{EMPRESA.forEach(n=>$('empresa')[n].value=dados.empresa[n]||'');porFoto('retrato',dados.empresa.retrato)};
 $('empresa').onsubmit=e=>{e.preventDefault();const f=e.target;ocupar(f,async()=>{
   const n={...dados.empresa};EMPRESA.forEach(k=>{const v=f[k].value.trim();v?n[k]=v:delete n[k]});
-  await trocarFoto(n,'retrato',dados.empresa.retrato,()=>gravar(d=>({...d,empresa:n})));preencherEmpresa();salvo();
+  await trocarFoto(n,'retrato',dados.empresa.retrato,()=>gravar(d=>({...d,empresa:{...n,...(d.empresa.opinioes&&{opinioes:d.empresa.opinioes})}})));preencherEmpresa();contarFaltas();salvo();
 })};
 
 // Fotos: a escolhida é diminuída aqui no aparelho e só sobe quando salvar
@@ -234,6 +266,13 @@ const porFoto=(n,f,url)=>{
   botaoFoto(n).innerHTML=url?`<img class="foto" src="${url}" alt="Foto escolhida"><span class="trocar">Trocar foto</span>`:imagem(f,'Foto atual','Coloque sua foto aqui')+`<span class="trocar">${f?'Trocar foto':'Escolher foto'}</span>`;
   carregarFotos(botaoFoto(n));
 };
+// Outras fotos da joia, até cinco, na ordem em que entram. {f} já está guardada, {url} acabou de ser escolhida
+let mais=[];
+const pintarMais=()=>{
+  $('mais').innerHTML=mais.map((m,i)=>`<li>${m.url?`<img class="foto" src="${m.url}" alt="Foto ${i+2}">`:imagem(m.f,`Foto ${i+2}`)}<button type="button" class="link" data-tiramais="${i}">Tirar</button></li>`).join('')+(mais.length<5?'<li><button type="button" class="foto vazia" id="maisuma">Colocar outra foto</button></li>':'');
+  carregarFotos($('mais'));
+};
+$('mais').onclick=e=>{const i=e.target.dataset.tiramais;if(i!=null){mais.splice(i,1);pintarMais()}if(e.target.id==='maisuma'){alvo='mais';$('arquivo').value='';$('arquivo').click()}};
 const trocarFoto=async(obj,n,antiga,salvar)=>{
   let nova;if(fotos[n])obj[n]=nova=await Dados.salvarFoto(fotos[n]);
   try{await salvar()}catch(e){if(nova)Dados.apagarFoto(nova).catch(()=>{});throw e}
@@ -241,8 +280,8 @@ const trocarFoto=async(obj,n,antiga,salvar)=>{
 };
 document.querySelectorAll('[data-foto]').forEach(b=>b.onclick=()=>{alvo=b.dataset.foto;$('arquivo').value='';$('arquivo').click()});
 $('arquivo').onchange=async()=>{
-  const a=$('arquivo').files[0],n=alvo,f=botaoFoto(n).closest('form');if(!a)return;recado(f,'');
-  try{porFoto(n,null,await diminuir(a))}catch(e){recado(f,'Não consegui abrir esta foto. Tente outra, de preferência em JPG.')}
+  const a=$('arquivo').files[0],n=alvo,f=n==='mais'?$('formpeca'):botaoFoto(n).closest('form');if(!a)return;recado(f,'');
+  try{const url=await diminuir(a);if(n==='mais'){mais.push({url});pintarMais()}else porFoto(n,null,url)}catch(e){recado(f,'Não consegui abrir esta foto. Tente outra, de preferência em JPG.')}
 };
 const diminuir=async a=>{
   const url=URL.createObjectURL(a),i=new Image();

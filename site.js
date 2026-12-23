@@ -7,7 +7,7 @@ const X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 
 // Peças, caminho e sacola
 const INICIO=8;
 const FOTOS={anel:'anel-circulos',brinco:'brinco-gota-verde',corrente:'corrente-pontos-de-luz',pingente:'pingente-coracao-colorido',kids:'brinco-morango',fe:'medalha-salmo-23',familia:'colar-tres-coracoes'};
-let pecas=[],selecao=new Map(); // sacola: número da peça e quantidade
+let pecas=[],empresa={},selecao=new Map(); // sacola: número da peça e quantidade
 // Peças com mais de uma cor ou tamanho: o que a pessoa escolheu em cada uma
 const OPCOES={cor:['cores','Cor'],tamanho:['tamanhos','Tamanho']},NAO_SEI='Não sei';
 let escolhas=new Map();
@@ -20,8 +20,8 @@ const valor=p=>p.preco||(PRECOS_DEMO?39.9+10*((p.id*7919)%25):0);
 const preco=p=>valor(p)?reais(valor(p)):'Preço a informar';
 const simples=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const singular=w=>w.replace(/oes$/,'ao').replace(/([aeou])is$/,'$1l').replace(/s$/,'');
-const nomeTipo=t=>t==='fe'?'Proteção e fé':t==='familia'?'Família':DIVAS[t]?'Diva '+DIVAS[t].nome:TIPOS[t]||'Todas as joias';
-const doTipo=t=>pecas.filter(p=>t==='familia'?ehFamilia(p):DIVAS[t]?ehDiva(p,t):TIPOS[t]?p.tipo===t:true);
+const nomeTipo=t=>t==='novas'?'Chegou agora':t==='fe'?'Proteção e fé':t==='familia'?'Família':DIVAS[t]?'Diva '+DIVAS[t].nome:TIPOS[t]||'Todas as joias';
+const doTipo=t=>pecas.filter(p=>t==='novas'?ehNova(p):t==='familia'?ehFamilia(p):DIVAS[t]?ehDiva(p,t):TIPOS[t]?p.tipo===t:true);
 // Com troca, as duas fotos ficam fora do botão do nome, para o dedo conseguir passar de uma para a outra
 const fotos=p=>`<div class="duas"><div class="fotos">${p.troca.map(f=>`<button data-ver="${p.id}" tabindex="-1" aria-hidden="true"><img class="foto" src="img/destaque/${esc(f)}.webp" alt="" width="900" height="1125" loading="lazy"></button>`).join('')}</div><small aria-hidden="true">2 fotos</small></div>`;
 // Com opções para escolher, o botão abre a ficha em vez de pôr direto na sacola
@@ -30,12 +30,12 @@ const poe=p=>{if(acabou(p))return `<button class="poe" data-ver="${p.id}">Esgota
 const cartao=p=>`<article class="cartao">${p.troca?fotos(p):''}<button class="abre" data-ver="${p.id}">${p.troca?'':imagem(p.foto,'')}<span class="nome">${esc(p.nome)}</span></button><p class="preco">${preco(p)}</p>${poe(p)}</article>`;
 
 // O endereço diz onde a pessoa está: #/brinco, #/romantica, #/todas ou #/busca/coração. Assim o botão voltar do aparelho funciona
-const POLITICAS=['privacidade','trocas'];
+const POLITICAS=['privacidade','trocas','medidas'];
 const joia=l=>l?.t==='joia'&&pecas.find(p=>p.id===+l.q);
 let volta=null,antes=null; // de onde a pessoa veio ao abrir uma joia, para o botão voltar cair no mesmo lugar
 const lugar=()=>{const [,t,q='']=location.hash.match(/^#\/([a-z]+)(?:\/(.*))?$/)||[];try{return t&&{t,q:decodeURIComponent(q)}}catch(e){return {t,q}}};
 const desenhar=()=>{
-  const l=lugar(),tipos=[...Object.keys(TIPOS),'familia','fe'].filter(t=>doTipo(t).length);
+  const l=lugar(),tipos=['novas',...Object.keys(TIPOS),'familia','fe'].filter(t=>doTipo(t).length);
   const compra=l&&l.t in Compra.PASSOS,conta=l&&Conta.PASSOS.includes(l.t),texto=l&&POLITICAS.includes(l.t),umaJoia=joia(l);
   $('inicio').hidden=!!l;$('lista').hidden=!l||compra||texto||conta||!!umaJoia;$('joia').hidden=!umaJoia;$('conta-pagina').hidden=!conta;$('politicas').hidden=!texto;POLITICAS.forEach(t=>$(t).hidden=l?.t!==t);$('compra').hidden=!compra;
   $('menu').innerHTML=['todas',...tipos].map(t=>`<a href="#/${t}"${(umaJoia?umaJoia.tipo:l?.t)===t?' aria-current="page"':''}>${t==='todas'?'Todas':nomeTipo(t)}</a>${t==='todas'?'<a href="#presentes">Presentes</a>':''}`).join('');
@@ -55,7 +55,9 @@ const desenhar=()=>{
   $('fechar-pedido').hidden=!escolhidas.length;
   $('subtotal').textContent=reais(escolhidas.reduce((s,p)=>s+valor(p)*selecao.get(p.id),0));
   // Enquanto houver preço de demonstração, nenhum valor vai na mensagem
-  $('enviar').href=zap('Oi! Vi no site da Diva Joias e gostei de:\n'+escolhidas.map(p=>`• ${selecao.get(p.id)>1?selecao.get(p.id)+'x ':''}${p.nome}${escolhido(p)&&`, ${escolhido(p)}`}${p.preco&&!PRECOS_DEMO?` (${reais(p.preco)})`:''}`).join('\n')+'\nPode me dizer o valor e se tem disponível?');
+  const quem=$('quempede').value.trim();
+  pedido=escolhidas.length?montarPedido(escolhidas,quem):null;
+  $('enviar').href=zap(`Oi! ${quem?`Sou ${quem}. `:''}Vi no site da Diva Joias e gostei de:\n`+escolhidas.map(p=>`• ${selecao.get(p.id)>1?selecao.get(p.id)+'x ':''}${p.nome}${escolhido(p)&&`, ${escolhido(p)}`}${p.preco&&!PRECOS_DEMO?` (${reais(p.preco)})`:''}`).join('\n')+`\nPode me dizer o valor e se tem disponível?${pedido?`\nPedido ${pedido.codigo}`:''}`);
   if(compra)Compra.desenhar(l.t,escolhidas.map(p=>({nome:p.nome+(escolhido(p)&&`, ${escolhido(p)}`),foto:p.foto,valor:valor(p),q:selecao.get(p.id)})),$('enviar').href);
   carregarFotos();
 };
@@ -90,18 +92,20 @@ const desenharExposicao=()=>{
 };
 const desenharLista=({t,q})=>{
   const f=$('filtros'),busca=t==='busca',nome=busca?`Procura por “${q}”`:nomeTipo(t),[de,ate]=f.preco.value.split('-').map(Number),termos=simples(q).split(/\s+/).filter(Boolean);
-  let l=doTipo(t);
+  const base=doTipo(t),serve={tipo:(p,v)=>p.tipo===v,diva:ehDiva,preco:(p,v)=>{const [de,ate]=v.split('-');return valor(p)>=+de&&valor(p)<=+ate},tamanho:(p,v)=>p.tipo==='anel'&&!!p.tamanhos?.includes(v)};
+  let l=base;
   // "corações azuis" também acha "coração azul"
   if(busca)l=l.filter(p=>{const s=simples([p.nome,TIPOS[p.tipo],p.pedra,p.banho,...(p.cores||[]),p.fe?'fe':'',ehFamilia(p)?'familia':'',DIVAS[p.diva]?.nome].join(' '));return termos.every(w=>s.includes(w)||s.includes(singular(w)))});
   if(f.preco.value)l=l.filter(p=>valor(p)>=de&&valor(p)<=ate);
   if(f.tipo.value)l=l.filter(p=>p.tipo===f.tipo.value);
   if(f.diva.value)l=l.filter(p=>ehDiva(p,f.diva.value));
+  if(f.tamanho.value)l=l.filter(p=>serve.tamanho(p,f.tamanho.value));
   if(f.ordem.value)l=[...l].sort((a,b)=>(valor(a)-valor(b))*(f.ordem.value==='menor'?1:-1));
   f.querySelector('[data-f=diva]').hidden=!!DIVAS[t];f.querySelector('[data-f=tipo]').hidden=!!TIPOS[t];
   // Cada filtro mostra quantas peças tem nesta lista; os vazios somem
-  const base=doTipo(t),serve={tipo:(p,v)=>p.tipo===v,diva:ehDiva,preco:(p,v)=>{const [de,ate]=v.split('-');return valor(p)>=+de&&valor(p)<=+ate}};
+  f.querySelector('[data-f=tamanho]').hidden=!base.some(p=>p.tipo==='anel'&&p.tamanhos?.length);
   Object.entries(serve).forEach(([n,s])=>f.querySelectorAll(`[name=${n}]`).forEach(i=>{if(!i.value)return;const q=base.filter(p=>s(p,i.value)).length;i.parentElement.hidden=!q&&!i.checked;i.nextElementSibling.textContent=`${GRUPOS[n][1][i.value]} (${q})`}));
-  const usados=['tipo','preco','diva','ordem'].filter(n=>f[n].value).length;
+  const usados=['tipo','preco','diva','tamanho','ordem'].filter(n=>f[n].value).length;
   $('filtrar').textContent='Filtrar'+(usados?` (${usados})`:'');$('limpar').hidden=!usados;
   $('onde').textContent=$('t4').textContent=nome;
   $('quantas').textContent=`${l.length} ${l.length===1?'peça':'peças'}${l.some(demo)?', com preços de demonstração':''}`;
@@ -109,8 +113,8 @@ const desenharLista=({t,q})=>{
 };
 // Página de uma joia: foto grande de um lado; do outro o nome, o preço e um botão só. O que ainda não foi informado não aparece como falta
 const ver=p=>{
-  const s=selecao.has(p.id),chave=JSON.stringify([p,s]);if($('peca').dataset.chave===chave)return;
-  const outra=$('peca').dataset.id!=p.id;$('peca').dataset.chave=chave;$('peca').dataset.id=p.id;
+  const s=selecao.has(p.id),chave=JSON.stringify([p,s,empresa.frete]);if($('peca').dataset.chave===chave)return;
+  const qual=[p.id,...fotosDe(p)].join('|'),outra=$('peca').dataset.id!==qual;$('peca').dataset.chave=chave;$('peca').dataset.id=qual;
   const dado=(n,v)=>v?`<dt>${n}</dt><dd>${esc(v)}</dd>`:'';
   const insta=/^https:\/\/(www\.)?instagram\.com\//.test(p.instagram||'')&&p.instagram;
   const sei=Object.values(OPCOES).map(([lista,titulo])=>p[lista]?.length===1?dado(titulo,p[lista][0]):'').join('')+dado('Medida',p.medida)+dado('Banho',p.banho)+dado('Pedra',p.pedra)+dado('Alergia',p.alergia);
@@ -118,14 +122,14 @@ const ver=p=>{
   const falar=(q,t)=>`<a class="botao claro" href="${zap(`Oi! Vi no site da Diva Joias: ${p.nome}. ${q}`)}" target="_blank" rel="noopener">${t}</a>`;
   $('migalha').innerHTML=`<a href="#topo">Início</a> <span aria-hidden="true">/</span> <a href="#/${p.tipo}">${nomeTipo(p.tipo)}</a> <span aria-hidden="true">/</span> ${esc(p.nome)}`;
   const dados=`<h1 id="t3" tabindex="-1">${esc(p.nome)}</h1><p><span class="preco">${preco(p)}</span>${demo(p)?' <span class="miudo">valor de demonstração</span>':''}</p>
-    ${opcoes(p).map(o=>`<fieldset class="opcoes"><legend>${o.titulo}</legend>${o.valores.map(v=>`<label><input type="radio" name="${o.n}" value="${esc(v)}" data-opcao="${p.id}"${escolhas.get(p.id)?.[o.n]===v?' checked':''}><span>${esc(v)}</span></label>`).join('')}</fieldset>`).join('')}<p class="falta-escolher" role="alert"></p>
+    ${opcoes(p).map(o=>`<fieldset class="opcoes"><legend>${o.titulo}</legend>${o.valores.map(v=>`<label><input type="radio" name="${o.n}" value="${esc(v)}" data-opcao="${p.id}"${escolhas.get(p.id)?.[o.n]===v?' checked':''}><span>${esc(v)}</span></label>`).join('')}</fieldset>`).join('')}${/^(anel|corrente|pulseira|tornozeleira)$/.test(p.tipo)?`<p class="links"><a href="#/medidas">${p.tipo==='anel'?'Como saber o tamanho do anel':'Como escolher o comprimento'}</a></p>`:''}<p class="falta-escolher" role="alert"></p>
     ${acabou(p)?`<p class="acabou">Esta joia está esgotada.</p>${falar('Ela está esgotada no site. Vai voltar?','Perguntar se ela volta')}`:`${s?`<p class="posta" role="status">Está na sua sacola.</p><button class="botao" data-sacola>Ver a sacola</button><button class="link" data-id="${p.id}">Tirar da sacola</button>`:`<button class="botao" data-id="${p.id}">Adicionar à sacola</button>`}${falar('Pode me contar mais?','Falar com a gente no WhatsApp')}`}
-    <ul class="certezas"><li>1 ano de garantia</li><li><a href="#/trocas">7 dias para devolver</a>, depois que chegar</li><li>Pagamento e entrega combinados no WhatsApp</li></ul>
+    <ul class="certezas"><li>1 ano de garantia</li><li><a href="#/trocas">7 dias para devolver</a>, depois que chegar</li><li>Pagamento e entrega combinados no WhatsApp</li>${empresa.frete?`<li>Frete: ${esc(empresa.frete)}</li>`:''}</ul>
     ${sei?`<dl>${sei}</dl>`:''}${nao?`<p class="nota">Quer saber ${nao}? É só perguntar no WhatsApp.</p>`:''}
     <div>${[...document.querySelectorAll('#ajuda details')].slice(0,2).map(d=>`<details>${d.innerHTML}</details>`).join('')}</div>${insta?`<p class="links"><a href="${esc(insta)}" target="_blank" rel="noopener">Ver no Instagram</a></p>`:''}`;
   if(!outra)$('peca').querySelector('.dados').innerHTML=dados; // a foto fica como está
   else{
-    $('peca').innerHTML=`<div class="vista">${p.fotos?.length?Carrossel.html(p,false):imagem(p.foto,p.nome)}</div><div class="dados">${dados}</div>`;
+    $('peca').innerHTML=`<div class="vista">${fotosDe(p).length>1?Carrossel.html({...p,fotos:fotosDe(p)},false):imagem(p.foto,p.nome)}</div><div class="dados">${dados}</div>`;
     const c=$('peca').querySelector('.carrossel');if(c)Carrossel.ligar(c,{});
   }
   // Primeiro as do mesmo estilo e de outro tipo, para usar junto
@@ -137,9 +141,15 @@ const GRUPOS={
   tipo:['Tipo',{'':'Todos',...TIPOS}],
   preco:['Preço',{'':'Todos','0-100':'Até R$ 100','100-200':'De R$ 100 a R$ 200','200-99999':'Acima de R$ 200'}],
   diva:['Estilo',{'':'Todos',...Object.fromEntries(Object.entries(DIVAS).map(([t,d])=>[t,d.nome]))}],
+  tamanho:['Tamanho do anel',{'':'Todos'}],
   ordem:['Ordem',{'':'Da Diva',menor:'Menor preço',maior:'Maior preço'}],
 };
-$('filtros').innerHTML=Object.entries(GRUPOS).map(([n,[titulo,o]])=>`<fieldset data-f="${n}"><legend>${titulo}</legend>${Object.entries(o).map(([v,x])=>`<label><input type="radio" name="${n}" value="${v}"${v?'':' checked'}><span>${x}</span></label>`).join('')}</fieldset>`).join('')+'<button type="reset" id="limpar" hidden>Limpar filtros</button>';
+// Os tamanhos vêm das joias, por isso os filtros são montados de novo quando eles mudam
+const aros=()=>[...new Set(pecas.filter(p=>p.tipo==='anel').flatMap(p=>p.tamanhos||[]))].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));
+const montarFiltros=()=>{
+const l=aros();if($('filtros').dataset.aros===l.join('|'))return;$('filtros').dataset.aros=l.join('|');GRUPOS.tamanho[1]=Object.fromEntries([['','Todos'],...l.map(t=>[t,t])]);
+$('filtros').innerHTML=Object.entries(GRUPOS).map(([n,[titulo,o]])=>`<fieldset data-f="${n}"><legend>${titulo}</legend>${Object.entries(o).sort((a,b)=>!!a[0]-!!b[0]).map(([v,x])=>`<label><input type="radio" name="${n}" value="${esc(v)}"${v?'':' checked'}><span>${esc(x)}</span></label>`).join('')}</fieldset>`).join('')+'<button type="reset" id="limpar" hidden>Limpar filtros</button>';
+};
 const abrirFiltros=sim=>{$('filtros').hidden=!sim;$('filtrar').setAttribute('aria-expanded',sim)};
 $('filtrar').onclick=()=>abrirFiltros($('filtros').hidden);
 $('filtros').onreset=()=>setTimeout(desenhar);
@@ -212,14 +222,41 @@ const mostrarLua=data=>{
 mostrarLua(new Date());
 
 // O que a Regina preencheu. Sem internet para o banco, fica a última cópia guardada ou a lista de pecas.js
+// O pedido também entra na gestão, com o mesmo código da mensagem. Sacola igual no mesmo dia é o mesmo pedido: tocar duas vezes não repete
+let pedido=null;
+const montarPedido=(l,cliente)=>{
+  const d=new Date(),dois=n=>String(n).padStart(2,'0'),dia=`${d.getFullYear()}-${dois(d.getMonth()+1)}-${dois(d.getDate())}`,hora=`${dois(d.getHours())}:${dois(d.getMinutes())}`;
+  const itens=l.map(p=>({id:p.id,nome:p.nome.slice(0,80),q:selecao.get(p.id),...(escolhido(p)&&{op:escolhido(p).slice(0,80)})})),chave=JSON.stringify([dia,itens]);
+  let g;try{g=JSON.parse(localStorage.divaPedido)}catch(e){}
+  if(g?.chave!==chave&&pedido?.chave===chave)g=pedido;
+  if(g?.chave!==chave){
+    const letras='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',sorte=[...crypto.getRandomValues(new Uint8Array(24))];
+    g={chave,codigo:sorte.slice(0,4).map(n=>letras[n%32]).join(''),id:sorte.slice(4).map(n=>letras[n%32]).join('')};
+    try{localStorage.divaPedido=JSON.stringify(g)}catch(e){}
+  }
+  return {...g,dia,hora,cliente,itens};
+};
+document.addEventListener('click',e=>{
+  // O WhatsApp abre de qualquer jeito, mesmo se o pedido não conseguir entrar na gestão
+  const p=pedido;if(!e.target.closest('a[data-pede]')||!p||p.feito)return;
+  const {id,codigo,dia,hora,cliente,itens}=p;pedido={...p,feito:true};
+  const marca=feito=>{try{const g=JSON.parse(localStorage.divaPedido);if(g.id===id)localStorage.divaPedido=JSON.stringify({...g,feito})}catch(e){}};
+  marca(true);Dados.mandarPedido({id,codigo,dia,hora,cliente,itens,estado:'novo'}).catch(()=>{marca(false);if(pedido?.id===id)pedido.feito=false});
+});
+$('quempede').oninput=()=>desenhar();
+addEventListener('conta',e=>{if(e.detail&&!$('quempede').value){$('quempede').value=e.detail;desenhar()}});
 const lerSacola=()=>{
   try{const l=JSON.parse(localStorage.divaPecas||'[]').map(x=>Array.isArray(x)?x:[x,1]).filter(([i])=>pecas.some(p=>p.id===i&&!acabou(p)));
     selecao=new Map(l.map(([i,q])=>[i,Math.min(q,pecas.find(p=>p.id===i).estoque||9)]));escolhas=new Map([...escolhas,...l.filter(x=>x[2]).map(([i,,o])=>[i,o])])}catch(e){}
 };
 const mostrar=d=>{
   pecas=d.pecas.filter(p=>!p.escondida);lerSacola();
-  document.querySelectorAll('[data-e]').forEach(x=>{const v=d.empresa[x.dataset.e];if(v)x.textContent=v});
-  $('retrato').innerHTML=imagem(d.empresa.retrato,'Regina, fundadora da Diva Joias','Coloque aqui a foto da Regina');
+  empresa=d.empresa||{};
+  // O que a gestão não preencheu fica com o texto do html; linha sem texto nenhum some
+  document.querySelectorAll('[data-e]').forEach(x=>{x.dataset.padrao??=x.innerHTML;const v=empresa[x.dataset.e];v?x.textContent=v:x.innerHTML=x.dataset.padrao;if(x.tagName==='DD')x.hidden=x.previousElementSibling.hidden=!x.textContent});
+  $('retrato').hidden=!empresa.retrato;$('retrato').innerHTML=empresa.retrato?imagem(empresa.retrato,'Regina, fundadora da Diva Joias'):'';
+  const falas=empresa.opinioes||[];$('falas').hidden=!falas.length;$('listafalas').innerHTML=falas.slice(0,6).map(o=>`<figure><blockquote>“${esc(o.texto)}”</blockquote><figcaption>${esc(o.nome)}</figcaption></figure>`).join('');
+  montarFiltros();
   desenhar();
 };
 addEventListener('sacola',()=>{lerSacola();desenhar()});

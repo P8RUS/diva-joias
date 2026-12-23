@@ -65,7 +65,7 @@ const Compra = (() => {
       <p>Seria assim a tela de quem acabou de comprar. ${feito.forma === 'pix' ? 'Pago com Pix.' : `Pago com cartão em ${vezes(feito.vezes)}.`} ${FRETE[escolha.frete].nome}.</p>
       <p>Número do pedido: <b>${esc(feito.numero)}</b></p>
       <p>Nada foi cobrado e a Diva Joias não recebeu este pedido. Se quiser mesmo as peças, chame no WhatsApp.</p>
-      <a class="botao" href="${esc(whats)}" target="_blank" rel="noopener">Pedir pelo WhatsApp</a><a class="link" href="#/todas">Continuar vendo as peças</a>`,
+      <a class="botao" data-pede href="${esc(whats)}" target="_blank" rel="noopener">Pedir pelo WhatsApp</a><a class="link" href="#/todas">Continuar vendo as peças</a>`,
   };
 
   const pintar = () => {

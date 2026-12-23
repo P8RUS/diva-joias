@@ -50,7 +50,19 @@ const Dados=(()=>{
   };
   const gravar=async writes=>{const p=await passe();return pedir(`${base}:commit`,{...corpo({writes}),headers:{'Content-Type':'application/json',Authorization:'Bearer '+p}})};
 
-  const versoes=new Map(),TESTE={vendas:'divaTesteVendas',movimentos:'divaTesteMovimentos'};
+  const versoes=new Map(),TESTE={vendas:'divaTesteVendas',movimentos:'divaTesteMovimentos',encomendas:'divaTesteEncomendas',custos:'divaTesteCustos'};
+  // Pedido do site chega de fora, sem login: só entra na gestão o que tem o formato certo
+  const pedidoLimpo=(t,id,estado)=>{
+    try{
+      const o=JSON.parse(t),curto=(x,n)=>typeof x==='string'?x.slice(0,n):'',itens=(Array.isArray(o.itens)?o.itens:[]).slice(0,60).filter(i=>i&&Number.isFinite(i.id)&&Number.isInteger(i.q)&&i.q>0&&i.q<1000)
+        .map(i=>({id:i.id,nome:curto(i.nome,80),q:i.q,...(i.op&&{op:curto(i.op,80)}),...(Number.isInteger(i.tirou)&&{tirou:i.tirou})}));
+      const dia=/^\d{4}-\d\d-\d\d$/;
+      // "tirou" só vale depois que a loja separou; num pedido novo seria alguém de fora mexendo no estoque
+      if(estado==='novo')itens.forEach(i=>delete i.tirou);
+      return itens.length&&dia.test(o.dia)?{id,codigo:curto(o.codigo,8),dia:o.dia,hora:/^\d\d:\d\d/.test(o.hora)?curto(o.hora,8):'00:00',cliente:curto(o.cliente,60),itens,estado,...(dia.test(o.separado)&&{separado:o.separado})}:null;
+    }catch(e){return null}
+  };
+  const guardado=(onde,por)=>({json:{stringValue:JSON.stringify(por)},...(onde==='encomendas'&&{estado:{stringValue:por.estado}})});
   const nome=d=>d.name.replace(/^.*?projects\//,'projects/');
   const campos=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,{stringValue:v}])),texto=d=>({id:d.name.split('/').pop(),...Object.fromEntries(Object.entries(d.fields).map(([k,v])=>[k,v.stringValue]))});
   const carteira=p=>JSON.parse(atob(p.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
@@ -109,6 +121,10 @@ const Dados=(()=>{
     // Vendas e movimentos do estoque: só quem é da loja lê (firestore.rules). Cada um é um documento, e nada é apagado: venda cancelada fica marcada
     async lerTudo(onde){
       if(!ligado){try{return JSON.parse(localStorage[TESTE[onde]])}catch(e){return []}}
+      if(onde==='encomendas'){ // só os pedidos em aberto; os fechados ficam guardados no banco
+        const j=await pedir(`${base}:runQuery`,{...corpo({structuredQuery:{from:[{collectionId:onde}],where:{fieldFilter:{field:{fieldPath:'estado'},op:'IN',value:{arrayValue:{values:['novo','separado'].map(stringValue=>({stringValue}))}}}},limit:300}}),headers:{'Content-Type':'application/json',Authorization:'Bearer '+await passe()}});
+        return j.filter(x=>x.document).map(({document:d})=>{versoes.set(nome(d),d.updateTime);return pedidoLimpo(d.fields.json?.stringValue,d.name.split('/').pop(),d.fields.estado.stringValue)}).filter(Boolean);
+      }
       return (await listar(onde)).map(d=>{versoes.set(nome(d),d.updateTime);return JSON.parse(d.fields.json.stringValue)});
     },
     // Tudo na mesma gravação: ou entra a venda, o movimento e o estoque, ou nada entra. mudancas: [{onde, por}]. catalogo vazio: o estoque não mudou
@@ -118,10 +134,15 @@ const Dados=(()=>{
         if(catalogo)await this.salvar(catalogo);return;
       }
       // Se alguém mudou a mesma venda ou o estoque em outro aparelho, o banco recusa tudo e a gestão refaz a conta com o dado novo
-      const w=mudancas.map(({onde,por})=>{const n=`${caminho}/${onde}/${por.id}`,v=versoes.get(n);return {update:{name:n,fields:{json:{stringValue:JSON.stringify(por)}}},currentDocument:v?{updateTime:v}:{exists:false}}});
+      const w=mudancas.map(({onde,por})=>{const n=`${caminho}/${onde}/${por.id}`,v=versoes.get(n);return {update:{name:n,fields:guardado(onde,por)},currentDocument:v?{updateTime:v}:{exists:false}}});
       if(catalogo)w.push({update:{name:`${caminho}/site/catalogo`,fields:{json:{stringValue:JSON.stringify(catalogo)}}},currentDocument:versao?{updateTime:versao}:{exists:false}});
       const j=await gravar(w);
       w.forEach((x,i)=>{const n=x.update.name,v=j.writeResults[i].updateTime||j.commitTime;n.endsWith('/site/catalogo')?versao=v:versoes.set(n,v)});
+    },
+    // A cliente manda o pedido sem precisar de conta. keepalive: continua mesmo se o WhatsApp abrir por cima
+    async mandarPedido(p){
+      if(!ligado){localStorage[TESTE.encomendas]=JSON.stringify([...await this.lerTudo('encomendas'),p]);return}
+      await pedir(`${base}:commit?${chave}`,{...corpo({writes:[{update:{name:`${caminho}/encomendas/${p.id}`,fields:guardado('encomendas',p)},currentDocument:{exists:false}}]}),keepalive:true});
     },
     // Acesso à gestão. A pessoa pede pela conta dela (pedidos/{uid}) e quem já é administrador libera (acessos/{uid})
     eu:()=>sessao?.id,
@@ -174,4 +195,8 @@ const vistas=new IntersectionObserver(l=>l.forEach(async({isIntersecting,target:
   if(!isIntersecting)return;vistas.unobserve(i);
   try{const u=await Dados.foto(i.dataset.nuvem);if(/^data:image\/(webp|jpeg|png);base64,/.test(u))i.src=u}catch(e){}
 }),{rootMargin:'400px'});
+// Todas as fotos de uma joia, para o carrossel da página dela: as da pasta destaque ou a principal, mais as que entraram pela gestão (campo mais)
+const fotosDe=p=>[...(p.fotos?.length?p.fotos:p.foto?[p.foto.startsWith('nuvem:')?p.foto:'peca:'+p.foto]:[]),...(p.mais||[])];
+// Joia nova: entrou pela gestão nos últimos 30 dias (o número dela é a hora em que foi criada)
+const ehNova=p=>p.id>1e12&&Date.now()-p.id<30*864e5;
 const carregarFotos=(onde=document)=>onde.querySelectorAll('img[data-nuvem]:not([src])').forEach(i=>vistas.observe(i));
