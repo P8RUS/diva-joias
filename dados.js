@@ -1,7 +1,7 @@
 // Onde ficam as peças e os dados que a Regina preenche.
 // Ligado (projeto e chave preenchidos): Firebase, vale para todo mundo. Desligado: teste, só no aparelho de quem mexeu.
 // Estes dois valores não são segredo: quem protege os dados são as regras do banco (firestore.rules) e o login.
-const FIREBASE = { projeto: '', chave: '' };
+const FIREBASE = { projeto: 'diva-joias', chave: 'AIzaSyDPoBhQH0_rpdERjOAMBmHOl7OQ1kpt5o8' };
 
 const TIPOS={anel:'Anéis',brinco:'Brincos',corrente:'Correntes',pingente:'Pingentes',pulseira:'Pulseiras',tornozeleira:'Tornozeleiras',piercing:'Piercing fake',kids:'Kids',masculino:'Masculino'};
 // Estilos do "Qual Diva é você hoje?": nome, frase e foto. O estilo de cada peça fica no campo diva.

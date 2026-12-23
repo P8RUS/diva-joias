@@ -15,7 +15,7 @@ const ocupar=async(form,faz)=>{const b=form.querySelector('.botao');if(b.disable
 
 const abrir=async()=>{
   dados=await Dados.ler();
-  $('entrada').hidden=true;$('casa').hidden=$('acoes').hidden=false;
+  $('entrada').hidden=true;document.body.classList.remove('fechada');$('casa').hidden=$('acoes').hidden=false;
   $('faixa').hidden=Dados.ligado;$('sair').hidden=!Dados.ligado;
   listar();preencherEmpresa();
 };
@@ -24,7 +24,8 @@ const comeco=async()=>{
   if(Dados.ligado?await Dados.voltar():Dados.teste())try{return await abrir()}catch(e){recado($('login'),erro(e))}
   $('entrada').hidden=false;
 };
-$('login').onsubmit=e=>{e.preventDefault();const f=e.target;ocupar(f,async()=>{await Dados.entrar(f.email.value.trim(),f.senha.value,f.lembrar.checked);f.senha.value='';await abrir()})};
+$('login').onsubmit=e=>{e.preventDefault();const f=e.target;ocupar(f,async()=>{await Dados.entrar(f.email.value.trim(),f.senha.value,f.lembrar.checked);f.senha.value='';if(f.senha.type==='text')$('ver').click();await abrir()})};
+$('ver').onclick=()=>{const c=$('senha'),v=c.type==='password';c.type=v?'text':'password';$('ver').textContent=v?'Esconder':'Mostrar'};
 $('esqueci').onclick=async()=>{const f=$('login');if(!f.email.reportValidity())return;
   try{await Dados.esqueci(f.email.value.trim())}catch(e){if(e.message!=='EMAIL_NOT_FOUND')return recado(f,erro(e))}
   recado(f,'Se este e-mail tiver conta, chega uma mensagem para criar outra senha.',true)};

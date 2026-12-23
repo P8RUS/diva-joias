@@ -6,19 +6,24 @@
 <link rel="icon" href="img/icone.png" type="image/png"><link rel="apple-touch-icon" href="img/icone-celular.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&display=swap">
-<link rel="stylesheet" href="estilo.css?v=807c70f9"><link rel="stylesheet" href="painel.css?v=cd43010b"></head><body>
+<link rel="stylesheet" href="estilo.css?v=807c70f9"><link rel="stylesheet" href="painel.css?v=2b70828a"></head><body class="fechada">
 <header><a class="logo" href="index.html" aria-label="Ver o site"><img src="img/logo-p.svg" alt="Diva Joias" width="164" height="132"></a>
   <div class="acoes" id="acoes" hidden><a href="index.html">Ver o site</a><button id="sair">Sair</button></div></header>
 
 <main>
 <section id="entrada" hidden>
-  <form id="login"><h1>Olá, Regina</h1>
-    <label>E-mail<input name="email" type="email" autocomplete="username" required></label>
-    <label>Senha<input name="senha" type="password" autocomplete="current-password" required></label>
-    <label class="marcar"><input name="lembrar" type="checkbox"> Continuar conectada neste aparelho</label>
-    <button class="botao">Entrar</button><p class="recado" role="alert"></p>
-    <button type="button" class="link" id="esqueci">Esqueci a senha</button></form>
-  <div id="semlogin" hidden><h1>Olá, Regina</h1><p>O login ainda não foi ligado. Você já pode experimentar tudo aqui, mas o que mudar aparece só neste aparelho.</p><button class="botao" id="testar">Experimentar</button></div>
+  <div class="capa-lua" aria-hidden="true"><img src="img/lua-fica.webp" alt="" width="960" height="960"><p>A Diva é você.</p></div>
+  <div class="porta">
+    <img class="marca" src="img/logo.svg" alt="Diva Joias" width="246" height="198">
+    <form id="login"><h1>Que bom ver você</h1>
+      <label>E-mail<input name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" required></label>
+      <div class="comsenha"><label for="senha">Senha</label><div class="senha"><input id="senha" name="senha" type="password" autocomplete="current-password" required><button type="button" id="ver" aria-controls="senha">Mostrar</button></div></div>
+      <label class="marcar"><input name="lembrar" type="checkbox"> Continuar com a conta aberta neste aparelho</label>
+      <p class="recado" role="alert"></p>
+      <button class="botao">Entrar</button>
+      <p class="saidas"><button type="button" class="link" id="esqueci">Esqueci a senha</button><a class="link" href="index.html">Ver o site</a></p></form>
+    <div id="semlogin" hidden><h1>Que bom ver você</h1><p>O login ainda não foi ligado. Você já pode experimentar tudo aqui, mas o que mudar aparece só neste aparelho.</p><button class="botao" id="testar">Experimentar</button></div>
+  </div>
 </section>
 
 <section id="casa" hidden>
@@ -59,5 +64,5 @@
 </form></dialog>
 <input type="file" id="arquivo" accept="image/*" hidden>
 <p id="aviso" role="status" hidden></p>
-<script src="pecas.js?v=c5bd3a8c"></script><script src="dados.js?v=ebc93b92"></script><script src="painel.js?v=15bfd771"></script>
+<script src="pecas.js?v=c5bd3a8c"></script><script src="dados.js?v=b7c94eb9"></script><script src="painel.js?v=c579793a"></script>
 </body></html>

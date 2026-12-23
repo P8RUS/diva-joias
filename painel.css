@@ -5,7 +5,22 @@ header{padding-block:18px;justify-content:space-between;flex-wrap:nowrap}.logo i
 .acoes{display:flex;gap:26px}.acoes>*{display:flex;align-items:center;min-height:44px}
 main>section{padding:clamp(28px,5vw,64px) var(--lado) 90px;max-width:1240px;margin:auto}
 h1{font-size:clamp(42px,6vw,68px);line-height:1;white-space:normal;padding:0}
-#entrada form,#semlogin{max-width:440px;display:grid;gap:20px}#semlogin .botao{justify-self:start}
+/* Entrada: a lua de um lado, o login do outro. O topo do site só aparece depois de entrar */
+.fechada header{display:none}
+main>#entrada{max-width:none;padding:0;min-height:100dvh;display:grid;grid-template-columns:1fr 1fr}
+.capa-lua{background:var(--marrom);color:var(--areia);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;overflow:hidden}
+.capa-lua img{width:min(34vw,56vh);height:auto}.capa-lua p{font-size:clamp(30px,2.8vw,52px);line-height:1.1;margin:0}
+.porta{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:40px 24px;background:var(--areia)}
+.marca{width:190px;height:auto}
+.porta form,#semlogin{width:min(400px,100%);display:grid;gap:18px}.porta h1{font-size:34px;line-height:1.2;text-align:center;margin-bottom:6px}
+.porta .botao{width:100%;min-height:54px;font-size:19px}.porta input:not([type=checkbox]){background:var(--papel)}
+.comsenha{display:grid;gap:7px}.senha{position:relative}.senha input{padding-right:104px}
+#ver{position:absolute;right:4px;top:4px;bottom:4px;padding:0 12px;color:var(--marrom);font-size:16px}
+.saidas{display:flex;justify-content:space-between;margin:0}.saidas a{display:flex;align-items:center}
+@media(min-width:2000px){.marca{width:240px}.porta form,#semlogin{width:480px}.porta h1{font-size:42px}}
+@media(max-width:760px){main>#entrada{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(150px,1fr)}
+  .capa-lua{order:2;flex-direction:row;gap:20px;padding:22px 20px}.capa-lua img{width:112px}.capa-lua p{font-size:28px}
+  .porta{gap:20px;padding:32px 24px 26px}.marca{width:170px}.porta h1{font-size:29px}}
 label,.campofoto{display:grid;gap:7px;font-weight:500}
 input,select,textarea{font:inherit;font-weight:400;color:var(--tinta);width:100%;min-height:54px;padding:12px 15px;background:#fff;border:1.5px solid #a98d62;border-radius:8px}textarea{resize:vertical}
 ::placeholder{color:#806c58;opacity:1}
