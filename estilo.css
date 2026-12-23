@@ -40,13 +40,16 @@ header{background:var(--areia);color:var(--marrom);display:flex;align-items:cent
 .banner{position:absolute;inset:0;display:flex;background:var(--areia);color:var(--marrom);text-decoration:none;opacity:0;visibility:hidden;transition:opacity .9s,visibility 0s .9s;user-select:none;-webkit-user-select:none}
 .banner.ativo{opacity:1;visibility:visible;z-index:1;transition:opacity .9s}
 .banner[data-cor=marrom]{background:var(--marrom);color:var(--areia)}
-.banner img{flex:none;height:100%;width:calc(var(--h)*.8);object-fit:cover}.banner img:last-child{display:none}
+.astro{--a:calc(var(--h)*1.16);flex:none;align-self:center;width:var(--a);height:var(--a);margin-right:max(-60px,calc(var(--lado) - 60px))}
+.corte{position:relative}.corte img{position:absolute;inset:0;width:100%;height:100%}.corte img+img{transform:translate(7%,-5%) rotate(5deg)}
+.nome.banner{align-items:center;justify-content:center;gap:clamp(18px,4vw,90px);padding:0 var(--lado) 20px}.nome.banner>img{flex:none;height:calc(var(--h)*.8);width:auto}.nome .dizer{flex:0 1 auto;padding:0}.nome .titulo{line-height:0}.nome .titulo img{width:clamp(300px,42vw,860px);height:auto}
+.longo{font-size:clamp(30px,3.5vw,68px)}
+.frase{font-size:clamp(20px,1.9vw,34px);line-height:1.25}
 .dizer{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(14px,1.4vw,24px);padding:0 24px 24px var(--lado)}
 .titulo{color:inherit;font-size:clamp(36px,4.7vw,92px);line-height:1.06;letter-spacing:-.015em;text-wrap:balance}
 .ir{font-size:19px;padding-bottom:3px;border-bottom:1px solid}.banner:hover .ir{border-bottom-width:2px;padding-bottom:2px}.banner:focus-visible{outline-offset:-6px;outline-color:currentColor}
 .marcas{position:absolute;z-index:2;left:var(--lado);bottom:8px;display:flex;align-items:center;gap:8px;color:var(--marrom)}.marcas.marrom{color:var(--areia)}
 .marcas button{width:34px;height:44px;display:grid;place-items:center}.marcas [data-i]::before{content:"";width:100%;height:2px;background:currentColor;opacity:.35}.marcas [aria-current]::before{opacity:1}.marcas svg{width:18px;height:18px}.marcas :focus-visible{outline-color:currentColor}
-@media(min-width:2000px){.banner img:last-child{display:block}}
 .fileiras{--l:148px;padding:10px 0 0;overflow:hidden}
 .fileira{margin-bottom:10px}.fita{display:flex;width:max-content;animation:fita 110s linear infinite}.volta .fita{animation-direction:reverse}
 .fita button{flex:none;width:var(--l);margin-right:10px}.fita .foto{display:block}
@@ -173,8 +176,8 @@ dialog{border:0;background:var(--papel);color:var(--tinta)}dialog::backdrop{back
   header{flex-wrap:wrap;justify-content:space-between;padding-block:9px 10px}.logo svg{width:98px;height:79px}.procura{order:3;flex:1 0 100%}.como{display:none}
   .menu{justify-content:flex-start;gap:27px}.menu a{min-height:46px}
   /* No celular: o texto em cima e as duas fotos inteiras embaixo */
-  .banners{--f:min(62.5vw,300px);height:calc(172px + var(--f))}.banner{flex-wrap:wrap;align-content:flex-start}.banner img{width:50%;height:var(--f)}
-  .dizer{flex:0 0 100%;height:172px;gap:10px;padding:0 var(--lado) 34px}.titulo{font-size:clamp(34px,10.8vw,58px)}.ir{font-size:18px}.marcas{bottom:auto;top:128px}
+  .banners{--h:470px}.banner,.nome.banner{flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:0}.astro{--a:270px;margin:auto 0 40px;align-self:center}.nome.banner>img{height:200px;margin-top:20px}.nome .titulo img{width:min(74vw,340px)}
+  .dizer,.nome .dizer{flex:none;width:100%;align-items:center;text-align:center;gap:10px;padding:26px var(--lado) 0}.nome .dizer{gap:14px;padding-top:22px}.titulo{font-size:clamp(32px,9vw,48px)}.longo{font-size:clamp(27px,7.4vw,40px)}.ir{font-size:18px}.marcas{left:0;right:0;justify-content:center;bottom:2px}
   .fileiras{--l:112px}.fita button{margin-right:8px}.fileira{margin-bottom:8px}
   .selos{display:block;font-size:16px;line-height:1.5}
   .trilho{grid-auto-columns:132px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--lado)*-1);padding-inline:var(--lado);gap:10px}
