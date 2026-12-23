@@ -54,7 +54,7 @@ const dentro=p=>`${p.foto?imagem(p.foto,'','','bola'):'<span class="bola vazia">
   <span class="recado" role="alert"></span>
   <p class="faz"><button class="link" data-faz="editar">Editar tudo</button><button class="link" data-faz="tirar">${p.escondida?'Voltar ao site':'Tirar do site'}</button></p></div>`;
 const sinais=p=>[p.escondida&&'Fora do site',p.estoque===0&&'Esgotada'].filter(Boolean).join(', ');
-const QUAIS={'':['joias',()=>true],preco:['sem preço',p=>!p.preco],foto:['sem foto',p=>!p.foto],acabou:['esgotadas',p=>p.estoque===0],fora:['fora do site',p=>p.escondida]};
+const QUAIS={'':['joias',()=>true,'joia'],preco:['sem preço',p=>!p.preco],foto:['sem foto',p=>!p.foto],acabou:['esgotadas',p=>p.estoque===0,'esgotada'],fora:['fora do site',p=>p.escondida]};
 // Separar por categoria, cor ou estilo. Joia com duas cores aparece nas duas
 const MODOS={
   tipo:{de:p=>[p.tipo],nome:c=>TIPOS[c]||'Outras',ordem:Object.keys(TIPOS)},
@@ -62,7 +62,7 @@ const MODOS={
   diva:{de:p=>[p.diva||''],nome:c=>DIVAS[c]?.nome||'Sem estilo',ordem:Object.keys(DIVAS)}};
 let quais='',modo='tipo',grupo=null;
 const resumir=()=>{
-  $('resumo').innerHTML=Object.entries(QUAIS).map(([v,[t,f]])=>`<button data-quais="${v}" aria-pressed="${v===quais}"><b>${dados.pecas.filter(f).length}</b> ${t}</button>`).join('');
+  $('resumo').innerHTML=Object.entries(QUAIS).map(([v,[t,f,um=t]])=>{const n=dados.pecas.filter(f).length;return `<button data-quais="${v}" aria-pressed="${v===quais}"><b>${n}</b>${n===1?um:t}</button>`}).join('');
   const l=separar(dados.pecas);
   $('grupos').innerHTML=[{c:null,nome:'Todas',l:dados.pecas},...l].map(g=>`<button data-grupo="${g.c===null?'*':esc(g.c)}" aria-pressed="${g.c===grupo}"><span>${esc(g.nome)}</span> <span>${g.l.length}</span></button>`).join('');
 };
@@ -115,7 +115,7 @@ $('linhas').onclick=async e=>{
 };
 $('nova').onclick=async()=>{await fila;editar({},modo==='tipo'&&grupo||'');if(modo==='cor'&&grupo){$('formpeca').cores.value=grupo;pintar()}if(modo==='diva'&&grupo)$('formpeca').diva.value=grupo};
 $('formpeca').tipo.innerHTML=Object.entries(TIPOS).map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
-$('formpeca').diva.innerHTML='<option value="">Sem estilo</option>'+Object.entries(DIVAS).map(([v,d])=>`<option value="${v}">${d.nome}</option>`).join('');
+$('formpeca').diva.innerHTML='<option value="">Sem estilo</option>'+Object.entries(DIVAS).filter(([,d])=>!d.regra).map(([v,d])=>`<option value="${v}">${d.nome}</option>`).join('');
 const LISTAS=['cores','tamanhos'];
 const TEXTOS=['diva','nome','medida','banho','pedra','alergia'];
 // Cores prontas: tocar põe ou tira do campo Cores
@@ -130,7 +130,7 @@ const editar=(p,tipo)=>{
   const f=$('formpeca');editando=p;f.reset();recado(f,'');
   $('te').textContent=p.id?'Editar joia':'Joia nova';
   TEXTOS.forEach(n=>f[n].value=p[n]||'');LISTAS.forEach(n=>f[n].value=listaEmTexto(p[n]));f.estoque.value=p.estoque??'';f.tipo.value=p.tipo||tipo||'brinco';pintar();
-  f.preco.value=emTexto(p.preco);f.fe.checked=!!p.fe;f.escondida.checked=!!p.escondida;
+  f.preco.value=emTexto(p.preco);f.fe.checked=!!p.fe;f.familia.checked=ehFamilia(p);f.escondida.checked=!!p.escondida;
   $('apagar').hidden=!p.id;$('apagar').textContent='Apagar de vez';
   porFoto('foto',p.foto);
   passo(!p.id&&!tipo);if(!p.id&&tipo)$('te').textContent='Joia nova: '+TIPOS[tipo];
@@ -151,6 +151,8 @@ $('formpeca').onsubmit=e=>{e.preventDefault();const f=e.target;
     por(p,'estoque',estoque);
     LISTAS.forEach(n=>{const v=lerLista(f[n].value);v?p[n]=v:delete p[n]});
     for(const n of ['fe','escondida'])f[n].checked?p[n]=true:delete p[n];
+    // Família: só guarda quando a pessoa contraria o que o site já acha sozinho (ehFamilia, em dados.js)
+    delete p.familia;if(f.familia.checked!==ehFamilia(p))p.familia=f.familia.checked;
     preco?p.preco=preco:delete p.preco;
     await trocarFoto(p,'foto',editando.foto,()=>gravar(d=>({...d,pecas:editando.id?d.pecas.map(x=>x.id===p.id?p:x):[p,...d.pecas]})));
     $('editar').close();listar();salvo();

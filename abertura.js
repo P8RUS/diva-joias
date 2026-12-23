@@ -2,7 +2,7 @@
 // vira a lua do logo e o logo completo voa para o topo. As imagens da lua saem de ferramentas/lua/gerar.py.
 // Aparece uma vez por visita. Um toque pula. Tocar no logo, no início da página, mostra de novo.
 // A lua e as letras do fim vêm do próprio logo do topo, então o final é sempre igual ao logo oficial.
-const FRASE = ['Como uma joia,', 'há de ser lapidada e cuidada.'];
+const FRASE = ['Uma Diva, como uma joia,', 'há de ser lapidada e cuidada.'];
 const QUADRO = [377, 283, 410]; // onde as imagens da lua ficam no desenho do logo: x, y, lado (igual em gerar.py)
 const raiz = document.documentElement;
 

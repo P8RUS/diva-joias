@@ -3,7 +3,7 @@
 <title>Diva Joias | Semijoias banhadas a ouro</title>
 <meta name="description" content="Semijoias banhadas a ouro, de Marília, SP, com 1 ano de garantia no banho. Escolha as suas peças e peça pelo WhatsApp.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="versao" content="8d8a03eb">
+<meta name="versao" content="de9ee1e1">
 <script>
 // Página velha guardada no navegador? Busca a nova e recarrega, uma vez só. A marca vem de ferramentas/versao.py
 (async()=>{try{
@@ -20,7 +20,7 @@
 <meta property="og:image" content="https://p8rus.github.io/diva-joias/img/capa.jpg">
 <link rel="icon" href="img/icone.png" type="image/png"><link rel="apple-touch-icon" href="img/icone-celular.png">
 <link rel="preload" href="letra/libre-caslon-condensed.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=4c3d4558"></head><body>
+<link rel="stylesheet" href="estilo.css?v=b0efd3c1"></head><body>
 <script>
 // Abertura com a lua (abertura.js), uma vez por visita. Se algo falhar, a página aparece sozinha em 4 segundos.
 let vista;try{vista=sessionStorage.abertura;sessionStorage.abertura=1}catch{}
@@ -54,19 +54,17 @@ if(!location.hash&&!vista){
 <main id="compra" hidden></main>
 
 <main id="inicio">
-<!-- Banners: um título, um link e 2 fotos (a 3ª só aparece em tela muito larga). Para mudar, troque o texto, o href e as fotos.
-     Para tirar um banner, apague o <a> inteiro. Cores em data-cor: vazio (bege do fundo da logo) ou marrom (das letras da logo) -->
-<section class="banners" id="banners" aria-label="Banners da loja">
-  <a class="banner nome ativo" data-cor="marrom" href="#/todas"><img src="img/lua-fica.webp" alt="" width="960" height="960" draggable="false">
-    <span class="dizer"><h1 class="titulo" id="t1"><img src="img/nome.svg" alt="Diva Joias" width="754" height="147" draggable="false"></h1><span class="frase">Semijoias banhadas a ouro</span><span class="ir">Ver as joias</span></span></a>
-  <a class="banner" data-cor="" href="#sobre"><span class="dizer"><h2 class="titulo">A Diva é você.</h2><span class="frase">De banho, a gente entende.</span><span class="ir">Conhecer a Diva Joias</span></span>
-    <img class="astro" src="img/lua-cheia.webp" alt="" width="960" height="960" draggable="false" loading="lazy"></a>
-  <a class="banner" data-cor="marrom" href="#/todas"><span class="dizer"><h2 class="titulo longo">Como uma joia, há de ser lapidada e cuidada.</h2><span class="ir">Ver as joias</span></span>
-    <span class="astro corte"><img src="img/lua-fica.webp" alt="" width="960" height="960" draggable="false" loading="lazy"><img src="img/lua-cai.webp" alt="" width="960" height="960" draggable="false" loading="lazy"></span></a>
+<!-- Banners: o mar e a lua são um cenário só (mar.js e estilo.css); aqui fica o texto de cada um. Os lugares da lua estão em .astro, no estilo.css, pela ordem dos banners -->
+<section class="banners" id="banners" data-atual="0" aria-label="Banners da loja">
+  <canvas class="mar" aria-hidden="true"></canvas>
+  <div class="ceu" aria-hidden="true"><div class="astro anda"><img src="img/lua-fica.webp" alt="" width="960" height="960" draggable="false"><img class="cai" src="img/lua-cai.webp" alt="" width="960" height="960" draggable="false"><img class="cheia anda" src="img/lua-cheia.webp" alt="" width="960" height="960" draggable="false"></div></div>
+  <a class="banner anda nome ativo" href="#/todas"><h1 class="titulo" id="t1"><img src="img/nome.svg" alt="Diva Joias" width="754" height="147" draggable="false"></h1><span class="frase"><span id="saudacao">Boas-vindas, Diva.</span> Pode entrar, a casa é sua. <small>Semijoias banhadas a ouro</small></span><span class="ir">Ver as joias</span></a>
+  <a class="banner anda" href="#sobre"><h2 class="titulo">A Diva é você.</h2><span class="frase">De brilho, a gente entende.</span><span class="ir">Conhecer a Diva Joias</span></a>
+  <a class="banner anda" href="#/todas"><h2 class="titulo longo">Uma Diva, como uma joia, há de ser lapidada e cuidada.</h2><span class="ir">Ver as joias</span></a>
   <div class="marcas"></div>
 </section>
 <!-- Duas fileiras com todas as peças, uma para cada lado, sem parar: montadas em desenharFileiras, no site.js -->
-<section class="fileiras" id="fileiras" aria-label="Todas as peças passando"><div class="fileira"></div><div class="fileira volta"></div><button id="pausar">Pausar as fotos</button></section>
+<section class="fileiras" id="fileiras" aria-label="Todas as peças passando"><div class="fileira"></div><div class="fileira volta"></div><button id="pausar" aria-label="Pausar as fotos"></button></section>
 <ul class="selos"><li>1 ano de garantia no banho</li><li>Atendimento pelo WhatsApp</li><li>Feito em família</li></ul>
 
 <section class="tipos" aria-labelledby="t5"><div class="cabeca"><h2 id="t5">O que você procura?</h2></div><div class="trilho" id="trilho"></div></section>
@@ -78,8 +76,11 @@ if(!location.hash&&!vista){
 
 <section class="qual" id="qual"><h2>Qual Diva é você hoje?</h2><p id="hoje"></p><div class="divas" id="divas"></div></section>
 
-<section class="fe" id="fe"><img src="img/pecas/medalha-salmo-23.webp" alt="Medalha dourada na mão, com o Salmo 23 gravado" width="800" height="1000" loading="lazy">
-  <div><h2>O Senhor é o meu Pastor, nada me faltará.</h2><p>É o que está gravado nesta medalha. Aqui tem também Nossa Senhora, cruzes e outras peças de fé.</p><a href="#/fe">Ver peças de fé</a></div></section>
+<section class="altar fe" id="fe"><div><h2>O Senhor é o meu Pastor, nada me faltará.</h2><p>É o que está gravado na medalha. Aqui tem também Nossa Senhora, cruzes e outras peças de fé.</p><a class="botao" href="#/fe">Ver peças de fé</a></div>
+  <div class="trio"><button data-ver="18" aria-label="Ver: Medalha oval de Nossa Senhora"><img class="foto" src="img/pecas/medalha-madreperola.webp" alt="" width="800" height="1000" loading="lazy"></button><button data-ver="11" aria-label="Ver: Medalha Salmo 23"><img class="foto" src="img/pecas/medalha-salmo-23.webp" alt="" width="800" height="1000" loading="lazy"></button><button data-ver="23" aria-label="Ver: Corrente com cruz"><img class="foto" src="img/pecas/corrente-cruz.webp" alt="" width="800" height="1000" loading="lazy"></button></div></section>
+
+<section class="altar familia" id="familia"><div><h2>Família se leva perto do coração.</h2><p>Três corações na mesma corrente, um para cada amor. Para a mãe, para a filha, para quem é da casa.</p><a class="botao" href="#/familia">Ver peças de família</a></div>
+  <div class="trio"><button data-ver="14" aria-label="Ver: Pingente coração com pedras coloridas"><img class="foto" src="img/pecas/pingente-coracao-colorido.webp" alt="" width="800" height="1000" loading="lazy"></button><button data-ver="21" aria-label="Ver: Colar três corações"><img class="foto" src="img/pecas/colar-tres-coracoes.webp" alt="" width="800" height="1000" loading="lazy"></button><button data-ver="8" aria-label="Ver: Brinco infantil de morango"><img class="foto" src="img/pecas/brinco-morango.webp" alt="" width="800" height="1000" loading="lazy"></button></div></section>
 
 <section class="sobre" id="sobre"><div class="retrato" id="retrato"></div><div class="historia"><h2>Quem faz a Diva Joias entende de banho</h2>
   <p>A Diva Joias nasceu do conhecimento e da paixão da sua fundadora e CEO, Regina, química especializada em banhos de semijoias. Após anos atuando na sua cidade banhando peças para uma loja, ao se aposentar decidiu criar a própria marca.</p>
@@ -115,6 +116,6 @@ if(!location.hash&&!vista){
     <a class="botao" id="enviar" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
     <a class="botao claro" id="pagar" href="#/entrega">Ver pagamento (simulação)</a>
     <p class="miudo">Os preços são de demonstração. O valor certo é passado no WhatsApp.</p></div></dialog>
-<script src="pecas.js?v=2fc6ea89"></script><script src="dados.js?v=b7c94eb9"></script><script src="pagamento.js?v=cf980f8f"></script><script src="carrossel.js?v=853afda6"></script><script src="giro.js?v=6a1c91df"></script><script src="banners.js?v=cb397da3"></script><script src="abertura.js?v=8f07eca6"></script>
-<script src="site.js?v=3abedce0"></script>
+<script src="pecas.js?v=2fc6ea89"></script><script src="dados.js?v=3d57f839"></script><script src="pagamento.js?v=cf980f8f"></script><script src="carrossel.js?v=853afda6"></script><script src="mar.js?v=04713dfc"></script><script src="giro.js?v=360ef492"></script><script src="banners.js?v=77e4a087"></script><script src="abertura.js?v=3590db13"></script>
+<script src="site.js?v=c675217e"></script>
 </body></html>

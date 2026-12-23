@@ -3,27 +3,30 @@
 // Dedo, mouse ou setas mexem na roda; ela volta a girar sozinha logo depois. O botão de pausa para de vez.
 // Gira também com as animações do aparelho desligadas, a pedido: é devagar e tem o botão de pausa.
 const Giro = (() => {
-  const SEGUNDOS_POR_FOTO = 4, DESCANSO = 2500;
+  const SEGUNDOS_POR_FOTO = 4, SEGUNDOS_DA_LUA = 16, DESCANSO = 2500;
   const icone = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   const PAUSA = icone('M9 5v14M15 5v14'), TOCA = icone('M8 5l11 7-11 7z');
 
   const html = p => `<div class="giro" role="group" aria-roledescription="carrossel" aria-label="Fotos: ${esc(p.nome)}">
-    <div class="palco"><div class="roda">${p.fotos.map(f => `<button tabindex="-1" aria-hidden="true" data-ver="${p.id}"><img src="img/destaque/${esc(f)}.webp" alt="" width="900" height="1125" draggable="false"></button>`).join('')}</div></div>
+    <div class="palco"><div class="roda">${p.fotos.map(f => `<button tabindex="-1" aria-hidden="true" data-ver="${p.id}"><img src="img/destaque/${esc(f)}.webp" alt="" width="900" height="1125" draggable="false"></button>`).join('')}<img class="orbita" src="img/lua-cheia.webp" alt="" width="960" height="960" draggable="false"></div></div>
     <div class="comandos"><button data-passo="-1" aria-label="Foto anterior">${icone('M15 4L7 12l8 8')}</button><button data-pausa aria-label="Parar de girar">${PAUSA}</button><button data-passo="1" aria-label="Próxima foto">${icone('M9 4l8 8-8 8')}</button></div></div>`;
 
   const ligar = (c, inicio = 0) => {
-    const palco = c.querySelector('.palco'), roda = c.querySelector('.roda'), fotos = [...roda.children], pausa = c.querySelector('[data-pausa]');
+    const palco = c.querySelector('.palco'), roda = c.querySelector('.roda'), fotos = [...roda.querySelectorAll('button')], lua = roda.querySelector('.orbita'), pausa = c.querySelector('[data-pausa]');
     const passo = 360 / fotos.length;
-    let ang = inicio * passo, alvo = null, impulso = 0, parado = false, livre = 0, antes = 0, quadro = 0, naTela = false, toque = null, arrastou = false;
+    let ang = inicio * passo, volta = inicio * 360 + 60, largura = 0, alvo = null, impulso = 0, parado = false, livre = 0, antes = 0, quadro = 0, naTela = false, toque = null, arrastou = false;
 
     const medir = () => {
-      const l = fotos[0].offsetWidth, raio = l / 2 / Math.tan(Math.PI / fotos.length) * 1.12;
+      const l = largura = fotos[0].offsetWidth, raio = l / 2 / Math.tan(Math.PI / fotos.length) * 1.12;
       palco.style.perspective = l * 4 + 'px';
       roda.style.setProperty('--raio', raio + 'px');
       fotos.forEach((f, i) => f.style.transform = `rotateY(${i * passo}deg) translateZ(${raio}px)`);
     };
     const pintar = () => {
       roda.style.transform = `translateZ(calc(var(--raio)*-1)) rotateX(-6deg) rotateY(${-ang}deg)`;
+      // A lua dá a volta inclinada: alta quando está atrás, baixa quando passa na frente, sempre virada para quem olha
+      const v = volta * Math.PI / 180;
+      lua.style.transform = `translateY(${largura * .72 * Math.cos(v)}px) rotateY(${volta + ang}deg) translateZ(${largura * 1.42}px) rotateY(${-volta}deg)`;
       // Quem está atrás escurece para o marrom do fundo
       fotos.forEach((f, i) => f.firstChild.style.opacity = (.62 + .38 * Math.cos((i * passo - ang) * Math.PI / 180)).toFixed(3));
     };
@@ -31,6 +34,7 @@ const Giro = (() => {
       quadro = 0;
       const dt = Math.min(50, agora - (antes || agora)) / 1000;
       antes = agora;
+      if (!parado) volta = (volta + 360 / SEGUNDOS_DA_LUA * dt) % 360;
       if (toque) { /* a mão manda */ }
       else if (alvo !== null) {
         ang += (alvo - ang) * Math.min(1, dt * 7);

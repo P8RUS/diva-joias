@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Área da Regina | Diva Joias</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="versao" content="09d5ada9">
+<meta name="versao" content="d21128b7">
 <script>
 // Página velha guardada no navegador? Busca a nova e recarrega, uma vez só. A marca vem de ferramentas/versao.py
 (async()=>{try{
@@ -15,7 +15,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/icone.png" type="image/png"><link rel="apple-touch-icon" href="img/icone-celular.png">
 <link rel="preload" href="letra/libre-caslon-condensed.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=4c3d4558"><link rel="stylesheet" href="painel.css?v=5c77cd5c"></head><body class="fechada">
+<link rel="stylesheet" href="estilo.css?v=b0efd3c1"><link rel="stylesheet" href="painel.css?v=742762cc"></head><body class="fechada">
 <header><a class="logo" href="index.html" aria-label="Ver o site"><img src="img/logo-p.svg" alt="Diva Joias" width="164" height="132"></a>
   <div class="acoes" id="acoes" hidden><a href="index.html">Ver o site</a><button id="sair">Sair</button></div></header>
 
@@ -42,7 +42,7 @@
   <div class="dentro">
   <p class="faixa" id="faixa" hidden>Você está experimentando. As mudanças aparecem só neste aparelho. <button class="link" id="limpar">Apagar o teste</button></p>
 
-  <div id="lista"><div class="topo"><button class="botao" id="nova">Colocar joia nova</button><label class="busca">Procurar<input id="busca" type="search"></label></div>
+  <div id="lista"><div class="topo"><button class="botao" id="nova">Colocar joia nova</button><input id="busca" class="busca" type="search" aria-label="Procurar joia" placeholder="Procurar joia pelo nome"></div>
     <div id="resumo" role="group" aria-label="Quais joias mostrar"></div>
     <div class="estoque"><nav aria-label="Separar as joias"><div class="separar" role="group" aria-label="Separar por"><button data-modo="tipo" aria-pressed="true">Categoria</button><button data-modo="cor" aria-pressed="false">Cor</button><button data-modo="diva" aria-pressed="false">Estilo</button></div><div id="grupos"></div></nav>
       <div><p class="dica">Tudo aqui salva sozinho quando você sai do campo. Para mais de uma cor ou tamanho, separe com vírgula.</p><div id="linhas"></div></div></div></div>
@@ -52,7 +52,7 @@
     <div class="campos">
       <label>CNPJ<input name="cnpj" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"></label>
       <label>Endereço<input name="endereco" maxlength="160" autocomplete="street-address" placeholder="Rua, número, bairro, Marília, SP"></label>
-      <label>E-mail para clientes<input name="email" type="email" maxlength="120"></label>
+      <label>E-mail para clientes<input name="email" type="email" maxlength="120" placeholder="contato@exemplo.com.br"></label>
       <label>Prazo de envio<textarea name="envio" rows="3" maxlength="500" placeholder="Em quantos dias o pedido sai e como é enviado"></textarea></label>
       <button class="botao">Salvar</button><p class="recado" role="alert"></p></div>
   </form>
@@ -77,6 +77,7 @@
     <label>Pedra<input name="pedra" maxlength="80" placeholder="zircônia, pérola, sem pedra"></label>
     <label>Alergia<input name="alergia" maxlength="80" placeholder="antialérgico"></label>
     <label class="marcar"><input name="fe" type="checkbox"> Mostrar em “Proteção e fé”</label>
+    <label class="marcar"><input name="familia" type="checkbox"> Mostrar em “Família”</label>
     <label class="marcar"><input name="escondida" type="checkbox"> Deixar fora do site por enquanto</label>
   </div></div>
   <p class="recado" role="alert"></p>
@@ -84,5 +85,5 @@
 </form></dialog>
 <input type="file" id="arquivo" accept="image/*" hidden>
 <p id="aviso" role="status" hidden></p>
-<script src="pecas.js?v=2fc6ea89"></script><script src="dados.js?v=b7c94eb9"></script><script src="painel.js?v=d13eac4d"></script>
+<script src="pecas.js?v=2fc6ea89"></script><script src="dados.js?v=3d57f839"></script><script src="painel.js?v=bd2ad260"></script>
 </body></html>

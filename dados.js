@@ -9,7 +9,14 @@ const DIVAS={
   classica:{nome:'Clássica',frase:'Discreta, combina com tudo.',foto:'brinco-duas-perolas'},
   romantica:{nome:'Romântica',frase:'Corações, flores e delicadeza.',foto:'pingente-coracao-colorido'},
   marcante:{nome:'Marcante',frase:'Chega e todo mundo repara.',foto:'brinco-espiral'},
+  // Estes três se montam sozinhos, pelo que a peça tem; uma peça pode estar neles e em um dos de cima
+  iluminada:{nome:'Iluminada',frase:'Pontos de luz do dia à noite.',foto:'corrente-pontos-de-luz',regra:p=>/luz|cravejad|zirc|branca/i.test(p.nome+' '+(p.pedra||''))},
+  colorida:{nome:'Colorida',frase:'A pedra dá o tom do dia.',foto:'brinco-pedras-rosa-roxa',regra:p=>(p.cores||[]).some(c=>!/^(dourado|prateado|ros[eé]|branco|preto)$/i.test(c))},
+  fe:{nome:'De fé',frase:'Leva no peito o que acredita.',foto:'corrente-cruz',regra:p=>!!p.fe},
 };
+const ehDiva=(p,t)=>DIVAS[t].regra?DIVAS[t].regra(p):p.diva===t;
+// Família: o que a Regina marcar e, sem marca, corações de corrente ou pingente e as peças infantis
+const ehFamilia=p=>p.familia??(p.tipo==='kids'||/^(corrente|pingente)$/.test(p.tipo)&&/cora[cç]|fam[ií]lia|filh|m[aã]e|menin/i.test(p.nome));
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const reais=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 
