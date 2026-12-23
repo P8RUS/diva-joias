@@ -34,10 +34,10 @@ const POLITICAS=['privacidade','trocas'];
 const lugar=()=>{const [,t,q='']=location.hash.match(/^#\/([a-z]+)(?:\/(.*))?$/)||[];try{return t&&{t,q:decodeURIComponent(q)}}catch(e){return {t,q}}};
 const desenhar=()=>{
   const l=lugar(),tipos=[...Object.keys(TIPOS),'familia','fe'].filter(t=>doTipo(t).length);
-  const compra=l&&l.t in Compra.PASSOS,texto=l&&POLITICAS.includes(l.t);
-  $('inicio').hidden=!!l;$('lista').hidden=!l||compra||texto;$('politicas').hidden=!texto;POLITICAS.forEach(t=>$(t).hidden=l?.t!==t);$('compra').hidden=!compra;
+  const compra=l&&l.t in Compra.PASSOS,conta=l&&Conta.PASSOS.includes(l.t),texto=l&&POLITICAS.includes(l.t);
+  $('inicio').hidden=!!l;$('lista').hidden=!l||compra||texto||conta;$('conta-pagina').hidden=!conta;$('politicas').hidden=!texto;POLITICAS.forEach(t=>$(t).hidden=l?.t!==t);$('compra').hidden=!compra;
   $('menu').innerHTML=['todas',...tipos].map(t=>`<a href="#/${t}"${l?.t===t?' aria-current="page"':''}>${t==='todas'?'Todas':nomeTipo(t)}</a>`).join('');
-  if(compra||texto);else if(l)desenharLista(l);else{
+  if(compra||texto||conta);else if(l)desenharLista(l);else{
     $('trilho').innerHTML=tipos.map(t=>{const d=doTipo(t),f=d.some(p=>p.foto===FOTOS[t])?FOTOS[t]:d.find(p=>p.foto)?.foto;return `<a href="#/${t}">${imagem(f,'')}<span class="nome">${nomeTipo(t)}</span></a>`}).join('');
     $('algumas').innerHTML=pecas.slice(0,INICIO).map(cartao).join('');$('todas').textContent=`Ver todas as ${pecas.length}`;
     desenharFileiras();desenharExposicao();
@@ -46,7 +46,7 @@ const desenhar=()=>{
   const escolhidas=pecas.filter(p=>selecao.has(p.id));
   const quantas=escolhidas.reduce((s,p)=>s+selecao.get(p.id),0);
   $('conta').textContent=quantas;
-  $('abrir').classList.toggle('tem',!!escolhidas.length&&!compra);
+  $('abrir').classList.toggle('tem',!!escolhidas.length&&!compra&&!conta);
   $('abrir').setAttribute('aria-label',`Sacola, ${quantas} ${quantas===1?'peça':'peças'}`);
   $('itens').innerHTML=escolhidas.map(p=>`<div class="item">${p.foto?imagem(p.foto,p.nome,'','bola'):'<span class="bola vazia">Foto em breve</span>'}<div><h3>${esc(p.nome)}</h3>${escolhido(p)?`<p class="nota">${esc(escolhido(p))}</p>`:''}${falta(p).length?`<button data-ver="${p.id}">Escolher ${falta(p).map(o=>o.titulo.toLowerCase()).join(' e ')}</button>`:''}<p class="preco">${preco(p)}</p><p class="quantos"><button data-menos="${p.id}" aria-label="Diminuir: ${esc(p.nome)}">−</button><span>${selecao.get(p.id)}</span><button data-mais="${p.id}" aria-label="Aumentar: ${esc(p.nome)}">+</button><button class="link" data-id="${p.id}" aria-label="Tirar: ${esc(p.nome)}">Tirar</button></p></div></div>`).join('')||'<p class="nada">Você ainda não escolheu nenhuma peça. Toque em “Adicionar” nas que gostar.</p>';
   $('fechar-pedido').hidden=!escolhidas.length;
@@ -130,8 +130,10 @@ const zerar=()=>{document.querySelectorAll('#filtros input[value=""]').forEach(i
 // Muda de lugar: desenha, sobe a página e avisa o leitor de tela onde está
 const ir=()=>{
   zerar();desenhar();const l=lugar();$('busca').q.value=l?.t==='busca'?l.q:'';
-  const compra=l&&Compra.PASSOS[l.t],texto=l&&POLITICAS.includes(l.t)&&$(l.t).querySelector('h1');
-  document.title=(l?(compra||texto?.textContent||$('onde').textContent)+' | Diva Joias':'Diva Joias | Semijoias banhadas a ouro');
+  const compra=l&&Compra.PASSOS[l.t],conta=l&&Conta.PASSOS.includes(l.t);
+  if(conta)Conta.abrir(l.t);
+  const texto=conta?$('conta-pagina').querySelector(l.t==='conta'?'#nomeconta':'#oi'):l&&POLITICAS.includes(l.t)&&$(l.t).querySelector('h1');
+  document.title=(l?(compra||l.t==='conta'&&'Minha conta'||texto?.textContent||$('onde').textContent)+' | Diva Joias':'Diva Joias | Semijoias banhadas a ouro');
   if(compra)Compra.focar();
   else if(l){const m=$('topo').getBoundingClientRect().bottom+scrollY;if(scrollY>m)scrollTo({top:m,behavior:'instant'});(texto||$('t4')).focus({preventScroll:true});
     const a=$('menu').querySelector('[aria-current]');if(a)$('menu').scrollLeft=a.offsetLeft-$('menu').clientWidth/2+a.clientWidth/2}
@@ -140,7 +142,7 @@ const ir=()=>{
 addEventListener('hashchange',ir);
 $('filtros').onchange=desenhar;$('filtros').onsubmit=e=>e.preventDefault();
 $('busca').onsubmit=e=>{e.preventDefault();const q=$('busca').q.value.trim();location.hash=q?'#/busca/'+encodeURIComponent(q):'#/todas';$('busca').q.blur()};
-const guardar=()=>{try{localStorage.divaPecas=JSON.stringify([...selecao].map(([i,q])=>[i,q,escolhas.get(i)]))}catch(e){}};
+const guardar=()=>{try{localStorage.divaPecas=JSON.stringify([...selecao].map(([i,q])=>[i,q,escolhas.get(i)]))}catch(e){}Conta.mudou()};
 document.addEventListener('change',e=>{
   const id=+e.target.dataset?.opcao;if(!id)return;
   escolhas.set(id,{...escolhas.get(id),[e.target.name]:e.target.value});$('peca').querySelector('.falta-escolher').textContent='';
@@ -193,14 +195,17 @@ const mostrarLua=data=>{
 mostrarLua(new Date());
 
 // O que a Regina preencheu. Sem internet para o banco, fica a última cópia guardada ou a lista de pecas.js
-const mostrar=d=>{
-  pecas=d.pecas.filter(p=>!p.escondida);
+const lerSacola=()=>{
   try{const l=JSON.parse(localStorage.divaPecas||'[]').map(x=>Array.isArray(x)?x:[x,1]).filter(([i])=>pecas.some(p=>p.id===i&&!acabou(p)));
     selecao=new Map(l.map(([i,q])=>[i,Math.min(q,pecas.find(p=>p.id===i).estoque||9)]));escolhas=new Map([...escolhas,...l.filter(x=>x[2]).map(([i,,o])=>[i,o])])}catch(e){}
+};
+const mostrar=d=>{
+  pecas=d.pecas.filter(p=>!p.escondida);lerSacola();
   document.querySelectorAll('[data-e]').forEach(x=>{const v=d.empresa[x.dataset.e];if(v)x.textContent=v});
   $('retrato').innerHTML=imagem(d.empresa.retrato,'Regina, fundadora da Diva Joias','Coloque aqui a foto da Regina');
   desenhar();
 };
+addEventListener('sacola',()=>{lerSacola();desenhar()});
 let copia;try{copia=Dados.ligado&&JSON.parse(localStorage.divaCopia)}catch(e){}
 mostrar(copia||{pecas:PECAS,empresa:{}});
 if(Dados.ligado||Dados.teste())Dados.ler().then(d=>{mostrar(d);if(Dados.ligado)try{localStorage.divaCopia=JSON.stringify(d)}catch(e){}}).catch(()=>{});

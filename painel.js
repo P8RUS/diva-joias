@@ -1,12 +1,6 @@
 {
 const $=i=>document.getElementById(i);
 let dados=null,editando=null,fotos={},alvo=null;
-const ERROS={'sem-internet':'Sem internet agora. Confira a conexão e tente de novo.','sem-login':'Sua entrada expirou. Saia e entre de novo.',
-  INVALID_LOGIN_CREDENTIALS:'E-mail ou senha não conferem.',INVALID_PASSWORD:'E-mail ou senha não conferem.',EMAIL_NOT_FOUND:'E-mail ou senha não conferem.',INVALID_EMAIL:'Confira o e-mail.',
-  TOO_MANY_ATTEMPTS_TRY_LATER:'Foram muitas tentativas. Espere alguns minutos e tente de novo.',USER_DISABLED:'Esta conta está desligada.',
-  FAILED_PRECONDITION:'Alguém salvou em outro aparelho. Atualize a página e refaça esta mudança.',ALREADY_EXISTS:'Alguém salvou em outro aparelho. Atualize a página e refaça esta mudança.',
-  PERMISSION_DENIED:'Esta conta não tem permissão para isto.'};
-const erro=e=>e.name==='QuotaExceededError'?'Acabou o espaço de teste neste aparelho. Use menos fotos no teste.':ERROS[e.message]||ERROS[(e.detalhe||'').split(' ')[0]]||'Não deu certo. Tente de novo em instantes.';
 const recado=(f,t,bom)=>{const r=f.querySelector('.recado');r.textContent=t;r.classList.toggle('bom',!!bom)};
 let relogio;const avisar=t=>{$('aviso').textContent=t;$('aviso').hidden=false;clearTimeout(relogio);relogio=setTimeout(()=>$('aviso').hidden=true,3500)};
 const salvo=()=>avisar(Dados.ligado?'Salvo. Já está no site.':'Salvo neste aparelho.');
@@ -21,18 +15,17 @@ const abrir=async()=>{
   listar();preencherEmpresa();
   await Vendas.abrir({dados:()=>dados,gravarCom,avisar,erro,recado,ocupar,lerPreco,emTexto,simples});
 };
+// O login é o do site (conta.js). Sem login volta para lá, e conta de cliente não abre a gestão
 const comeco=async()=>{
-  $('login').hidden=!Dados.ligado;$('semlogin').hidden=Dados.ligado;
-  if(Dados.ligado?await Dados.voltar():Dados.teste())try{return await abrir()}catch(e){recado($('login'),erro(e))}
+  if(Dados.ligado){
+    try{if(!await Dados.voltar())return location.replace('./#/entrar');if(!await Dados.daLoja())return location.replace('./#/conta');return await abrir()}
+    catch(e){$('falha').textContent=erro(e);$('falha').hidden=$('denovo').hidden=false;$('experimentar').hidden=true}
+  }else if(Dados.teste())return abrir();
   $('entrada').hidden=false;
 };
-$('login').onsubmit=e=>{e.preventDefault();const f=e.target;ocupar(f,async()=>{await Dados.entrar(f.email.value.trim(),f.senha.value,f.lembrar.checked);f.senha.value='';if(f.senha.type==='text')$('ver').click();await abrir()})};
-$('ver').onclick=()=>{const c=$('senha'),v=c.type==='password';c.type=v?'text':'password';$('ver').textContent=v?'Esconder':'Mostrar'};
-$('esqueci').onclick=async()=>{const f=$('login');if(!f.email.reportValidity())return;
-  try{await Dados.esqueci(f.email.value.trim())}catch(e){if(e.message!=='EMAIL_NOT_FOUND')return recado(f,erro(e))}
-  recado(f,'Se este e-mail tiver conta, chega uma mensagem para criar outra senha.',true)};
+$('denovo').onclick=()=>location.reload();
 $('testar').onclick=abrir;
-$('sair').onclick=()=>{Dados.sair();location.reload()};
+$('sair').onclick=()=>{Dados.sair();location.href='./'};
 $('limpar').onclick=()=>{Dados.apagarTeste();location.reload()};
 
 // Peças

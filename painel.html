@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<title>Área da Regina | Diva Joias</title>
+<title>Gestão | Diva Joias</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="versao" content="f4f40b0d">
+<meta name="versao" content="0de5de52">
 <script>
 // Página velha guardada no navegador? Busca a nova e recarrega, uma vez só. A marca vem de ferramentas/versao.py
 (async()=>{try{
@@ -15,23 +15,17 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/icone.png" type="image/png"><link rel="apple-touch-icon" href="img/icone-celular.png">
 <link rel="preload" href="letra/libre-caslon-condensed.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=a95a1e74"><link rel="stylesheet" href="painel.css?v=5efebb2d"></head><body class="fechada">
-<header><a class="logo" href="index.html" aria-label="Ver o site"><img src="img/logo-p.svg" alt="Diva Joias" width="164" height="132"></a>
-  <div class="acoes" id="acoes" hidden><a href="index.html">Ver o site</a><button id="sair">Sair</button></div></header>
+<link rel="stylesheet" href="estilo.css?v=b95debc3"><link rel="stylesheet" href="painel.css?v=7314eae3"></head><body class="fechada">
+<header><a class="logo" href="./" aria-label="Ver o site"><img src="img/logo-p.svg" alt="Diva Joias" width="164" height="132"></a>
+  <div class="acoes" id="acoes" hidden><a href="./">Ver o site</a><button id="sair">Sair</button></div></header>
 
 <main>
 <section id="entrada" hidden>
   <div class="capa-lua" aria-hidden="true"><img src="img/lua-fica.webp" alt="" width="960" height="960"><p>A Diva é você.</p></div>
   <div class="porta">
     <img class="marca" src="img/logo.svg" alt="Diva Joias" width="246" height="198">
-    <form id="login"><h1>Que bom ver você</h1>
-      <label>E-mail<input name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" required></label>
-      <div class="comsenha"><label for="senha">Senha</label><div class="senha"><input id="senha" name="senha" type="password" autocomplete="current-password" required><button type="button" id="ver" aria-controls="senha">Mostrar</button></div></div>
-      <label class="marcar"><input name="lembrar" type="checkbox"> Continuar com a conta aberta neste aparelho</label>
-      <p class="recado" role="alert"></p>
-      <button class="botao">Entrar</button>
-      <p class="saidas"><button type="button" class="link" id="esqueci">Esqueci a senha</button><a class="link" href="index.html">Ver o site</a></p></form>
-    <div id="semlogin" hidden><h1>Que bom ver você</h1><p>O login ainda não foi ligado. Você já pode experimentar tudo aqui, mas o que mudar aparece só neste aparelho.</p><button class="botao" id="testar">Experimentar</button></div>
+    <div id="semlogin"><h1>Que bom ver você</h1><p id="falha" role="alert" hidden></p><button class="botao" id="denovo" hidden>Tentar de novo</button>
+      <div id="experimentar"><p>O login ainda não foi ligado. Você já pode experimentar tudo aqui, mas o que mudar aparece só neste aparelho.</p><button class="botao" id="testar">Experimentar</button></div></div>
   </div>
 </section>
 
@@ -110,5 +104,5 @@
 </form></dialog>
 <input type="file" id="arquivo" accept="image/*" hidden>
 <p id="aviso" role="status" hidden></p>
-<script src="pecas.js?v=2fc6ea89"></script><script src="dados.js?v=7be407b1"></script><script src="vendas.js?v=fc9bd315"></script><script src="painel.js?v=0831380e"></script>
+<script src="pecas.js?v=d052ada8"></script><script src="dados.js?v=03c276d1"></script><script src="vendas.js?v=fc9bd315"></script><script src="painel.js?v=34e4d431"></script>
 </body></html>

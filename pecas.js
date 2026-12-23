@@ -1,4 +1,4 @@
-// Peças que aparecem enquanto a Área da Regina não estiver ligada. Depois de ligada, valem as que ela salvar por lá.
+// Peças que aparecem enquanto nada foi salvo na gestão. Depois, valem as que estiverem salvas por lá.
 //   tipo:   anel, brinco, corrente, pingente, pulseira, tornozeleira, piercing, kids ou masculino
 //   diva:   classica, romantica ou marcante, o estilo no "Qual Diva é você hoje?". Sem estilo, não escreva.
 //   preco:  só o número (280). Sem preço, não escreva e o site mostra "Preço a informar".

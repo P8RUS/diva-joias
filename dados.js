@@ -34,14 +34,17 @@ const Dados=(()=>{
     return j;
   };
   const corpo=o=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});
-  const guardar=(s,lembrar)=>{sessao=s;try{lembrar?localStorage.divaConta=s.volta:delete localStorage.divaConta}catch(e){}};
+  // A conta fica aberta só nesta aba, ou no aparelho, se a pessoa marcar
+  const cofres=()=>[localStorage,sessionStorage];
+  const esquecer=()=>{sessao=null;try{cofres().forEach(c=>delete c.divaConta)}catch(e){}};
+  const guardar=(j,lembrar)=>{esquecer();sessao={id:j.localId,passe:j.idToken,volta:j.refreshToken,ate:Date.now()+(j.expiresIn-120)*1000};try{(lembrar?localStorage:sessionStorage).divaConta=sessao.volta}catch(e){}};
   // O passe do login vale 1 hora; aqui ele se renova sozinho
   const passe=async()=>{
     if(!sessao)throw Error('sem-login');
     if(Date.now()>sessao.ate){
       const j=await pedir(`https://securetoken.googleapis.com/v1/token?${chave}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(sessao.volta)});
-      sessao={...sessao,passe:j.id_token,volta:j.refresh_token,ate:Date.now()+(j.expires_in-120)*1000};
-      try{if(localStorage.divaConta)localStorage.divaConta=sessao.volta}catch(e){}
+      sessao={id:j.user_id,passe:j.id_token,volta:j.refresh_token,ate:Date.now()+(j.expires_in-120)*1000};
+      try{cofres().forEach(c=>{if(c.divaConta)c.divaConta=sessao.volta})}catch(e){}
     }
     return sessao.passe;
   };
@@ -54,15 +57,28 @@ const Dados=(()=>{
 
     async entrar(email,senha,lembrar){
       const j=await pedir(conta('signInWithPassword'),corpo({email,password:senha,returnSecureToken:true}));
-      guardar({passe:j.idToken,volta:j.refreshToken,ate:Date.now()+(j.expiresIn-120)*1000},lembrar);
+      guardar(j,lembrar);
     },
+    async criar(email,senha,lembrar){guardar(await pedir(conta('signUp'),corpo({email,password:senha,returnSecureToken:true})),lembrar)},
+    // Só quem é da loja consegue ler as vendas (firestore.rules); para a conta de cliente o banco responde que não pode
+    async daLoja(){
+      try{await pedir(`${base}/vendas?pageSize=1`,{headers:{Authorization:'Bearer '+await passe()}});return true}
+      catch(e){if(e.codigo===403)return false;throw e}
+    },
+    async lerConta(){
+      const p=await passe();
+      try{return JSON.parse((await pedir(`${base}/clientes/${sessao.id}`,{headers:{Authorization:'Bearer '+p}})).fields.json.stringValue)}
+      catch(e){if(e.codigo===404)return null;throw e}
+    },
+    async salvarConta(c){await passe();await gravar([{update:{name:`${caminho}/clientes/${sessao.id}`,fields:{json:{stringValue:JSON.stringify(c)}}}}])},
+    async apagarConta(){const p=await passe();await gravar([{delete:`${caminho}/clientes/${sessao.id}`}]);await pedir(conta('delete'),corpo({idToken:p}))},
     async voltar(){
-      let v;try{v=localStorage.divaConta}catch(e){}
+      let v;try{v=localStorage.divaConta||sessionStorage.divaConta}catch(e){}
       if(!v)return false;
       sessao={volta:v,ate:0};
-      try{await passe();return true}catch(e){sessao=null;if(e.message!=='sem-internet')delete localStorage.divaConta;return false}
+      try{await passe();return true}catch(e){if(e.message==='sem-internet'){sessao=null;throw e}esquecer();return false}
     },
-    sair(){sessao=null;try{delete localStorage.divaConta}catch(e){}},
+    sair:esquecer,
     esqueci:email=>pedir(conta('sendOobCode'),corpo({requestType:'PASSWORD_RESET',email})),
 
     async ler(){
@@ -118,6 +134,15 @@ const Dados=(()=>{
     },
   };
 })();
+
+// O que deu errado, em palavras simples
+const ERROS={'sem-internet':'Sem internet agora. Confira a conexão e tente de novo.','sem-login':'Sua entrada expirou. Saia e entre de novo.',
+  INVALID_LOGIN_CREDENTIALS:'E-mail ou senha não conferem.',INVALID_PASSWORD:'E-mail ou senha não conferem.',EMAIL_NOT_FOUND:'E-mail ou senha não conferem.',INVALID_EMAIL:'Confira o e-mail.',
+  TOO_MANY_ATTEMPTS_TRY_LATER:'Foram muitas tentativas. Espere alguns minutos e tente de novo.',USER_DISABLED:'Esta conta está desligada.',
+  FAILED_PRECONDITION:'Alguém salvou em outro aparelho. Atualize a página e refaça esta mudança.',ALREADY_EXISTS:'Alguém salvou em outro aparelho. Atualize a página e refaça esta mudança.',
+  EMAIL_EXISTS:'Este e-mail já tem conta. Toque em “Já tenho conta” para entrar.',WEAK_PASSWORD:'Escolha uma senha mais forte, com pelo menos 8 letras ou números.',CREDENTIAL_TOO_OLD_LOGIN_AGAIN:'Por segurança, saia, entre de novo e toque em apagar outra vez.',
+  PERMISSION_DENIED:'Esta conta não tem permissão para isto.'};
+const erro=e=>e.name==='QuotaExceededError'?'Acabou o espaço de teste neste aparelho. Use menos fotos no teste.':ERROS[e.message]||ERROS[(e.detalhe||'').split(' ')[0]]||'Não deu certo. Tente de novo em instantes.';
 
 // Foto da peça, ou um aviso quando ainda não tem foto
 const imagem=(f,alt,texto='Foto em breve',classe='foto')=>!f?`<span class="${classe} vazia">${texto}</span>`
