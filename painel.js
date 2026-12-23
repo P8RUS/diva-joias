@@ -1,19 +1,61 @@
+// Junta as partes da gestão (inicio.js, vendas.js, armazem.js, acesso.js) e cuida da lista de joias e dos dados da empresa.
+const casa={};
 {
 const $=i=>document.getElementById(i);
-let dados=null,editando=null,fotos={},alvo=null;
-const recado=(f,t,bom)=>{const r=f.querySelector('.recado');r.textContent=t;r.classList.toggle('bom',!!bom)};
-let relogio;const avisar=t=>{$('aviso').textContent=t;$('aviso').hidden=false;clearTimeout(relogio);relogio=setTimeout(()=>$('aviso').hidden=true,3500)};
+let dados=null,vendas=[],movimentos=[],exemplo=null,contadas=[],falha='',editando=null,fotos={},alvo=null;
 const salvo=()=>avisar(Dados.ligado?'Salvo. Já está no site.':'Salvo neste aparelho.');
-// Trava o botão enquanto salva, para um toque duplo não salvar duas vezes
-const ocupar=async(form,faz)=>{const b=form.querySelector('.botao');if(b.disabled)return;b.disabled=true;recado(form,'');try{await faz()}catch(e){recado(form,erro(e))}finally{b.disabled=false}};
-
-const abrir=async()=>{
+const PARTES=['inicio','estoque','vendas','ajustes'];
+const buscar=async()=>{
   dados=await Dados.ler();
+  try{[vendas,movimentos]=await Promise.all([Dados.lerTudo('vendas'),Dados.lerTudo('movimentos')]);falha=''}
+  catch(e){vendas=[];movimentos=[];falha='Não consegui buscar as vendas e o estoque. '+erro(e)}
+};
+Object.assign(casa,{
+  dados:()=>dados,pecas:()=>exemplo?contadas:dados.pecas,vendas:deVerdade=>!deVerdade&&exemplo||vendas,movimentos:()=>movimentos,exemplo:()=>!!exemplo,
+  gravar:muda=>gravarCom(muda),desenhar:()=>desenhar(),joiaNova:()=>$('nova').click(),
+  // Leva para a parte certa, já com o filtro
+  ir(k){
+    if(k==='deve')Vendas.devem();else if(k==='vendas')Vendas.doMes();
+    if(['acabando','semconta','preco','estoque'].includes(k)){quais=k==='estoque'?'':k;grupo=null;$('busca').value='';verParte('lista')}
+    const h='#/'+(['deve','vendas'].includes(k)?'vendas':'estoque');if(location.hash===h)mostrar();else location.hash=h;
+  }});
+const daqui=()=>PARTES.find(p=>location.hash==='#/'+p)||'inicio';
+const desenhar=()=>{
+  $('faixaexemplo').hidden=!exemplo;$('fazer').hidden=!!exemplo;$('falhavendas').textContent=falha;$('falhavendas').hidden=!falha;
+  ({inicio:Inicio.desenhar,vendas:Vendas.desenhar,estoque(){listar();Armazem.desenhar()},ajustes(){}})[daqui()]();
+};
+const mostrar=()=>{
+  const p=daqui();if(p==='estoque'||p==='ajustes')exemplo=null;
+  PARTES.forEach(x=>$(x).hidden=x!==p);document.body.dataset.parte=p;
+  document.querySelectorAll('[data-guia]').forEach(a=>a.dataset.guia===p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  desenhar();if(p==='ajustes')Acesso.buscar();
+};
+const saudar=()=>{const h=new Date().getHours(),n=Acesso.nome();$('ola').textContent=(h<5||h>17?'Boa noite':h<12?'Bom dia':'Boa tarde')+(n?`, ${n}!`:'!')};
+let vistoEm=0;
+const abrir=async()=>{
+  await buscar();vistoEm=Date.now();
   $('entrada').hidden=true;document.body.classList.remove('fechada');$('casa').hidden=$('acoes').hidden=false;
   $('faixa').hidden=Dados.ligado;$('sair').hidden=!Dados.ligado;
-  const h=new Date().getHours();$('ola').textContent=h<5||h>17?'Boa noite!':h<12?'Bom dia!':'Boa tarde!';
-  listar();preencherEmpresa();
-  await Vendas.abrir({dados:()=>dados,gravarCom,avisar,erro,recado,ocupar,lerPreco,emTexto,simples});
+  saudar();preencherEmpresa();for(const x of [Vendas,Armazem,Inicio,Acesso])x.ligar();
+  addEventListener('hashchange',()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());mostrar();scrollTo({top:0,behavior:'instant'})});
+  mostrar();Acesso.buscar().then(saudar);
+  // Voltou para a aba depois de um tempo? Busca o que a outra pessoa registrou, se ninguém estiver no meio de alguma coisa
+  document.addEventListener('visibilitychange',async()=>{
+    if(document.hidden||Date.now()-vistoEm<6e4||document.querySelector('dialog[open]')||document.activeElement?.matches('input,textarea,select'))return;
+    vistoEm=Date.now();try{const vez=fila.then(buscar);fila=vez.catch(()=>{});await vez;if(!document.querySelector('dialog[open]'))desenhar()}catch(e){}
+  });
+};
+$('verexemplo').onclick=()=>{exemplo=inventar();mostrar()};
+$('sairexemplo').onclick=()=>{exemplo=null;mostrar()};
+// Vendas inventadas, sempre as mesmas para o mesmo dia, só na tela: nada é guardado
+const inventar=()=>{
+  let s=7;contadas=dados.pecas.map((p,i)=>({...p,preco:p.preco||49.9+10*(i*7%18),estoque:[4,0,3,1,6,2,5][i%7]}));
+  const sorte=n=>(s=s*16807%2147483647)%n,l=[],nomes=['Cliente A','Cliente B','Cliente C','Cliente D',''],formas=['pix','pix','cartao','dinheiro','depois'];
+  for(let k=0;k<150;k++){
+    const atras=Math.floor((sorte(1000)/1000)**1.6*400),p=contadas[Math.floor((sorte(1000)/1000)**2.5*contadas.length*.7)],forma=formas[sorte(5)];
+    l.push({id:'x'+k,dia:haDias(atras),itens:[{id:p.id,nome:p.nome,tipo:p.tipo,q:1+(sorte(6)===0),v:p.preco}],cliente:nomes[sorte(5)],forma,pago:forma!=='depois'||atras>30});
+  }
+  return l;
 };
 // O login é o do site (conta.js). Sem login volta para lá, e conta de cliente não abre a gestão
 const comeco=async()=>{
@@ -29,26 +71,22 @@ $('sair').onclick=()=>{Dados.sair();location.href='./'};
 $('limpar').onclick=()=>{Dados.apagarTeste();location.reload()};
 
 // Peças
-const emTexto=n=>n?n.toLocaleString('pt-BR',{minimumFractionDigits:2}):'';
 const lerLista=t=>{const l=[...new Set(t.split(/[,;]/).map(x=>x.trim()).filter(Boolean))].slice(0,20);return l.length?l:null},listaEmTexto=l=>(l||[]).join(', ');
 const lerEstoque=t=>{t=t.trim();return !t?null:/^\d{1,4}$/.test(t)?+t:NaN};
-const simples=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),maiuscula=t=>t[0].toUpperCase()+t.slice(1);
-// Os campos que mais mudam ficam na própria lista. Sem valor, o campo sai da joia; estoque 0 é valor (esgotado)
+// Preço e quantidade mudam direto na lista; o resto fica em Editar. Sem valor, o campo sai da joia; estoque 0 é valor (esgotado)
 const RAPIDOS={
   preco:{titulo:'Preço',vazio:'sem preço',texto:n=>emTexto(n),ler:t=>lerPreco(t),erro:'No preço, escreva só o número, como 280,00.'},
-  estoque:{titulo:'Estoque',vazio:'?',texto:n=>n??'',ler:lerEstoque,erro:'No estoque, escreva só a quantidade, como 3.'},
-  cores:{titulo:'Cor',vazio:'sem cor',texto:listaEmTexto,ler:lerLista},
-  tamanhos:{titulo:'Tamanho',vazio:'sem tamanho',texto:listaEmTexto,ler:lerLista}};
+  estoque:{titulo:'Estoque',vazio:'contar',texto:n=>n??'',ler:lerEstoque,erro:'No estoque, escreva só a quantidade, como 3.'}};
 const por=(p,n,v)=>{v==null?delete p[n]:p[n]=v};
 const campo=(p,n)=>{const c=RAPIDOS[n],i=`<input data-campo="${n}"${n==='preco'?' inputmode="decimal"':n==='estoque'?' inputmode="numeric"':''} enterkeyhint="done" autocomplete="off" maxlength="160" placeholder="${c.vazio}" aria-label="${c.titulo} de ${esc(p.nome)}" value="${esc(c.texto(p[n]))}">`;
-  return n==='estoque'?`<div class="quanto"><span>${c.titulo}</span><div><button data-soma="-1" aria-label="Tirar uma de ${esc(p.nome)}">−</button>${i}<button data-soma="1" aria-label="Somar uma em ${esc(p.nome)}">+</button></div></div>`:`<label><span>${c.titulo}</span>${i}</label>`};
+  return n==='estoque'?`<div class="quanto"><span>Quantas tem</span><div><button data-soma="-1" aria-label="Tirar uma de ${esc(p.nome)}">−</button>${i}<button data-soma="1" aria-label="Somar uma em ${esc(p.nome)}">+</button></div></div>`:`<label><span>${c.titulo}</span>${i}</label>`};
 const dentro=p=>`${p.foto?imagem(p.foto,'','','bola'):'<span class="bola vazia">Foto em breve</span>'}
   <div><button class="nome" data-faz="editar">${esc(p.nome)}</button><span class="nota falta" data-aviso>${sinais(p)}</span>
   <div class="rapido">${Object.keys(RAPIDOS).map(n=>campo(p,n)).join('')}</div>
   <span class="recado" role="alert"></span>
-  <p class="faz"><button class="link" data-faz="editar">Editar tudo</button><button class="link" data-faz="tirar">${p.escondida?'Voltar ao site':'Tirar do site'}</button></p></div>`;
-const sinais=p=>[p.escondida&&'Fora do site',p.estoque===0&&'Esgotada'].filter(Boolean).join(', ');
-const QUAIS={'':['joias',()=>true,'joia'],preco:['sem preço',p=>!p.preco],foto:['sem foto',p=>!p.foto],acabou:['esgotadas',p=>p.estoque===0,'esgotada'],fora:['fora do site',p=>p.escondida]};
+  <p class="faz"><button class="link" data-faz="editar">Editar</button><button class="link" data-faz="tirar">${p.escondida?'Voltar ao site':'Tirar do site'}</button></p></div>`;
+const sinais=p=>[p.escondida&&'Fora do site',p.estoque===0?'Esgotada':acabando(p)&&'Acabando'].filter(Boolean).join(', ');
+const QUAIS={'':['todas',()=>true],acabando:['acabando',acabando],semconta:['sem contar',p=>p.estoque==null],preco:['sem preço',p=>!p.preco],fora:['fora do site',p=>p.escondida]};
 // Separar por categoria, cor ou estilo. Joia com duas cores aparece nas duas
 const MODOS={
   tipo:{de:p=>[p.tipo],nome:c=>TIPOS[c]||'Outras',ordem:Object.keys(TIPOS)},
@@ -56,7 +94,7 @@ const MODOS={
   diva:{de:p=>[p.diva||''],nome:c=>DIVAS[c]?.nome||'Sem estilo',ordem:Object.keys(DIVAS)}};
 let quais='',modo='tipo',grupo=null;
 const resumir=()=>{
-  $('resumo').innerHTML=Object.entries(QUAIS).map(([v,[t,f,um=t]])=>{const n=dados.pecas.filter(f).length;return `<button data-quais="${v}" aria-pressed="${v===quais}"><b>${n}</b>${n===1?um:t}</button>`}).join('');
+  $('resumo').innerHTML=Object.entries(QUAIS).map(([v,[t,f]])=>{const n=dados.pecas.filter(f).length;return `<button data-quais="${v}" aria-pressed="${v===quais}"><b>${n}</b>${t}</button>`}).join('');
   const l=separar(dados.pecas);
   $('grupos').innerHTML=[{c:null,nome:'Todas',l:dados.pecas},...l].map(g=>`<button data-grupo="${g.c===null?'*':esc(g.c)}" aria-pressed="${g.c===grupo}"><span>${esc(g.nome)}</span> <span>${g.l.length}</span></button>`).join('');
 };
@@ -79,6 +117,8 @@ $('resumo').onclick=e=>{const b=e.target.closest('[data-quais]');if(!b)return;qu
 $('grupos').onclick=e=>{const b=e.target.closest('[data-grupo]');if(!b)return;grupo=b.dataset.grupo==='*'?null:b.dataset.grupo;listar();$('grupos').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
 document.querySelector('.separar').onclick=e=>{const b=e.target.closest('[data-modo]');if(!b)return;modo=b.dataset.modo;grupo=null;document.querySelectorAll('[data-modo]').forEach(x=>x.setAttribute('aria-pressed',x===b));listar()};
 $('busca').oninput=listar;
+const verParte=p=>{for(const b of $('partes').children){const sim=b.dataset.parte===p;b.setAttribute('aria-pressed',sim);$(b.dataset.parte).hidden=!sim}};
+$('partes').onclick=e=>{const p=e.target.dataset.parte;if(p)verParte(p)};
 const daLinha=e=>{const l=e.target.closest('[data-peca]');return l&&{l,id:+l.dataset.peca}};
 $('linhas').onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.campo)e.target.blur()};
 $('linhas').onchange=async e=>{
@@ -87,12 +127,13 @@ $('linhas').onchange=async e=>{
   if(Number.isNaN(v))return recado(l,c.erro);
   recado(l,'');
   try{
-    await mudarPeca(id,p=>por(p,n,v));
+    if(n==='estoque')await gravarCom(d=>{const p=d.pecas.find(p=>p.id===id);return {d:{...d,pecas:d.pecas.map(x=>{if(x!==p)return x;const y={...x};por(y,'estoque',v);return y})},mudancas:Armazem.contagem(p,v)}});
+    else await mudarPeca(id,p=>por(p,n,v));
     // Toques seguidos no + e no −: só a última gravação escreve no campo
     if(document.activeElement!==i&&c.ler(i.value)===v)i.value=c.texto(v);
     const p=dados.pecas.find(p=>p.id===id);l.querySelector('[data-aviso]').textContent=sinais(p);
     const s=l.closest('section');s.querySelector('small').textContent=contagem([...s.querySelectorAll('[data-peca]')].map(x=>dados.pecas.find(p=>p.id===+x.dataset.peca)));
-    resumir();avisar(v==null?`${c.titulo}: ficou em branco.`:`Salvo. ${c.titulo}: ${n==='preco'?reais(v):c.texto(v)}`);
+    resumir();Armazem.desenhar();avisar(v==null?`${c.titulo}: ficou em branco.`:`Salvo. ${c.titulo}: ${n==='preco'?reais(v):c.texto(v)}`);
   }catch(x){recado(l,`Não foi salvo (${c.titulo.toLowerCase()}). `+erro(x))}
 };
 $('linhas').onclick=async e=>{
@@ -123,7 +164,7 @@ $('categorias').onclick=e=>{const b=e.target.closest('[data-tipo]');if(!b)return
 const editar=(p,tipo)=>{
   const f=$('formpeca');editando=p;f.reset();recado(f,'');
   $('te').textContent=p.id?'Editar joia':'Joia nova';
-  TEXTOS.forEach(n=>f[n].value=p[n]||'');LISTAS.forEach(n=>f[n].value=listaEmTexto(p[n]));f.estoque.value=p.estoque??'';f.tipo.value=p.tipo||tipo||'brinco';pintar();
+  TEXTOS.forEach(n=>f[n].value=p[n]||'');LISTAS.forEach(n=>f[n].value=listaEmTexto(p[n]));f.estoque.value=p.estoque??'';f.minimo.value=p.minimo??'';f.tipo.value=p.tipo||tipo||'brinco';pintar();
   f.preco.value=emTexto(p.preco);f.fe.checked=!!p.fe;f.familia.checked=ehFamilia(p);f.escondida.checked=!!p.escondida;
   $('apagar').hidden=!p.id;$('apagar').textContent='Apagar de vez';
   porFoto('foto',p.foto);
@@ -131,25 +172,29 @@ const editar=(p,tipo)=>{
   if(!p.id)$('categorias').innerHTML=Object.entries(TIPOS).map(([t,n])=>{const x=dados.pecas.find(p=>p.tipo===t&&p.foto);return `<button type="button" data-tipo="${t}">${x?imagem(x.foto,''):'<span class="foto vazia"></span>'}${n}</button>`}).join('');
   carregarFotos($('categorias'));$('editar').showModal();$('editar').scrollTop=0;
 };
-// Aceita 280, 280,00, 1.280,50 e 280.50
-const lerPreco=t=>{t=t.replace(/[R$\s]/g,'');if(!t)return null;t=t.includes(',')?t.replace(/\./g,'').replace(',','.'):t.replace(/\.(?=\d{3}(\.|$))/g,'');const n=Number(t);return n>0&&n<1e6?Math.round(n*100)/100:NaN};
 $('formpeca').onsubmit=e=>{e.preventDefault();const f=e.target;
   const preco=lerPreco(f.preco.value);
   if(!f.nome.value.trim()){recado(f,'Escreva o nome da joia.');return f.nome.focus()}
   if(Number.isNaN(preco)){recado(f,'Confira o preço. Escreva só o número, como 280,00.');return f.preco.focus()}
   const estoque=lerEstoque(f.estoque.value);
   if(Number.isNaN(estoque)){recado(f,RAPIDOS.estoque.erro);return f.estoque.focus()}
+  const minimo=lerEstoque(f.minimo.value);
+  if(Number.isNaN(minimo)){recado(f,'Em “Avisar quando chegar em”, escreva só o número, como 2.');return f.minimo.focus()}
   ocupar(f,async()=>{
     const p={...editando,id:editando.id||Date.now(),tipo:f.tipo.value};
     TEXTOS.forEach(n=>{const v=f[n].value.trim();v?p[n]=v:delete p[n]});
-    por(p,'estoque',estoque);
+    por(p,'estoque',estoque);por(p,'minimo',minimo);
     LISTAS.forEach(n=>{const v=lerLista(f[n].value);v?p[n]=v:delete p[n]});
     for(const n of ['fe','escondida'])f[n].checked?p[n]=true:delete p[n];
     // Família: só guarda quando a pessoa contraria o que o site já acha sozinho (ehFamilia, em dados.js)
     delete p.familia;if(f.familia.checked!==ehFamilia(p))p.familia=f.familia.checked;
     preco?p.preco=preco:delete p.preco;
-    await trocarFoto(p,'foto',editando.foto,()=>gravar(d=>({...d,pecas:editando.id?d.pecas.map(x=>x.id===p.id?p:x):[p,...d.pecas]})));
-    $('editar').close();listar();salvo();
+    await trocarFoto(p,'foto',editando.foto,()=>gravarCom(d=>{
+      // Quem não mexeu na quantidade não apaga uma venda feita enquanto a janela estava aberta
+      const ja=d.pecas.find(x=>x.id===p.id);if(ja&&(editando.estoque??null)===estoque)por(p,'estoque',ja.estoque??null);
+      return {d:{...d,pecas:ja?d.pecas.map(x=>x===ja?p:x):[p,...d.pecas]},mudancas:Armazem.contagem({...p,estoque:ja?.estoque},p.estoque)};
+    }));
+    $('editar').close();desenhar();salvo();
   })};
 $('apagar').onclick=()=>{const b=$('apagar'),f=$('formpeca');
   if(b.textContent==='Apagar de vez'){b.textContent='Não tem volta. Tocar de novo para apagar';return}
@@ -158,12 +203,18 @@ $('fechar').onclick=()=>$('editar').close();
 // Uma gravação por vez, cada uma em cima da anterior, para um preço não apagar o outro
 let fila=Promise.resolve();
 const gravar=muda=>{const vez=fila.then(async()=>{const novo=muda(dados);await Dados.salvar(novo);dados=novo});fila=vez.catch(()=>{});return vez};
-// Venda e estoque juntos. Se alguém salvou em outro aparelho nesse meio-tempo, busca o estoque novo e refaz a conta uma vez
-const gravarCom=(muda,venda)=>{const vez=fila.then(async()=>{
+// Estoque, vendas e movimentos juntos. Se alguém salvou em outro aparelho nesse meio-tempo, busca tudo de novo e refaz a conta uma vez
+// muda(dados) devolve {d: dados novos, mudancas: [{onde, por}]}
+const gravarCom=muda=>{const vez=fila.then(async()=>{
+  // A tela pode estar velha (outro aparelho vendeu ou contou): a conta parte sempre do estoque de agora
+  if(Dados.ligado)dados=await Dados.ler();
   for(let n=0;;n++){
-    const novo=muda(dados),mudou=novo!==dados&&novo.pecas.some((p,i)=>p!==dados.pecas[i]);
-    try{await Dados.gravarVenda(venda(),mudou?novo:null);if(mudou){dados=novo;listar()}return}
-    catch(e){if(n||!/^(FAILED_PRECONDITION|ALREADY_EXISTS|ABORTED)$/.test(e.message)||!mudou)throw e;dados=await Dados.ler();listar()}
+    const {d,mudancas}=muda(dados),mudou=d!==dados&&(d.pecas.length!==dados.pecas.length||d.pecas.some((p,i)=>p!==dados.pecas[i]));
+    try{
+      if(mudou||mudancas.length)await Dados.gravarJunto(mudancas,mudou?d:null);
+      if(mudou)dados=d;
+      mudancas.forEach(({onde,por})=>{const l=onde==='vendas'?vendas:movimentos,i=l.findIndex(x=>x.id===por.id);i<0?l.push(por):l[i]=por});return;
+    }catch(e){if(n||!/^(FAILED_PRECONDITION|ALREADY_EXISTS|ABORTED)$/.test(e.message))throw e;await buscar();if(falha)throw e}
   }
 });fila=vez.catch(()=>{});return vez};
 const mudarPeca=(id,muda)=>gravar(d=>({...d,pecas:d.pecas.map(x=>{if(x.id!==id)return x;const p={...x};muda(p);return p})}));
@@ -175,8 +226,6 @@ $('empresa').onsubmit=e=>{e.preventDefault();const f=e.target;ocupar(f,async()=>
   const n={...dados.empresa};EMPRESA.forEach(k=>{const v=f[k].value.trim();v?n[k]=v:delete n[k]});
   await trocarFoto(n,'retrato',dados.empresa.retrato,()=>gravar(d=>({...d,empresa:n})));preencherEmpresa();salvo();
 })};
-document.querySelector('.guias').onclick=e=>{const g=e.target.dataset.guia;if(!g)return;
-  document.querySelectorAll('[data-guia]').forEach(b=>b.setAttribute('aria-pressed',b===e.target));['vendas','lista','empresa'].forEach(n=>$(n).hidden=n!==g);if(g==='vendas')Vendas.desenhar()};
 
 // Fotos: a escolhida é diminuída aqui no aparelho e só sobe quando salvar
 const botaoFoto=n=>document.querySelector(`[data-foto=${n}]`);

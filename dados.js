@@ -50,10 +50,23 @@ const Dados=(()=>{
   };
   const gravar=async writes=>{const p=await passe();return pedir(`${base}:commit`,{...corpo({writes}),headers:{'Content-Type':'application/json',Authorization:'Bearer '+p}})};
 
+  const versoes=new Map(),TESTE={vendas:'divaTesteVendas',movimentos:'divaTesteMovimentos'};
+  const nome=d=>d.name.replace(/^.*?projects\//,'projects/');
+  const campos=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,{stringValue:v}])),texto=d=>({id:d.name.split('/').pop(),...Object.fromEntries(Object.entries(d.fields).map(([k,v])=>[k,v.stringValue]))});
+  const carteira=p=>JSON.parse(atob(p.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+  const listar=async onde=>{
+    const l=[];let pagina='';
+    do{
+      const j=await pedir(`${base}/${onde}?pageSize=300${pagina&&'&pageToken='+encodeURIComponent(pagina)}`,{headers:{Authorization:'Bearer '+await passe()}});
+      l.push(...(j.documents||[]));pagina=j.nextPageToken;
+    }while(pagina);
+    return l;
+  };
+
   return {
     ligado,
     teste:()=>{try{return !ligado&&!!localStorage.divaTeste}catch(e){return false}},
-    apagarTeste(){Object.keys(localStorage).filter(k=>k==='divaTeste'||k==='divaTesteVendas'||k.startsWith('divaFoto:')).forEach(k=>localStorage.removeItem(k))},
+    apagarTeste(){Object.keys(localStorage).filter(k=>k.startsWith('divaTeste')||k.startsWith('divaFoto:')).forEach(k=>localStorage.removeItem(k))},
 
     async entrar(email,senha,lembrar){
       const j=await pedir(conta('signInWithPassword'),corpo({email,password:senha,returnSecureToken:true}));
@@ -71,7 +84,7 @@ const Dados=(()=>{
       catch(e){if(e.codigo===404)return null;throw e}
     },
     async salvarConta(c){await passe();await gravar([{update:{name:`${caminho}/clientes/${sessao.id}`,fields:{json:{stringValue:JSON.stringify(c)}}}}])},
-    async apagarConta(){const p=await passe();await gravar([{delete:`${caminho}/clientes/${sessao.id}`}]);await pedir(conta('delete'),corpo({idToken:p}))},
+    async apagarConta(){const p=await passe();await gravar(['clientes','pedidos'].map(o=>({delete:`${caminho}/${o}/${sessao.id}`})));await pedir(conta('delete'),corpo({idToken:p}))},
     async voltar(){
       let v;try{v=localStorage.divaConta||sessionStorage.divaConta}catch(e){}
       if(!v)return false;
@@ -93,26 +106,34 @@ const Dados=(()=>{
       const j=await gravar([{update:{name:`${caminho}/site/catalogo`,fields:{json:{stringValue:json}}},currentDocument:versao?{updateTime:versao}:{exists:false}}]);
       versao=j.writeResults[0].updateTime;
     },
-    // Vendas: só quem entrou na gestão lê (firestore.rules). Cada uma é um documento
-    async lerVendas(){
-      if(!ligado){try{return JSON.parse(localStorage.divaTesteVendas)}catch(e){return []}}
-      const l=[];let pagina='';
-      do{
-        const j=await pedir(`${base}/vendas?pageSize=300${pagina&&'&pageToken='+encodeURIComponent(pagina)}`,{headers:{Authorization:'Bearer '+await passe()}});
-        (j.documents||[]).forEach(d=>l.push(JSON.parse(d.fields.json.stringValue)));pagina=j.nextPageToken;
-      }while(pagina);
-      return l;
+    // Vendas e movimentos do estoque: só quem é da loja lê (firestore.rules). Cada um é um documento, e nada é apagado: venda cancelada fica marcada
+    async lerTudo(onde){
+      if(!ligado){try{return JSON.parse(localStorage[TESTE[onde]])}catch(e){return []}}
+      return (await listar(onde)).map(d=>{versoes.set(nome(d),d.updateTime);return JSON.parse(d.fields.json.stringValue)});
     },
-    // A venda e o estoque vão na mesma gravação: ou entram os dois, ou nenhum. catalogo vazio: o estoque não mudou
-    async gravarVenda({por,muda,tirar},catalogo){
+    // Tudo na mesma gravação: ou entra a venda, o movimento e o estoque, ou nada entra. mudancas: [{onde, por}]. catalogo vazio: o estoque não mudou
+    async gravarJunto(mudancas,catalogo){
       if(!ligado){
-        const l=(await this.lerVendas()).filter(v=>v.id!==(por?.id||tirar));if(por)l.push(por);
-        localStorage.divaTesteVendas=JSON.stringify(l);if(catalogo)await this.salvar(catalogo);return;
+        for(const {onde,por} of mudancas)localStorage[TESTE[onde]]=JSON.stringify([...(await this.lerTudo(onde)).filter(x=>x.id!==por.id),por]);
+        if(catalogo)await this.salvar(catalogo);return;
       }
-      const w=[por?{update:{name:`${caminho}/vendas/${por.id}`,fields:{json:{stringValue:JSON.stringify(por)}}},currentDocument:{exists:!!muda}}:{delete:`${caminho}/vendas/${tirar}`}];
-      if(catalogo)w.unshift({update:{name:`${caminho}/site/catalogo`,fields:{json:{stringValue:JSON.stringify(catalogo)}}},currentDocument:versao?{updateTime:versao}:{exists:false}});
-      const j=await gravar(w);if(catalogo)versao=j.writeResults[0].updateTime;
+      // Se alguém mudou a mesma venda ou o estoque em outro aparelho, o banco recusa tudo e a gestão refaz a conta com o dado novo
+      const w=mudancas.map(({onde,por})=>{const n=`${caminho}/${onde}/${por.id}`,v=versoes.get(n);return {update:{name:n,fields:{json:{stringValue:JSON.stringify(por)}}},currentDocument:v?{updateTime:v}:{exists:false}}});
+      if(catalogo)w.push({update:{name:`${caminho}/site/catalogo`,fields:{json:{stringValue:JSON.stringify(catalogo)}}},currentDocument:versao?{updateTime:versao}:{exists:false}});
+      const j=await gravar(w);
+      w.forEach((x,i)=>{const n=x.update.name,v=j.writeResults[i].updateTime||j.commitTime;n.endsWith('/site/catalogo')?versao=v:versoes.set(n,v)});
     },
+    // Acesso à gestão. A pessoa pede pela conta dela (pedidos/{uid}) e quem já é administrador libera (acessos/{uid})
+    eu:()=>sessao?.id,
+    async pedirAcesso(p){const {email}=carteira(await passe());await gravar([{update:{name:`${caminho}/pedidos/${sessao.id}`,fields:campos({...p,email})}}])},
+    async lerPedido(){
+      const p=await passe();
+      try{return texto(await pedir(`${base}/pedidos/${sessao.id}`,{headers:{Authorization:'Bearer '+p}}))}catch(e){if(e.codigo===404||e.codigo===403)return null;throw e}
+    },
+    lerAcessos:async()=>Promise.all(['acessos','pedidos'].map(async o=>(await listar(o)).map(texto))),
+    liberar:({id,nome:n,email})=>gravar([{update:{name:`${caminho}/acessos/${id}`,fields:campos({nome:n,email})},currentDocument:{exists:false}},{delete:`${caminho}/pedidos/${id}`}]),
+    recusar:id=>gravar([{delete:`${caminho}/pedidos/${id}`}]),
+    tirarAcesso:id=>gravar([{delete:`${caminho}/acessos/${id}`}]),
     async salvarFoto(url){
       const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
       if(!ligado)localStorage['divaFoto:'+id]=url;
@@ -141,6 +162,7 @@ const ERROS={'sem-internet':'Sem internet agora. Confira a conexão e tente de n
   TOO_MANY_ATTEMPTS_TRY_LATER:'Foram muitas tentativas. Espere alguns minutos e tente de novo.',USER_DISABLED:'Esta conta está desligada.',
   FAILED_PRECONDITION:'Alguém salvou em outro aparelho. Atualize a página e refaça esta mudança.',ALREADY_EXISTS:'Alguém salvou em outro aparelho. Atualize a página e refaça esta mudança.',
   EMAIL_EXISTS:'Este e-mail já tem conta. Toque em “Já tenho conta” para entrar.',WEAK_PASSWORD:'Escolha uma senha mais forte, com pelo menos 8 letras ou números.',CREDENTIAL_TOO_OLD_LOGIN_AGAIN:'Por segurança, saia, entre de novo e toque em apagar outra vez.',
+  sumiu:'Isto mudou em outro aparelho. Confira e tente de novo.',
   PERMISSION_DENIED:'Esta conta não tem permissão para isto.'};
 const erro=e=>e.name==='QuotaExceededError'?'Acabou o espaço de teste neste aparelho. Use menos fotos no teste.':ERROS[e.message]||ERROS[(e.detalhe||'').split(' ')[0]]||'Não deu certo. Tente de novo em instantes.';
 

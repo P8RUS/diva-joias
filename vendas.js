@@ -1,160 +1,135 @@
-// Painel de vendas da gestão: registrar uma venda, ver o mês, as joias mais vendidas e o que está acabando.
-// As vendas fecham no WhatsApp, então o painel só sabe do que for registrado aqui. Cada venda desconta do estoque na mesma gravação.
-// Uma venda: {id, dia:'2026-12-22', itens:[{id, nome, tipo, q, v, op, tirou}], cliente, forma, pago}. "v" é o preço de uma; "tirou" é quanto saiu do estoque.
+// Vendas da gestão: registrar, procurar, corrigir, cancelar e receber de quem paga depois.
+// As vendas fecham no WhatsApp, então a gestão só sabe do que for registrado aqui. Venda e estoque vão na mesma gravação.
 const Vendas = (() => {
   const $ = i => document.getElementById(i);
-  const FORMAS = { pix: 'Pix', dinheiro: 'Dinheiro', cartao: 'Cartão', depois: 'Vai pagar depois' };
-  const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-  const ACABANDO = 1, DIAS_PARADA = 60;
-  const diaDe = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const hoje = () => diaDe(new Date()), mesDe = v => v.dia.slice(0, 7);
-  const andar = (m, n) => { const [a, b] = m.split('-').map(Number); return diaDe(new Date(a, b - 1 + n, 1)).slice(0, 7); };
-  const nomeMes = m => `${MESES[m.slice(5) - 1].replace(/^./, c => c.toUpperCase())} de ${m.slice(0, 4)}`;
-  const vale = v => v.itens.reduce((s, i) => s + i.v * i.q, 0), pecasDe = v => v.itens.reduce((s, i) => s + i.q, 0);
-  const total = l => l.reduce((s, v) => s + vale(v), 0);
-  const conta = (n, um, muitos) => `${n} ${n === 1 ? um : muitos}`;
-  const curto = n => n >= 1000 ? `R$ ${(n / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil` : `R$ ${Math.round(n)}`;
+  let mes = hoje().slice(0, 7), quais = '', corrige = null, recebe = null;
+  const achar = id => { const v = casa.vendas().find(v => v.id === id); if (!v) throw Error('sumiu'); return v; };
+  const peca = id => casa.pecas().find(p => p.id === id);
+  const novas = (a, b) => b.dia.localeCompare(a.dia) || b.id.localeCompare(a.id);
 
-  let casa, vendas = [], exemplo = null, contadas = [], mes = hoje().slice(0, 7), falha = '', itens = [];
-  const todas = () => exemplo || vendas;
-
-  // Desenho do painel
-  const barra = (parte, inteiro) => `<span class="barra"><i style="width:${Math.max(2, parte / inteiro * 100)}%"></i></span>`;
-  const somar = (l, por) => { const m = new Map(); l.forEach(v => v.itens.forEach(i => { const k = por(i), x = m.get(k) || { k, i, q: 0, v: 0 }; x.q += i.q; x.v += i.q * i.v; m.set(k, x); })); return [...m.values()].sort((a, b) => b.q - a.q || b.v - a.v); };
-  const pecas = () => exemplo ? contadas : casa.dados().pecas, peca = id => pecas().find(p => p.id === id);
+  const linha = v => {
+    const deve = falta(v), pagou = jaPagou(v);
+    const como = v.cancelada ? `<b class="deve">Cancelada em ${diaCurto(v.cancelada)}</b>` : deve ? `<b class="deve">Falta ${pagou ? reais(deve) : 'pagar'}</b>${pagou ? `, já pagou ${reais(pagou)}` : ''}` : v.forma === 'depois' ? 'Já pagou' : FORMAS[v.forma];
+    return `<li data-venda="${v.id}"${v.cancelada ? ' class="cancelada"' : ''}>${imagem(peca(v.itens[0]?.id)?.foto, '', '', 'bola')}
+      <div><span class="nome">${v.itens.map(i => esc((i.q > 1 ? i.q + ' x ' : '') + i.nome + (i.op ? `, ${i.op}` : ''))).join('<br>')}</span><small>${[diaPorExtenso(v.dia), v.cliente && esc(v.cliente), como].filter(Boolean).join(', ')}</small></div>
+      <b class="preco">${reais(vale(v))}</b>${casa.exemplo() ? '' : `<p class="faz">${v.cancelada ? '<button class="link" data-faz="voltar">Voltar com a venda</button>' : `${deve ? '<button class="botao" data-faz="receber">Recebi</button>' : ''}<button class="link" data-faz="corrigir">Corrigir</button><button class="link" data-faz="cancelar">Cancelar venda</button>`}</p>`}</li>`;
+  };
   const desenhar = () => {
-    const l = todas().filter(v => mesDe(v) === mes), antes = todas().filter(v => mesDe(v) === andar(mes, -1)), devem = todas().filter(v => !v.pago);
-    $('faixaexemplo').hidden = !exemplo; $('vender').hidden = !!exemplo || !!falha;
-    $('semvendas').hidden = todas().length > 0; $('comvendas').hidden = !todas().length;
-    $('falhavendas').textContent = falha; $('falhavendas').hidden = !falha; $('textovazio').hidden = !!falha;
-    if (!todas().length) return;
+    const todas = casa.vendas(), l = valem(todas).filter(v => v.dia.startsWith(mes)), devem = todas.filter(falta), q = simples($('procuravenda').value.trim());
+    $('vender').hidden = casa.exemplo(); $('semvendas').hidden = todas.length > 0; $('comvendas').hidden = !todas.length;
+    if (!todas.length) return;
     $('qualmes').textContent = nomeMes(mes); $('mesdepois').disabled = mes >= hoje().slice(0, 7);
     $('numeros').innerHTML = [
-      [reais(total(l)), 'vendido no mês', `Em ${MESES[andar(mes, -1).slice(5) - 1]}: ${reais(total(antes))}`],
+      [reais(total(l)), 'vendido no mês', `Em ${MESES[andarMes(mes, -1).slice(5) - 1]}: ${reais(total(valem(todas).filter(v => v.dia.startsWith(andarMes(mes, -1)))))}`],
       [l.reduce((s, v) => s + pecasDe(v), 0), 'joias vendidas', `em ${conta(l.length, 'venda', 'vendas')}`],
-      [l.length ? reais(total(l) / l.length) : 'R$ 0', 'em média, por venda', ''],
-      [reais(total(devem)), 'para receber', devem.length ? `de ${conta(devem.length, 'venda', 'vendas')}, somando todos os meses` : 'Ninguém está devendo'],
+      [reais(devem.reduce((s, v) => s + falta(v), 0)), 'para receber', devem.length ? `de ${conta(devem.length, 'venda', 'vendas')}, somando todos os meses` : 'Ninguém está devendo'],
     ].map(([n, t, d]) => `<div><b>${n}</b><span>${t}</span><small>${d}</small></div>`).join('');
-
-    const seis = Array.from({ length: 6 }, (_, i) => andar(mes > andar(hoje().slice(0, 7), -5) ? hoje().slice(0, 7) : mes, i - 5)).map(m => ({ m, v: total(todas().filter(x => mesDe(x) === m)) }));
-    const alto = Math.max(1, ...seis.map(x => x.v));
-    $('meses').innerHTML = seis.map(({ m, v }) => `<button data-mes="${m}" aria-pressed="${m === mes}" aria-label="${nomeMes(m)}: ${reais(v)}" title="${nomeMes(m)}: ${reais(v)}"><span class="valor">${v ? curto(v) : ''}</span><i style="--v:${v / alto}"></i><span>${MESES[m.slice(5) - 1].slice(0, 3)}</span></button>`).join('');
-
-    const top = somar(l, i => i.id).slice(0, 5), vazio = '<p class="nota">Nenhuma venda neste mês.</p>';
-    $('campeas').innerHTML = top.map(x => `<li>${imagem(peca(x.k)?.foto, '', '', 'bola')}<div><span class="nome">${esc(peca(x.k)?.nome || x.i.nome)}</span>${barra(x.q, top[0].q)}<small>${conta(x.q, 'vendida', 'vendidas')}, ${reais(x.v)}</small></div></li>`).join('') || vazio;
-    const tipos = somar(l, i => i.tipo);
-    $('portipo').innerHTML = tipos.map(x => `<li><div><span class="nome">${TIPOS[x.k] || 'Outras'}</span>${barra(x.q, tipos[0].q)}<small>${conta(x.q, 'joia', 'joias')}, ${reais(x.v)}</small></div></li>`).join('') || vazio;
-
-    // O que pede atenção olha para o estoque de hoje. "Parada" só faz sentido depois de um tempo registrando vendas
-    const limite = diaDe(new Date(Date.now() - DIAS_PARADA * 864e5)), saiu = new Set(todas().filter(v => v.dia >= limite).flatMap(v => v.itens.map(i => i.id)));
-    const casaPecas = pecas().filter(p => !p.escondida), acabando = casaPecas.filter(p => p.estoque != null && p.estoque <= ACABANDO);
-    const paradas = todas().some(v => v.dia <= limite) ? casaPecas.filter(p => p.estoque > 0 && !saiu.has(p.id)) : [];
-    const grupo = (t, d, g, diz) => g.length ? `<h3>${t}</h3><p class="nota">${d}</p><ul class="fotos-pequenas">${g.slice(0, 4).map(p => `<li>${imagem(p.foto, '', '', 'bola')}<div><span class="nome">${esc(p.nome)}</span><small>${diz(p)}</small></div></li>`).join('')}</ul>${g.length > 4 ? `<p class="nota">E mais ${g.length - 4}.</p>` : ''}` : '';
-    $('atencao').innerHTML = grupo('Acabando', 'Hora de pedir mais.', acabando, p => p.estoque ? 'Última no estoque' : 'Esgotada') + grupo('Paradas', `Nenhuma venda nos últimos ${DIAS_PARADA} dias. Que tal um story?`, paradas, p => `${p.estoque} no estoque`)
-      || `<p class="nota">${casaPecas.some(p => p.estoque != null) ? 'Tudo certo com o estoque.' : 'Conte as joias na parte Estoque e aqui aparece o que está acabando.'}</p>`;
-
-    $('ultimas').innerHTML = [...l].sort((a, b) => b.dia.localeCompare(a.dia) || b.id.localeCompare(a.id)).map(v => `<li data-venda="${v.id}"><span class="dia">${v.dia.slice(8)}/${v.dia.slice(5, 7)}</span>
-      <div><span class="nome">${v.itens.map(i => esc((i.q > 1 ? i.q + ' x ' : '') + i.nome + (i.op ? `, ${i.op}` : ''))).join('<br>')}</span><small>${[v.cliente && esc(v.cliente), v.pago ? (v.forma === 'depois' ? 'Já pagou' : FORMAS[v.forma]) : '<b class="deve">Falta pagar</b>'].filter(Boolean).join(', ')}</small></div>
-      <b class="preco">${reais(vale(v))}</b>${exemplo ? '' : `<p class="faz">${v.pago ? '' : '<button class="link" data-faz="pagou">Já pagou</button>'}<button class="link" data-faz="desfazer">Desfazer venda</button></p>`}</li>`).join('') || vazio;
+    const canceladas = todas.filter(v => v.cancelada);
+    $('quaisvendas').innerHTML = [['', 'Por mês'], ['deve', `Falta pagar (${devem.length})`], ['canceladas', `Canceladas (${canceladas.length})`]].map(([k, t]) => `<button data-quais="${k}" aria-pressed="${k === quais && !q}">${t}</button>`).join('');
+    // Quem deve há mais tempo aparece primeiro. A procura olha todos os meses
+    const mostra = q ? todas.filter(v => simples([v.cliente, ...v.itens.map(i => i.nome)].join(' ')).includes(q)).sort(novas) : quais === 'deve' ? [...devem].sort((a, b) => -novas(a, b)) : (quais ? canceladas : l).sort(novas);
+    $('demes').hidden = !!quais || !!q;
+    $('ultimas').innerHTML = mostra.map(linha).join('') || `<li class="nota">${q ? 'Nenhuma venda com esse nome.' : quais === 'deve' ? 'Ninguém está devendo.' : quais ? 'Nenhuma venda cancelada.' : 'Nenhuma venda neste mês.'}</li>`;
     carregarFotos($('vendas'));
   };
 
-  // Vendas inventadas, sempre as mesmas para o mesmo dia, só na tela: nada é guardado
-  const inventar = () => {
-    let s = 7; contadas = casa.dados().pecas.map((p, i) => ({ ...p, estoque: [4, 0, 3, 1, 6, 2, 5][i % 7] }));
-    const sorte = n => (s = s * 16807 % 2147483647) % n, l = [];
-    const nomes = ['Cliente A', 'Cliente B', 'Cliente C', 'Cliente D', ''], formas = ['pix', 'pix', 'cartao', 'dinheiro', 'depois'];
-    for (let m = 0; m < 6; m++) for (let k = 0; k < 15 - m * 2 + sorte(4); k++) {
-      const d = new Date(); m ? d.setMonth(d.getMonth() - m, 1 + sorte(28)) : d.setDate(1 + sorte(d.getDate()));
-      const p = contadas[Math.floor((sorte(1000) / 1000) ** 2.5 * contadas.length * .7)], forma = formas[sorte(5)];
-      l.push({ id: `x${m}-${k}`, dia: diaDe(d), itens: [{ id: p.id, nome: p.nome, tipo: p.tipo, q: 1 + (sorte(6) === 0), v: p.preco || 49.9 + 10 * sorte(18) }], cliente: nomes[sorte(5)], forma, pago: forma !== 'depois' || m > 1 });
-    }
-    return l;
-  };
-
-  // Registrar venda
-  const pintarItens = () => {
-    $('itensvenda').innerHTML = itens.map((i, n) => {
-      const p = peca(i.id), ops = [...(p.cores?.length > 1 ? p.cores : []), ...(p.tamanhos?.length > 1 ? p.tamanhos : [])];
-      return `<li data-n="${n}">${imagem(p.foto, '', '', 'bola')}<div><span class="nome">${esc(p.nome)}</span>
-        ${ops.length ? `<label>Qual foi?<select data-op><option value="">Não sei</option>${ops.map(o => `<option${o === i.op ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>` : ''}
-        <div class="rapido"><label><span>Preço de uma</span><input data-v inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="280,00" value="${esc(i.texto)}"></label>
-        <div class="quanto"><span>Quantas</span><div><button type="button" data-mais="-1" aria-label="Uma a menos">−</button><output>${i.q}</output><button type="button" data-mais="1" aria-label="Uma a mais">+</button></div></div></div>
-        ${p.estoque != null && i.q > p.estoque ? `<small class="deve">No estoque ${p.estoque === 1 ? 'só tem 1' : p.estoque ? `só tem ${p.estoque}` : 'não tem nenhuma'}. Pode salvar, se vendeu mesmo.</small>` : ''}
-        <button type="button" class="link" data-tira>Tirar</button></div></li>`;
-    }).join('');
-    $('escolhajoia').querySelector('span').textContent = itens.length ? 'Vendeu mais alguma?' : 'Qual joia vendeu?';
-    $('fimvenda').hidden = $('totalvenda').parentNode.hidden = !itens.length; procurar(); somaVenda(); carregarFotos($('itensvenda'));
-  };
-  const somaVenda = () => { $('totalvenda').textContent = reais(itens.reduce((s, i) => s + (casa.lerPreco(i.texto) || 0) * i.q, 0)); };
-  const procurar = () => {
-    const q = casa.simples($('procurajoia').value.trim());
-    const l = q ? casa.dados().pecas.filter(p => casa.simples([p.nome, TIPOS[p.tipo], ...(p.cores || [])].join(' ')).includes(q)) : itens.length ? [] : casa.dados().pecas;
-    $('achadas').innerHTML = l.slice(0, q ? 12 : 6).map(p => `<li><button type="button" data-poe="${p.id}">${imagem(p.foto, '', '', 'bola')}<span>${esc(p.nome)}<small>${[p.preco ? reais(p.preco) : 'sem preço', p.estoque != null && (p.estoque ? `${p.estoque} no estoque` : 'esgotada')].filter(Boolean).join(', ')}</small></span></button></li>`).join('') || (q ? '<li class="nota">Nenhuma joia com esse nome.</li>' : '');
-    carregarFotos($('achadas'));
-  };
-  const abrirVenda = () => {
-    const f = $('formvenda'); f.reset(); itens = []; casa.recado(f, ''); f.dia.value = f.dia.max = hoje(); pintarItens();
+  // Registrar e corrigir usam a mesma janela
+  const antes = id => corrige?.itens.filter(i => i.id === id).reduce((s, i) => s + (i.tirou || 0), 0) || 0;
+  const escolha = Escolha({
+    lista: 'itensvenda', busca: 'procurajoia', achadas: 'achadas', pergunta: 'perguntavenda', comPreco: true, opcoes: true,
+    aviso: (p, i) => { const tem = p.estoque == null ? null : p.estoque + antes(p.id); return tem != null && i.q > tem ? `<b class="deve">No estoque ${tem === 1 ? 'só tem 1' : tem ? `só tem ${tem}` : 'não tem nenhuma'}. Pode salvar, se vendeu mesmo.</b>` : ''; },
+    mudou: itens => { $('fimvenda').hidden = $('totalvenda').parentNode.hidden = !itens.length; $('totalvenda').textContent = reais(itens.reduce((s, i) => s + (lerPreco(i.texto) || 0) * i.q, 0)); },
+  });
+  const abrir = v => {
+    const f = $('formvenda'); f.reset(); corrige = v?.id ? v : null; recado(f, ''); $('tv').textContent = corrige ? 'Corrigir venda' : 'Registrar venda'; f.dia.max = hoje(); f.dia.value = corrige?.dia || hoje();
+    f.cliente.value = corrige?.cliente || ''; f.forma.value = corrige?.forma || 'pix';
+    $('clientes').innerHTML = [...new Set(casa.vendas().map(v => v.cliente).filter(Boolean))].sort().map(n => `<option value="${esc(n)}">`).join('');
+    escolha.comecar(corrige ? corrige.itens.map(i => ({ id: i.id, nome: i.nome, tipo: i.tipo, q: i.q, op: i.op || '', texto: emTexto(i.v) })) : []);
     $('venda').showModal(); $('venda').scrollTop = 0;
   };
-  // Só muda o estoque das joias que alguém contou; nunca fica menor que zero
-  const mexerEstoque = (d, l) => ({ ...d, pecas: d.pecas.map(p => { const n = l.filter(i => i.id === p.id).reduce((s, i) => s + i.n, 0); return n && p.estoque != null ? { ...p, estoque: Math.max(0, p.estoque + n) } : p; }) });
-  const salvarVenda = f => casa.ocupar(f, async () => {
-    if (!itens.length) return casa.recado(f, 'Escolha a joia que vendeu.');
-    const ruim = itens.findIndex(i => !(casa.lerPreco(i.texto) > 0));
-    if (ruim >= 0) { casa.recado(f, 'Escreva por quanto vendeu, só o número, como 280,00.'); return $('itensvenda').children[ruim].querySelector('[data-v]').focus(); }
-    if (!f.dia.value || f.dia.value > hoje()) { casa.recado(f, 'Confira o dia da venda.'); return f.dia.focus(); }
-    const v = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), dia: f.dia.value, cliente: f.cliente.value.trim(), forma: f.forma.value, pago: f.forma.value !== 'depois' };
-    await casa.gravarCom(d => {
-      v.itens = itens.map(i => { const p = d.pecas.find(p => p.id === i.id) || peca(i.id); return { id: i.id, nome: p.nome, tipo: p.tipo, q: i.q, v: casa.lerPreco(i.texto), ...(i.op && { op: i.op }), ...(p.estoque != null && { tirou: Math.min(p.estoque, i.q) }) }; });
-      return mexerEstoque(d, v.itens.map(i => ({ id: i.id, n: -(i.tirou || 0) })));
-    }, () => ({ por: v }));
-    vendas.push(v); mes = mesDe(v); $('venda').close(); desenhar(); casa.avisar('Venda registrada.');
+  // Devolve ao estoque o que a venda tinha tirado e tira o que ela leva agora. Joia que ninguém contou fica como está, e nunca passa de zero
+  const refazer = (pecas, velhos, novos) => {
+    const feitos = novos.map(i => ({ ...i })), volta = id => velhos.filter(i => i.id === id).reduce((s, i) => s + (i.tirou || 0), 0);
+    const lista = pecas.map(p => {
+      if (p.estoque == null) return p;
+      let tem = p.estoque + volta(p.id);
+      feitos.filter(i => i.id === p.id).forEach(i => { i.tirou = Math.min(tem, i.q); tem -= i.tirou; });
+      return tem === p.estoque ? p : { ...p, estoque: tem };
+    });
+    return [lista, feitos];
+  };
+  const salvar = f => ocupar(f, async () => {
+    const ruim = escolha.conferir(); if (ruim) return recado(f, ruim);
+    if (!f.dia.value || f.dia.value > hoje()) { recado(f, 'Confira o dia da venda.'); return f.dia.focus(); }
+    const id = corrige?.id || novoId(), itens = escolha.itens().map(i => { const p = peca(i.id) || i; return { id: i.id, nome: p.nome, tipo: p.tipo, q: i.q, v: lerPreco(i.texto), ...(i.op && { op: i.op }) }; });
+    const nova = { id, dia: f.dia.value, hora: corrige ? corrige.hora || '' : agora(), cliente: f.cliente.value.trim(), forma: f.forma.value };
+    if (nova.forma === 'depois' && corrige?.recebeu) nova.recebeu = corrige.recebeu;
+    if (jaPagou(nova) > itens.reduce((s, i) => s + i.v * i.q, 0) + .001) return recado(f, `Esta cliente já pagou ${reais(jaPagou(nova))}. O total não pode ficar menor que isso.`);
+    const corrigindo = !!corrige;
+    await casa.gravar(d => {
+      const velha = corrigindo ? achar(id) : null; if (velha?.cancelada) throw Error('sumiu');
+      const [pecas, feitos] = refazer(d.pecas, velha?.itens || [], itens), v = { ...nova, itens: feitos };
+      v.pago = v.forma !== 'depois' || (velha?.forma === 'depois' && velha.pago && !velha.recebeu) || (!!v.recebeu && jaPagou(v) >= vale(v) - .001);
+      return { d: { ...d, pecas }, mudancas: [{ onde: 'vendas', por: v }] };
+    });
+    mes = nova.dia.slice(0, 7); quais = ''; $('procuravenda').value = ''; $('venda').close(); casa.desenhar(); avisar(corrigindo ? 'Venda corrigida.' : 'Venda registrada.');
+  });
+  const mudar = (id, muda) => casa.gravar(d => { const v = achar(id), r = muda(v, d); return { d: r.d || d, mudancas: [{ onde: 'vendas', por: r.v }] }; });
+  const cancelar = async v => {
+    if (!await confirmar('Cancelar esta venda?', 'As joias voltam para o estoque e o valor sai das contas. Ela fica guardada em Canceladas, e dá para voltar atrás.', 'Cancelar a venda', 'Deixar como está')) return;
+    await mudar(v.id, (v, d) => ({ v: { ...v, cancelada: hoje() }, d: v.cancelada ? d : { ...d, pecas: refazer(d.pecas, v.itens, [])[0] } }));
+    avisar('Venda cancelada. As joias voltaram para o estoque.');
+  };
+  const voltar = async v => {
+    await mudar(v.id, (v, d) => { if (!v.cancelada) return { v }; const { cancelada, ...resto } = v, [pecas, itens] = refazer(d.pecas, [], v.itens.map(({ tirou, ...i }) => i)); return { v: { ...resto, itens }, d: { ...d, pecas } }; });
+    avisar('A venda voltou, e as joias saíram do estoque de novo.');
+  };
+
+  // Recebimento, inteiro ou em partes
+  const abrirReceber = v => {
+    const f = $('formrecebe'); f.reset(); recebe = v.id; recado(f, ''); f.valor.value = emTexto(falta(v)); f.dia.value = f.dia.max = hoje();
+    $('dequem').textContent = `${v.cliente ? v.cliente + ', ' : ''}venda de ${diaCurto(v.dia)}. Falta ${reais(falta(v))}.`;
+    $('jarecebeu').innerHTML = (v.recebeu || []).map((r, n) => `<li>${diaCurto(r.dia)}: ${reais(r.v)}, ${FORMAS[r.forma]} <button type="button" class="link" data-menos="${n}">Tirar</button></li>`).join('');
+    $('receber').showModal();
+  };
+  const receber = f => ocupar(f, async () => {
+    const n = lerPreco(f.valor.value);
+    if (!(n > 0)) { recado(f, 'Escreva quanto recebeu, só o número, como 50,00.'); return f.valor.focus(); }
+    if (!f.dia.value || f.dia.value > hoje()) { recado(f, 'Confira o dia.'); return f.dia.focus(); }
+    if (n > falta(achar(recebe)) + .001) { recado(f, `Só falta ${reais(falta(achar(recebe)))}.`); return f.valor.focus(); }
+    const r = { dia: f.dia.value, v: n, forma: f.forma.value };
+    await mudar(recebe, v => { if (n > falta(v) + .001) throw Error('sumiu'); const x = { ...v, recebeu: [...(v.recebeu || []), r] }; x.pago = !falta(x); return { v: x }; });
+    const resta = falta(achar(recebe)); $('receber').close(); casa.desenhar(); avisar(resta ? `Anotado. Ainda falta ${reais(resta)}.` : 'Anotado. Esta venda está paga.');
   });
 
-  const ligar = () => {
-    $('vender').onclick = $('vender2').onclick = abrirVenda;
-    $('fecharvenda').onclick = () => $('venda').close();
-    $('verexemplo').onclick = () => { exemplo = inventar(); mes = hoje().slice(0, 7); desenhar(); };
-    $('sairexemplo').onclick = () => { exemplo = null; desenhar(); };
-    $('mesantes').onclick = () => { mes = andar(mes, -1); desenhar(); }; $('mesdepois').onclick = () => { mes = andar(mes, 1); desenhar(); };
-    $('meses').onclick = e => { const b = e.target.closest('[data-mes]'); if (!b) return; mes = b.dataset.mes; desenhar(); $('meses').querySelector('[aria-pressed=true]').focus(); };
-    $('procurajoia').oninput = procurar;
-    $('procurajoia').onkeydown = e => { if (e.key === 'Enter') e.preventDefault(); };
-    $('achadas').onclick = e => {
-      const b = e.target.closest('[data-poe]'); if (!b) return;
-      const id = +b.dataset.poe, ja = itens.find(i => i.id === id), p = peca(id);
-      ja && !(p.cores?.length > 1 || p.tamanhos?.length > 1) ? ja.q++ : itens.push({ id, q: 1, op: '', texto: casa.emTexto(p.preco) });
-      $('procurajoia').value = ''; pintarItens(); $('itensvenda').scrollIntoView({ block: 'nearest' });
-    };
-    $('itensvenda').addEventListener('input', e => { const i = itens[e.target.closest('li').dataset.n]; if ('v' in e.target.dataset) i.texto = e.target.value; if ('op' in e.target.dataset) i.op = e.target.value; somaVenda(); });
-    $('itensvenda').addEventListener('keydown', e => { if (e.key === 'Enter' && 'v' in e.target.dataset) { e.preventDefault(); e.target.blur(); } });
-    $('itensvenda').addEventListener('click', e => {
-      const li = e.target.closest('li'), n = li && +li.dataset.n;
-      if (e.target.dataset.mais) { itens[n].q = Math.min(99, Math.max(1, itens[n].q + +e.target.dataset.mais)); pintarItens(); $('itensvenda').children[n].querySelector(`[data-mais="${e.target.dataset.mais}"]`).focus(); }
-      if ('tira' in e.target.dataset) { itens.splice(n, 1); pintarItens(); }
-    });
-    $('formvenda').addEventListener('input', () => casa.recado($('formvenda'), ''));
-    $('formvenda').onsubmit = e => { e.preventDefault(); salvarVenda(e.target); };
-    $('ultimas').onclick = async e => {
-      const b = e.target.closest('[data-faz]'); if (!b) return;
-      const v = vendas.find(v => v.id === b.closest('[data-venda]').dataset.venda);
-      if (b.dataset.faz === 'desfazer' && !b.dataset.certeza) { b.dataset.certeza = 1; b.textContent = 'Tocar de novo para apagar esta venda'; return; }
-      b.disabled = true;
-      try {
-        if (b.dataset.faz === 'pagou') { const nova = { ...v, pago: true }; await casa.gravarCom(d => d, () => ({ por: nova, muda: true })); Object.assign(v, nova); casa.avisar('Anotado. Esta venda está paga.'); }
-        else { await casa.gravarCom(d => mexerEstoque(d, v.itens.map(i => ({ id: i.id, n: i.tirou || 0 }))), () => ({ tirar: v.id })); vendas = vendas.filter(x => x !== v); casa.avisar('Venda apagada. As joias voltaram para o estoque.'); }
-        desenhar();
-      } catch (x) { b.disabled = false; casa.avisar(casa.erro(x)); }
-    };
+  // Planilha com todas as vendas, para abrir no Excel
+  const planilha = () => {
+    const c = t => { t = String(t ?? ''); return `"${(/^[=+\-@]/.test(t) ? "'" + t : t).replace(/"/g, '""')}"`; }, n = v => c(v.toFixed(2).replace('.', ','));
+    const l = [...casa.vendas()].sort(novas).flatMap(v => v.itens.map(i => [c(v.dia.split('-').reverse().join('/')), c(v.cliente), c(i.nome), c(i.op), c(i.q), n(i.v), n(i.v * i.q), c(FORMAS[v.forma]), c(v.cancelada ? 'cancelada' : falta(v) ? 'falta pagar' : 'paga')].join(';')));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + ['Dia;Cliente;Joia;Cor ou tamanho;Quantas;Preço de uma;Total;Pagamento;Situação', ...l].join('\r\n')], { type: 'text/csv' }));
+    a.download = `vendas-diva-joias-${hoje()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
   };
 
-  let ligado = false;
-  const abrir = async c => {
-    casa = c; if (!ligado) { ligar(); ligado = true; }
-    try { vendas = await Dados.lerVendas(); falha = ''; }
-    catch (e) { vendas = []; falha = e.message === 'PERMISSION_DENIED' ? 'O registro de vendas ainda não foi ligado para esta conta.' : 'Não consegui buscar as vendas. ' + casa.erro(e); }
-    desenhar();
+  const ligar = () => {
+    $('vender').onclick = $('vender2').onclick = () => abrir();
+    $('fecharvenda').onclick = () => $('venda').close(); $('fecharrecebe').onclick = () => $('receber').close();
+    $('mesantes').onclick = () => { mes = andarMes(mes, -1); desenhar(); }; $('mesdepois').onclick = () => { mes = andarMes(mes, 1); desenhar(); };
+    $('quaisvendas').onclick = e => { const b = e.target.closest('[data-quais]'); if (!b) return; quais = b.dataset.quais; $('procuravenda').value = ''; desenhar(); $('quaisvendas').querySelector('[aria-pressed=true]').focus(); };
+    $('procuravenda').oninput = desenhar; $('planilha').onclick = planilha;
+    $('formvenda').addEventListener('input', () => recado($('formvenda'), '')); $('formvenda').onsubmit = e => { e.preventDefault(); salvar(e.target); };
+    $('formrecebe').addEventListener('input', () => recado($('formrecebe'), '')); $('formrecebe').onsubmit = e => { e.preventDefault(); receber(e.target); };
+    $('jarecebeu').onclick = async e => {
+      const n = e.target.dataset.menos; if (n == null) return; e.target.disabled = true;
+      try { await mudar(recebe, v => { const recebeu = v.recebeu.filter((_, i) => i !== +n), x = { ...v, recebeu }; x.pago = !falta({ ...x, pago: false }); return { v: x }; }); abrirReceber2(); casa.desenhar(); } catch (x) { recado($('formrecebe'), erro(x)); }
+    };
+    $('ultimas').onclick = async e => {
+      const b = e.target.closest('[data-faz]'); if (!b) return;
+      const v = achar(b.closest('[data-venda]').dataset.venda), faz = b.dataset.faz;
+      if (faz === 'corrigir') return abrir(v); if (faz === 'receber') return abrirReceber(v);
+      b.disabled = true;
+      try { await (faz === 'cancelar' ? cancelar(v) : voltar(v)); casa.desenhar(); } catch (x) { avisar(erro(x)); } finally { b.disabled = false; }
+    };
   };
-  return { abrir, desenhar: () => casa && desenhar() };
+  const abrirReceber2 = () => { $('receber').close(); abrirReceber(achar(recebe)); };
+  return { ligar, desenhar, registrar: () => abrir(), devem() { quais = 'deve'; $('procuravenda').value = ''; }, doMes() { quais = ''; mes = hoje().slice(0, 7); $('procuravenda').value = ''; } };
 })();

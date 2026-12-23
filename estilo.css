@@ -236,3 +236,4 @@ dialog{border:0;background:var(--papel);color:var(--tinta)}dialog::backdrop{back
   #joia{padding-top:.5rem}#peca{grid-template-columns:minmax(0,1fr);gap:1.25rem}.vista{margin-inline:calc(var(--lado)*-1)}.vista .foto,.vista .rolo img{aspect-ratio:auto;height:min(100vw,50svh)}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*:not(.anda){transition:none!important}}
+#equipe button{text-decoration:underline;text-underline-offset:4px;min-height:2.75rem;font-size:1.125rem}#pedido{margin:0;font-size:1.125rem;line-height:1.5}#pedido b{font-size:1.75rem;font-weight:400}

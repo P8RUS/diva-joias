@@ -1,5 +1,5 @@
 // Entrar, criar conta e minha conta, no próprio site: #/entrar, #/criar e #/conta.
-// O mesmo login serve para a loja: quem está na lista das regras do Firebase cai na gestão (painel.html).
+// O mesmo login serve para a loja: quem é administrador (firestore.rules) cai na gestão (painel.html).
 // A cliente guarda só o nome e a sacola, num documento que ninguém mais lê: clientes/{uid}.
 const Conta = (() => {
   const $ = i => document.getElementById(i), PASSOS = ['entrar', 'criar', 'conta'];
@@ -31,9 +31,23 @@ const Conta = (() => {
     passo = t; desenhar();
     voltando.then(() => { if (passo !== t || !location.hash.startsWith('#/' + t)) return; if (loja) location.replace('painel.html'); else if (quem && t !== 'conta') location.replace('#/conta'); else if (!quem && t === 'conta') location.replace('#/entrar'); });
   };
+  // Quem trabalha na loja pede pela própria conta. O número aparece nas duas telas, para o administrador saber que liberou a pessoa certa
+  const mostrarPedido = p => {
+    $('pedir').hidden = !!p; $('pedido').hidden = !p;
+    if (p) $('pedido').innerHTML = `Pedido enviado. O seu número é <b>${esc(p.codigo)}</b>. Mostre para quem já cuida da gestão. Depois que a pessoa liberar, <button type="button" id="jaliberou">toque aqui para entrar</button>.`;
+  };
+  $('pedir').onclick = async () => {
+    const b = $('pedir'), r = $('recadoconta'), p = { nome: quem.nome || 'Sem nome', codigo: String(1000 + crypto.getRandomValues(new Uint16Array(1))[0] % 9000) };
+    r.textContent = ''; b.disabled = true;
+    try { await Dados.pedirAcesso(p); mostrarPedido(p); } catch (x) { r.textContent = erro(x); } finally { b.disabled = false; }
+  };
+  $('pedido').onclick = async e => {
+    if (e.target.id !== 'jaliberou') return;
+    try { if (await Dados.daLoja()) location.href = 'painel.html'; else $('recadoconta').textContent = 'Ainda não liberaram. Peça para abrirem Ajustes, na gestão.'; } catch (x) { $('recadoconta').textContent = erro(x); }
+  };
   const chegar = async novo => {
     loja = await Dados.daLoja(); if (loja) return;
-    const c = await Dados.lerConta(); quem = c || { nome: '', sacola: [] }; juntar(novo || mexeu);
+    const c = await Dados.lerConta(); quem = c || { nome: '', sacola: [] }; juntar(novo || mexeu); Dados.lerPedido().then(mostrarPedido, () => {});
   };
 
   f.onsubmit = async e => {
