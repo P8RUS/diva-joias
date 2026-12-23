@@ -113,14 +113,14 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:4px;color:va
 .rolo>*{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}.rolo img{width:100%;aspect-ratio:4/5;object-fit:cover}
 .controles{position:absolute;right:.375rem;bottom:.375rem;display:flex;align-items:center;color:#fff}.controles button{width:2.75rem;height:2.75rem;display:grid;place-items:center}.controles svg{width:1.375rem;height:1.375rem;stroke-width:2}.controles,.conta{filter:drop-shadow(0 0 3px #000a)}
 .conta{position:absolute;left:1rem;bottom:.9375rem;color:#fff;font-size:1rem;font-weight:400}.controles :focus-visible,.rolo:focus-visible{outline-color:#fff;outline-offset:-4px}
-/* Carrossel 3D no mar: cada foto tem moldura de água, e a lua dá a volta na roda, por trás e pela frente */
+/* Carrossel 3D no mar: cada foto tem moldura de água, e uma lua só, cortada, fica parada no céu, no fundo */
 .emroda{position:relative;overflow:hidden;background:#3f2614;padding:4rem max(1.5rem,calc((100vw - 96rem)/2)) 4.5rem;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 2rem}.emroda>:not(.mar){position:relative}
 .emroda>h2{grid-column:1/-1;text-align:center;color:var(--areia);font-size:clamp(2.2rem,3.4vw,3.6rem)}
 .emroda [data-info]{text-align:center}.emroda .nome{margin-top:.25rem;font-size:1.5rem}
 .palco{height:calc(var(--f)*1.86);display:grid;place-items:center;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.palco:active{cursor:grabbing}
 .giro{--f:clamp(9.5rem,17vw,20rem)}.roda{position:relative;width:var(--f);height:calc(var(--f)*1.25);transform-style:preserve-3d;-webkit-transform-style:preserve-3d;will-change:transform}
 .roda button{position:absolute;inset:0;padding:calc(var(--f)*.045);background:url(img/mar.webp) 50% 100%/260% auto;box-shadow:inset 0 0 0 1px #e3a127;-webkit-touch-callout:none}.roda img{width:100%;height:100%;object-fit:cover}
-.roda .orbita{position:absolute;left:50%;top:50%;width:calc(var(--f)*.4);height:calc(var(--f)*.4);margin:calc(var(--f)*-.2) 0 0 calc(var(--f)*-.2);pointer-events:none}
+.emroda>.lua-fundo{position:absolute;left:50%;top:32%;width:10vw;max-width:13rem;height:auto;transform:translate(-50%,-50%)}
 .comandos{display:flex;justify-content:center;color:var(--areia)}.comandos button{width:3rem;height:2.75rem;display:grid;place-items:center}.comandos svg{width:1.375rem;height:1.375rem}
 
 /* Qual Diva é você hoje? */
@@ -203,6 +203,7 @@ dialog{border:0;background:var(--papel);color:var(--tinta)}dialog::backdrop{back
 .saidas{display:flex;justify-content:space-between;gap:1rem;margin:0}.saidas>:not([hidden]){display:flex;align-items:center;min-height:2.75rem;text-decoration:underline;text-underline-offset:4px;font-size:1.125rem}.saidas>[hidden]{display:none}
 @media(max-width:700px){#conta-pagina:not([hidden]){grid-template-columns:minmax(0,1fr)}#conta-pagina .capa-lua{order:2;flex-direction:row;gap:1.25rem;padding:1.375rem 1.25rem}#conta-pagina .capa-lua img{width:7rem}#conta-pagina .capa-lua p{font-size:1.75rem}#conta-pagina .porta{padding:2rem 1.25rem 2.5rem}#conta-pagina h1{font-size:2.125rem}}
 @media(max-width:1000px){
+  .emroda{padding-top:10.5rem}.emroda>.lua-fundo{top:6rem;width:7rem}
   #peca{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem}.dados{position:static;padding-top:0}
   .banners{--h:clamp(26rem,58vw,38rem)}
   .giro{--f:24vw}.altar,.familia{grid-template-columns:minmax(0,1fr)}.familia .trio{order:0}
@@ -223,7 +224,7 @@ dialog{border:0;background:var(--papel);color:var(--tinta)}dialog::backdrop{back
   #lista .cabeca{display:grid;grid-template-columns:1fr auto;gap:0 .875rem;margin-bottom:.875rem}#lista h1{grid-column:1/-1}#quantas{align-self:center;line-height:1.25}
   .filtros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.125rem .875rem}.filtros label{padding:.5rem 0}
   .destaque{grid-template-columns:minmax(0,1fr);gap:1.875rem;margin-top:3.25rem;padding-block:1.125rem 2.125rem}.capa h2{left:1.375rem;top:1.25rem;font-size:2.25rem}
-  .emroda{grid-template-columns:minmax(0,1fr);padding:3rem 0 3.5rem;gap:2rem}.giro{--f:min(52vw,17rem)}
+  .emroda{grid-template-columns:minmax(0,1fr);padding:10.5rem 0 3.5rem;gap:2rem}.giro{--f:min(52vw,17rem)}
   .divas{gap:2rem .75rem;grid-template-columns:repeat(2,minmax(0,1fr))}.divas .foto{aspect-ratio:4/5}.texto .nome{font-size:1.4375rem}.texto{font-size:1.0625rem}
   .altar{margin-top:3.5rem;padding-block:3.25rem;gap:2rem}.familia{margin-top:0}.altar p{margin:1rem 0 1.5rem}.trio{gap:.5rem}
   .sobre{grid-template-columns:minmax(0,1fr);padding-block:2.75rem}.retrato{max-width:12.5rem}

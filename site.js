@@ -81,9 +81,9 @@ const desenharExposicao=()=>{
   const v=EXPOSICAO.map(x=>({...x,pecas:x.pecas.map(id=>pecas.find(p=>p.id===id)).filter(p=>p?.fotos?.length>1)})).filter(x=>x.pecas.length),s=$('exposicao'),chave=v.map(x=>x.pecas.map(p=>p.id)).join('|');
   if(s.dataset.pecas!==chave){
     s.dataset.pecas=chave;
-    s.innerHTML=v.map((x,i)=>`<section class="destaque${x.giro?' emroda':''}" id="vitrine${i}" aria-labelledby="tv${i}">${x.giro?`<canvas class="mar" aria-hidden="true"></canvas><h2 id="tv${i}">${esc(x.titulo)}</h2>`:`<div class="capa"><img src="img/destaque/${x.foto}.webp" alt="${esc(x.alt)}" width="900" height="1125" loading="lazy"><h2 id="tv${i}">${esc(x.titulo)}</h2></div>`}${x.pecas.map(p=>`<div>${x.giro?Giro.html(p):Carrossel.html(p)}<div data-info="${p.id}"></div></div>`).join('')}</section>`).join('');
+    s.innerHTML=v.map((x,i)=>`<section class="destaque${x.giro?' emroda':''}" id="vitrine${i}" aria-labelledby="tv${i}">${x.giro?`<canvas class="mar" aria-hidden="true"></canvas><img class="lua-fundo" src="img/lua-fica.webp" alt="" width="960" height="960"><h2 id="tv${i}">${esc(x.titulo)}</h2>`:`<div class="capa"><img src="img/destaque/${x.foto}.webp" alt="${esc(x.alt)}" width="900" height="1125" loading="lazy"><h2 id="tv${i}">${esc(x.titulo)}</h2></div>`}${x.pecas.map(p=>`<div>${x.giro?Giro.html(p):Carrossel.html(p)}<div data-info="${p.id}"></div></div>`).join('')}</section>`).join('');
     s.querySelectorAll('.carrossel').forEach((c,i)=>Carrossel.ligar(c,{rodar:true,espera:i%2*2000}));
-    s.querySelectorAll('.mar').forEach(m=>Mar.ligar(m,{horizonte:.4,lua:()=>[.5,.36,.8]}));
+    s.querySelectorAll('.mar').forEach(m=>Mar.ligar(m,{horizonte:.4,lua:()=>[.5,.36,innerWidth>700?.8:.35]}));
     s.querySelectorAll('.giro').forEach((c,i)=>Giro.ligar(c,i%2*.5));
   }
   v.flatMap(x=>x.pecas).forEach(p=>{s.querySelector(`[data-info="${p.id}"]`).innerHTML=`<h3 class="nome"><button class="abre" data-ver="${p.id}">${esc(p.nome)}</button></h3><p class="preco">${preco(p)}</p>${poe(p)}`});
