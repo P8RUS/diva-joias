@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&display=swap">
 <!-- Só as letras da frase da abertura (FRASE em abertura.js). Se mudar a frase, mude aqui também -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Goudy+Bookletter+1911&text=Como%20umajih%C3%A1delpt.%2Csrc&display=swap">
-<link rel="stylesheet" href="estilo.css?v=6972b07b"></head><body>
+<link rel="stylesheet" href="estilo.css?v=807c70f9"></head><body>
 <script>
 // Abertura com a lua (abertura.js), uma vez por visita. Se algo falhar, a página aparece sozinha em 4 segundos.
 let vista;try{vista=sessionStorage.abertura;sessionStorage.abertura=1}catch{}
@@ -47,13 +47,16 @@ if(!location.hash&&!vista){
 <main id="compra" hidden></main>
 
 <main id="inicio">
-<!-- Entrada: a frase e até 4 peças. Para trocar uma, mude o número da peça (data-ver) e o nome da foto. A 4ª só aparece em tela muito larga -->
-<section class="abertura" aria-labelledby="t1">
-  <div class="frase"><h1 id="t1">A Diva é você.</h1><p>De banho, a gente entende.</p><a class="botao" href="#/todas">Ver as peças</a></div>
-  <button data-ver="23"><img src="img/pecas/corrente-cruz.webp" alt="Colo com corrente dourada e pingente de cruz cravejada" width="800" height="1000" loading="lazy"></button>
-  <button data-ver="22"><img src="img/pecas/brinco-gota-verde.webp" alt="Par de brincos em gota com pedras verdes no expositor" width="800" height="1000" loading="lazy"></button>
-  <button data-ver="38"><img src="img/pecas/argolinha-coracao.webp" alt="Orelha com argolinha dourada e coração cravejado" width="800" height="1000" loading="lazy"></button>
-  <button data-ver="16"><img src="img/pecas/corrente-pontos-de-luz.webp" alt="Colo com corrente dourada de duas voltas e pontos de luz" width="800" height="1000" loading="lazy"></button>
+<!-- Banners: um título, um link e 2 fotos (a 3ª só aparece em tela muito larga). Para mudar, troque o texto, o href e as fotos.
+     Para tirar um banner, apague o <a> inteiro. Cores em data-cor: vazio (bege do fundo da logo) ou marrom (das letras da logo) -->
+<section class="banners" id="banners" aria-label="Banners da loja">
+  <a class="banner ativo" data-cor="" href="#/todas"><span class="dizer"><h1 class="titulo" id="t1">A Diva é você.</h1><span class="ir">Ver as peças</span></span>
+    <img src="img/pecas/colar-tres-coracoes.webp" alt="Colo com camisa branca e corrente com três corações" width="800" height="1000" draggable="false"><img src="img/pecas/argolinha-coracao.webp" alt="Orelha com argolinha dourada e coração cravejado" width="800" height="1000" draggable="false"><img src="img/pecas/corrente-pontos-de-luz.webp" alt="Colo com corrente dourada de duas voltas" width="800" height="1000" draggable="false"></a>
+  <a class="banner" data-cor="marrom" href="#/brinco"><span class="dizer"><h2 class="titulo">Brincos com cor</h2><span class="ir">Ver os brincos</span></span>
+    <img src="img/pecas/brinco-gota-verde.webp" alt="Brincos em gota com pedras verdes" width="800" height="1000" draggable="false" loading="lazy"><img src="img/pecas/brinco-pedras-rosa-roxa.webp" alt="Brincos com pedras rosa e roxas" width="800" height="1000" draggable="false" loading="lazy"><img src="img/pecas/brinco-pedra-laranja.webp" alt="Brincos de pedra laranja no cartão da Diva Joias" width="800" height="1000" draggable="false" loading="lazy"></a>
+  <a class="banner" data-cor="" href="#/fe"><span class="dizer"><h2 class="titulo">Proteção e fé</h2><span class="ir">Ver as peças de fé</span></span>
+    <img src="img/pecas/corrente-cruz.webp" alt="Colo com corrente dourada e pingente de cruz cravejada" width="800" height="1000" draggable="false" loading="lazy"><img src="img/pecas/medalha-madreperola.webp" alt="Colo com medalha oval de Nossa Senhora" width="800" height="1000" draggable="false" loading="lazy"><img src="img/pecas/pingente-nossa-senhora-manto.webp" alt="Pingente dourado do manto de Nossa Senhora" width="800" height="1000" draggable="false" loading="lazy"></a>
+  <div class="marcas"></div>
 </section>
 <!-- Duas fileiras com todas as peças, uma para cada lado, sem parar: montadas em desenharFileiras, no site.js -->
 <section class="fileiras" id="fileiras" aria-label="Todas as peças passando"><div class="fileira"></div><div class="fileira volta"></div><button id="pausar">Pausar as fotos</button></section>
@@ -105,6 +108,6 @@ if(!location.hash&&!vista){
     <a class="botao" id="enviar" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
     <a class="botao claro" id="pagar" href="#/entrega">Ver pagamento (simulação)</a>
     <p class="miudo">Os preços são de demonstração. O valor certo é passado no WhatsApp.</p></div></dialog>
-<script src="pecas.js?v=c5bd3a8c"></script><script src="dados.js?v=ebc93b92"></script><script src="pagamento.js?v=cf980f8f"></script><script src="carrossel.js?v=853afda6"></script><script src="giro.js?v=2107cb4d"></script><script src="abertura.js?v=8f07eca6"></script>
+<script src="pecas.js?v=c5bd3a8c"></script><script src="dados.js?v=ebc93b92"></script><script src="pagamento.js?v=cf980f8f"></script><script src="carrossel.js?v=853afda6"></script><script src="giro.js?v=6a1c91df"></script><script src="banners.js?v=cb397da3"></script><script src="abertura.js?v=8f07eca6"></script>
 <script src="site.js?v=4fa01003"></script>
 </body></html>

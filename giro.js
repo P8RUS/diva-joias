@@ -24,7 +24,7 @@ const Giro = (() => {
     };
     const pintar = () => {
       roda.style.transform = `translateZ(calc(var(--raio)*-1)) rotateX(-6deg) rotateY(${-ang}deg)`;
-      // Quem está atrás escurece para o vinho do fundo
+      // Quem está atrás escurece para o marrom do fundo
       fotos.forEach((f, i) => f.firstChild.style.opacity = (.62 + .38 * Math.cos((i * passo - ang) * Math.PI / 180)).toFixed(3));
     };
     const andar = agora => {
