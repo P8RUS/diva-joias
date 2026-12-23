@@ -50,7 +50,7 @@ const Dados=(()=>{
   return {
     ligado,
     teste:()=>{try{return !ligado&&!!localStorage.divaTeste}catch(e){return false}},
-    apagarTeste(){Object.keys(localStorage).filter(k=>k==='divaTeste'||k.startsWith('divaFoto:')).forEach(k=>localStorage.removeItem(k))},
+    apagarTeste(){Object.keys(localStorage).filter(k=>k==='divaTeste'||k==='divaTesteVendas'||k.startsWith('divaFoto:')).forEach(k=>localStorage.removeItem(k))},
 
     async entrar(email,senha,lembrar){
       const j=await pedir(conta('signInWithPassword'),corpo({email,password:senha,returnSecureToken:true}));
@@ -76,6 +76,26 @@ const Dados=(()=>{
       // Se alguém salvou em outro aparelho nesse meio-tempo, o banco recusa em vez de apagar o trabalho da outra pessoa
       const j=await gravar([{update:{name:`${caminho}/site/catalogo`,fields:{json:{stringValue:json}}},currentDocument:versao?{updateTime:versao}:{exists:false}}]);
       versao=j.writeResults[0].updateTime;
+    },
+    // Vendas: só quem entrou na gestão lê (firestore.rules). Cada uma é um documento
+    async lerVendas(){
+      if(!ligado){try{return JSON.parse(localStorage.divaTesteVendas)}catch(e){return []}}
+      const l=[];let pagina='';
+      do{
+        const j=await pedir(`${base}/vendas?pageSize=300${pagina&&'&pageToken='+encodeURIComponent(pagina)}`,{headers:{Authorization:'Bearer '+await passe()}});
+        (j.documents||[]).forEach(d=>l.push(JSON.parse(d.fields.json.stringValue)));pagina=j.nextPageToken;
+      }while(pagina);
+      return l;
+    },
+    // A venda e o estoque vão na mesma gravação: ou entram os dois, ou nenhum. catalogo vazio: o estoque não mudou
+    async gravarVenda({por,muda,tirar},catalogo){
+      if(!ligado){
+        const l=(await this.lerVendas()).filter(v=>v.id!==(por?.id||tirar));if(por)l.push(por);
+        localStorage.divaTesteVendas=JSON.stringify(l);if(catalogo)await this.salvar(catalogo);return;
+      }
+      const w=[por?{update:{name:`${caminho}/vendas/${por.id}`,fields:{json:{stringValue:JSON.stringify(por)}}},currentDocument:{exists:!!muda}}:{delete:`${caminho}/vendas/${tirar}`}];
+      if(catalogo)w.unshift({update:{name:`${caminho}/site/catalogo`,fields:{json:{stringValue:JSON.stringify(catalogo)}}},currentDocument:versao?{updateTime:versao}:{exists:false}});
+      const j=await gravar(w);if(catalogo)versao=j.writeResults[0].updateTime;
     },
     async salvarFoto(url){
       const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);

@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Área da Regina | Diva Joias</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="versao" content="1d77af5a">
+<meta name="versao" content="f4f40b0d">
 <script>
 // Página velha guardada no navegador? Busca a nova e recarrega, uma vez só. A marca vem de ferramentas/versao.py
 (async()=>{try{
@@ -15,7 +15,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/icone.png" type="image/png"><link rel="apple-touch-icon" href="img/icone-celular.png">
 <link rel="preload" href="letra/libre-caslon-condensed.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=a95a1e74"><link rel="stylesheet" href="painel.css?v=742762cc"></head><body class="fechada">
+<link rel="stylesheet" href="estilo.css?v=a95a1e74"><link rel="stylesheet" href="painel.css?v=5efebb2d"></head><body class="fechada">
 <header><a class="logo" href="index.html" aria-label="Ver o site"><img src="img/logo-p.svg" alt="Diva Joias" width="164" height="132"></a>
   <div class="acoes" id="acoes" hidden><a href="index.html">Ver o site</a><button id="sair">Sair</button></div></header>
 
@@ -36,13 +36,27 @@
 </section>
 
 <section id="casa" hidden>
-  <div class="boasvindas"><div><h1 id="ola"></h1><p>O que vamos mudar hoje?</p>
-    <div class="guias" role="group" aria-label="O que editar"><button data-guia="lista" aria-pressed="true">Estoque</button><button data-guia="empresa" aria-pressed="false">Dados da empresa</button></div></div>
+  <div class="boasvindas"><div><h1 id="ola"></h1><p>O que vamos ver hoje?</p>
+    <div class="guias" role="group" aria-label="O que editar"><button data-guia="vendas" aria-pressed="true">Vendas</button><button data-guia="lista" aria-pressed="false">Estoque</button><button data-guia="empresa" aria-pressed="false">Dados da empresa</button></div></div>
     <img src="img/lua-fica.webp" alt="" width="960" height="960"></div>
   <div class="dentro">
   <p class="faixa" id="faixa" hidden>Você está experimentando. As mudanças aparecem só neste aparelho. <button class="link" id="limpar">Apagar o teste</button></p>
 
-  <div id="lista"><div class="topo"><button class="botao" id="nova">Colocar joia nova</button><input id="busca" class="busca" type="search" aria-label="Procurar joia" placeholder="Procurar joia pelo nome"></div>
+  <div id="vendas">
+    <p class="faixa" id="faixaexemplo" hidden><b>Exemplo.</b> Estas vendas são inventadas, só para ver como fica. <button class="link" id="sairexemplo">Sair do exemplo</button></p>
+    <p class="faixa" id="falhavendas" role="status" hidden></p>
+    <div id="semvendas" hidden><div id="textovazio"><h2>Nenhuma venda registrada ainda</h2><p>Quando fechar uma venda no WhatsApp, registre aqui. O estoque desconta sozinho e o painel mostra quanto vendeu, as joias que mais saem e quem ainda vai pagar.</p><button class="botao" id="vender2">Registrar a primeira venda</button></div>
+      <button class="link" id="verexemplo">Ver como fica, com vendas de exemplo</button></div>
+    <div id="comvendas" hidden>
+      <div class="topo"><div class="mes" role="group" aria-label="Escolher o mês"><button id="mesantes" aria-label="Mês anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12l8 8"/></svg></button><h2 id="qualmes" aria-live="polite"></h2><button id="mesdepois" aria-label="Próximo mês"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button></div><button class="botao" id="vender">Registrar venda</button></div>
+      <div id="numeros"></div>
+      <div class="quadros"><section><h2>Mais vendidas</h2><ol id="campeas"></ol></section>
+        <section><h2>Mês a mês</h2><div id="meses" role="group" aria-label="Vendido em cada mês; toque para ver o mês"></div><h2>Por categoria</h2><ul id="portipo"></ul></section>
+        <section><h2>Pede atenção</h2><div id="atencao"></div></section></div>
+      <section class="historico"><h2>Vendas do mês</h2><ul id="ultimas"></ul></section>
+    </div></div>
+
+  <div id="lista" hidden><div class="topo"><button class="botao" id="nova">Colocar joia nova</button><input id="busca" class="busca" type="search" aria-label="Procurar joia" placeholder="Procurar joia pelo nome"></div>
     <div id="resumo" role="group" aria-label="Quais joias mostrar"></div>
     <div class="estoque"><nav aria-label="Separar as joias"><div class="separar" role="group" aria-label="Separar por"><button data-modo="tipo" aria-pressed="true">Categoria</button><button data-modo="cor" aria-pressed="false">Cor</button><button data-modo="diva" aria-pressed="false">Estilo</button></div><div id="grupos"></div></nav>
       <div><p class="dica">Tudo aqui salva sozinho quando você sai do campo. Para mais de uma cor ou tamanho, separe com vírgula.</p><div id="linhas"></div></div></div></div>
@@ -60,6 +74,17 @@
 </section>
 </main>
 
+<dialog id="venda" aria-labelledby="tv"><form id="formvenda" novalidate>
+  <div class="cab"><h2 id="tv">Registrar venda</h2><button type="button" id="fecharvenda" aria-label="Fechar sem salvar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+  <ul id="itensvenda"></ul>
+  <label id="escolhajoia"><span>Qual joia vendeu?</span><input id="procurajoia" type="search" autocomplete="off" placeholder="Escreva o nome ou toque na foto"></label>
+  <ul id="achadas"></ul>
+  <div id="fimvenda" hidden>
+    <fieldset class="opcoes"><legend>Como pagou?</legend><label><input type="radio" name="forma" value="pix" checked><span>Pix</span></label><label><input type="radio" name="forma" value="dinheiro"><span>Dinheiro</span></label><label><input type="radio" name="forma" value="cartao"><span>Cartão</span></label><label><input type="radio" name="forma" value="depois"><span>Vai pagar depois</span></label></fieldset>
+    <div class="campos"><label>Dia da venda<input name="dia" type="date"></label><label>Nome da cliente, se quiser<input name="cliente" maxlength="80" autocomplete="off"></label></div></div>
+  <p class="recado" role="alert"></p>
+  <div class="pe"><button class="botao">Salvar venda</button><p>Total <b id="totalvenda"></b></p></div>
+</form></dialog>
 <dialog id="editar" aria-labelledby="te"><form id="formpeca" novalidate>
   <div class="cab"><h2 id="te"></h2><button type="button" id="fechar" aria-label="Fechar sem salvar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
   <div id="passo" hidden><p>Primeiro, escolha a categoria.</p><div id="categorias"></div></div>
@@ -85,5 +110,5 @@
 </form></dialog>
 <input type="file" id="arquivo" accept="image/*" hidden>
 <p id="aviso" role="status" hidden></p>
-<script src="pecas.js?v=2fc6ea89"></script><script src="dados.js?v=3d57f839"></script><script src="painel.js?v=bd2ad260"></script>
+<script src="pecas.js?v=2fc6ea89"></script><script src="dados.js?v=7be407b1"></script><script src="vendas.js?v=fc9bd315"></script><script src="painel.js?v=0831380e"></script>
 </body></html>

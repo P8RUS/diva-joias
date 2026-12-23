@@ -5,7 +5,7 @@ const ERROS={'sem-internet':'Sem internet agora. Confira a conexão e tente de n
   INVALID_LOGIN_CREDENTIALS:'E-mail ou senha não conferem.',INVALID_PASSWORD:'E-mail ou senha não conferem.',EMAIL_NOT_FOUND:'E-mail ou senha não conferem.',INVALID_EMAIL:'Confira o e-mail.',
   TOO_MANY_ATTEMPTS_TRY_LATER:'Foram muitas tentativas. Espere alguns minutos e tente de novo.',USER_DISABLED:'Esta conta está desligada.',
   FAILED_PRECONDITION:'Alguém salvou em outro aparelho. Atualize a página e refaça esta mudança.',ALREADY_EXISTS:'Alguém salvou em outro aparelho. Atualize a página e refaça esta mudança.',
-  PERMISSION_DENIED:'Esta conta não tem permissão para mudar o site.'};
+  PERMISSION_DENIED:'Esta conta não tem permissão para isto.'};
 const erro=e=>e.name==='QuotaExceededError'?'Acabou o espaço de teste neste aparelho. Use menos fotos no teste.':ERROS[e.message]||ERROS[(e.detalhe||'').split(' ')[0]]||'Não deu certo. Tente de novo em instantes.';
 const recado=(f,t,bom)=>{const r=f.querySelector('.recado');r.textContent=t;r.classList.toggle('bom',!!bom)};
 let relogio;const avisar=t=>{$('aviso').textContent=t;$('aviso').hidden=false;clearTimeout(relogio);relogio=setTimeout(()=>$('aviso').hidden=true,3500)};
@@ -19,6 +19,7 @@ const abrir=async()=>{
   $('faixa').hidden=Dados.ligado;$('sair').hidden=!Dados.ligado;
   const h=new Date().getHours();$('ola').textContent=h<5||h>17?'Boa noite!':h<12?'Bom dia!':'Boa tarde!';
   listar();preencherEmpresa();
+  await Vendas.abrir({dados:()=>dados,gravarCom,avisar,erro,recado,ocupar,lerPreco,emTexto,simples});
 };
 const comeco=async()=>{
   $('login').hidden=!Dados.ligado;$('semlogin').hidden=Dados.ligado;
@@ -164,6 +165,14 @@ $('fechar').onclick=()=>$('editar').close();
 // Uma gravação por vez, cada uma em cima da anterior, para um preço não apagar o outro
 let fila=Promise.resolve();
 const gravar=muda=>{const vez=fila.then(async()=>{const novo=muda(dados);await Dados.salvar(novo);dados=novo});fila=vez.catch(()=>{});return vez};
+// Venda e estoque juntos. Se alguém salvou em outro aparelho nesse meio-tempo, busca o estoque novo e refaz a conta uma vez
+const gravarCom=(muda,venda)=>{const vez=fila.then(async()=>{
+  for(let n=0;;n++){
+    const novo=muda(dados),mudou=novo!==dados&&novo.pecas.some((p,i)=>p!==dados.pecas[i]);
+    try{await Dados.gravarVenda(venda(),mudou?novo:null);if(mudou){dados=novo;listar()}return}
+    catch(e){if(n||!/^(FAILED_PRECONDITION|ALREADY_EXISTS|ABORTED)$/.test(e.message)||!mudou)throw e;dados=await Dados.ler();listar()}
+  }
+});fila=vez.catch(()=>{});return vez};
 const mudarPeca=(id,muda)=>gravar(d=>({...d,pecas:d.pecas.map(x=>{if(x.id!==id)return x;const p={...x};muda(p);return p})}));
 
 // Dados da empresa
@@ -174,7 +183,7 @@ $('empresa').onsubmit=e=>{e.preventDefault();const f=e.target;ocupar(f,async()=>
   await trocarFoto(n,'retrato',dados.empresa.retrato,()=>gravar(d=>({...d,empresa:n})));preencherEmpresa();salvo();
 })};
 document.querySelector('.guias').onclick=e=>{const g=e.target.dataset.guia;if(!g)return;
-  document.querySelectorAll('[data-guia]').forEach(b=>b.setAttribute('aria-pressed',b===e.target));$('lista').hidden=g!=='lista';$('empresa').hidden=g!=='empresa'};
+  document.querySelectorAll('[data-guia]').forEach(b=>b.setAttribute('aria-pressed',b===e.target));['vendas','lista','empresa'].forEach(n=>$(n).hidden=n!==g);if(g==='vendas')Vendas.desenhar()};
 
 // Fotos: a escolhida é diminuída aqui no aparelho e só sobe quando salvar
 const botaoFoto=n=>document.querySelector(`[data-foto=${n}]`);
